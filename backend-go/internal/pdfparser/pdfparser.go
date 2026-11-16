@@ -44,6 +44,9 @@ var versusRe = regexp.MustCompile(`([A-Za-z][A-Za-z]*)\s+v/s\s+([A-Za-z][A-Za-z]
 var teamScoreRe = regexp.MustCompile(`([A-Za-z]+)\s*(\d+-\d+)\s*\(([^)]+)\)`)
 var chaseWinRe = regexp.MustCompile(`([A-Za-z][A-Za-z]*)\s+need\s+0\s+runs`)
 
+// "Asad won by 12 runs" / "Asad won by 3 wickets": also covers a side that won defending a total.
+var wonByRe = regexp.MustCompile(`([A-Za-z][A-Za-z]*)\s+won\s+by\s`)
+
 // Bowling first: "Name 4.0 0 28 2" or "Name 4 0 28 2 7.00"
 var bowlingLine = regexp.MustCompile(`(?i)^([A-Za-z][A-Za-z .'\-]{1,40}?)\s+(\d{1,2}(?:\.\d)?)\s+(\d{1,2})\s+(\d{1,3})\s+(\d{1,2})(?:\s+\d+(?:\.\d+)?){0,3}\s*$`)
 
@@ -105,6 +108,8 @@ func ExtractFixture(raw string) Fixture {
 	fix.ScoreA = scores[fix.SideA]
 	fix.ScoreB = scores[fix.SideB]
 	if m := chaseWinRe.FindStringSubmatch(raw); m != nil {
+		fix.Winner = undouble(m[1])
+	} else if m := wonByRe.FindStringSubmatch(raw); m != nil {
 		fix.Winner = undouble(m[1])
 	}
 	return fix

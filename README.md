@@ -37,6 +37,7 @@ challenger-cc/
 │   ├── go.mod
 │   └── .env.example
 ├── backend/                            # old Node version — safe to delete
+├── scorer/                            # Challengers Scorer: separate public website (see scorer/README.md)
 └── frontend/
     ├── src/
     │   ├── pages/       # Home, Players, PlayerProfile, Matches, MatchDetail, Leaderboard, Login, Admin
@@ -79,6 +80,8 @@ No frontend changes were needed for the Go rewrite — `frontend/src/api.js` jus
 JSON shapes as the old Node one did.
 
 ## How the scorecard workflow works
+Matches are scored on **Challengers Scorer** (`scorer/`, its own website) or any phone scoring
+app, and the scorecard PDF is uploaded here. Scorer PDFs are read row by row, so they need no fixing.
 1. Add players first (Admin → Players).
 2. Add a tournament (optional) and a match (Admin → Matches).
 3. Go to Admin → Upload Scorecard, pick the match, upload the PDF.

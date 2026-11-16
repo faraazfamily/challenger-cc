@@ -49,6 +49,14 @@ cron-job.org ya UptimeRobot pe free monitor banao: `https://<render-url>/api/hea
 (`/api/health` database ko touch nahi karta, isliye Neon ke free hours nahi khaate.)
 Ya Render ka paid plan lo (~$7/mo) — phir sona band.
 
+## Step 8 — Challengers Scorer (alag public website)
+1. Vercel → **Add New → Project** → yahi GitHub repo chuno.
+2. **Root Directory** = `scorer` (Framework: Vite apne aap aa jayega). Koi environment variable nahi chahiye.
+3. **Deploy**. Naam jaise `challengers-scorer` rakho → link `https://challengers-scorer.vercel.app` jaisa milega.
+4. Iske baad har push par dono website apne aap update hongi.
+Scorer ka koi server ya database nahi hai: matches us phone mein save hote hain. Match ke baad
+**Download PDF** → website ke Admin → Upload Scorecard mein wahi PDF upload karo.
+
 ## Purani cheezein
 - Vercel pe `challenger-cc-api` project delete kar sakte ho — Go server wahan nahi chalta.
 - `.env`, `.env.vercel.local` kabhi git me commit / kisi ko share mat karo.
