@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Users, CalendarDays, ClipboardList, Trophy, FileUp, LogOut, KeyRound } from 'lucide-react';
+import { Users, CalendarDays, Trophy, FileUp, LogOut, KeyRound } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, isLoggedIn } from '../api';
 import { CountUp } from '../motion';
@@ -7,11 +7,10 @@ import AdminPlayers from '../components/AdminPlayers';
 import AdminMatches from '../components/AdminMatches';
 import AdminTournaments from '../components/AdminTournaments';
 import AdminScorecard from '../components/AdminScorecard';
-import AdminScorer from '../scorer/AdminScorer';
 import AdminAccount from '../components/AdminAccount';
 
-const TABS = ['Players', 'Matches', 'Scorer', 'Tournaments', 'Upload Scorecard', 'Account'];
-const ICONS = { Players: Users, Matches: CalendarDays, Scorer: ClipboardList, Tournaments: Trophy, 'Upload Scorecard': FileUp, Account: KeyRound };
+const TABS = ['Players', 'Matches', 'Tournaments', 'Upload Scorecard', 'Account'];
+const ICONS = { Players: Users, Matches: CalendarDays, Tournaments: Trophy, 'Upload Scorecard': FileUp, Account: KeyRound };
 const slug = (t) => t.toLowerCase().replace(/ /g, '-');
 const TabIcon = ({ name, ...rest }) => { const Icon = ICONS[name]; return <Icon aria-hidden="true" {...rest} />; };
 
@@ -36,24 +35,21 @@ function Summary({ setTab }) {
       put('won')(m.filter((x) => x.result === 'Won').length);
     }).catch(() => {});
     api.getTournaments().then((t) => put('tournaments')(t.length)).catch(() => {});
-    api.scorerList().then((l) => put('live')(l.length)).catch(() => {});
   }, []);
   const tiles = [
     ['Players', 'players', 'Squad players'],
-    ['Matches', 'matches', n.matches != null ? `${n.won ?? 0} won` : 'Matches'],
+    ['Matches', 'matches', 'Matches'],
+    ['Matches', 'won', 'Matches won'],
     ['Tournaments', 'tournaments', 'Tournaments'],
-    ['Scorer', 'live', 'Being scored'],
   ];
   return (
     <div className="admin-summary">
       {tiles.map(([tab, key, label], i) => (
-        <button key={key} type="button" className={`admin-tile ${key === 'live' && n.live ? 'is-live' : ''}`}
+        <button key={key} type="button" className="admin-tile"
           style={{ '--i': i }} onClick={() => setTab(tab)}>
           <span className="admin-tile-icon" aria-hidden="true"><TabIcon name={tab} size={20} /></span>
           <strong>{n[key] == null ? '–' : <CountUp value={n[key]} />}</strong>
-          <span>{key === 'matches' ? 'Matches' : label}</span>
-          {key === 'matches' && n.matches != null && <em>{label}</em>}
-          {key === 'live' && n.live > 0 && <em className="admin-live-dot">live now</em>}
+          <span>{label}</span>
         </button>
       ))}
     </div>
@@ -61,13 +57,10 @@ function Summary({ setTab }) {
 }
 
 export default function Admin() {
-  // The open tab lives in the URL (/admin?tab=scorer), so a refresh stays on it.
+  // The open tab lives in the URL (/admin?tab=matches), so a refresh stays on it.
   const [params, setParams] = useSearchParams();
   const tab = TABS.find((t) => slug(t) === params.get('tab')) || TABS[0];
   const setTab = (t) => setParams({ tab: slug(t) });
-  // While a match is being set up / scored / viewed, the scorer gets the whole screen
-  // (it has its own Exit button); on a phone that keeps the run keys in reach.
-  const focus = tab === 'Scorer' && ['new', 'live', 'view'].some((k) => params.get(k));
 
   // On a phone the tab strip scrolls sideways: bring the open tab into view after a refresh.
   useEffect(() => {
@@ -75,7 +68,7 @@ export default function Admin() {
     const strip = document.querySelector('.admin-tabs');
     const active = strip?.querySelector('.stat-tab.active');
     if (strip && active) strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
-  }, [tab, focus]);
+  }, [tab]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -90,8 +83,6 @@ export default function Admin() {
 
   return (
     <div className="container section">
-      {!focus && (
-      <>
       <div className="admin-head">
         <div>
           <h2>Admin Panel</h2>
@@ -107,13 +98,9 @@ export default function Admin() {
           </button>
         ))}
       </div>
-      </>
-      )}
-      {/* keyed by tab only (not focus), so the scorer keeps its state when a match opens */}
       <div className="admin-pane" key={tab}>
         {tab === 'Players' && <AdminPlayers />}
         {tab === 'Matches' && <AdminMatches />}
-        {tab === 'Scorer' && <AdminScorer />}
         {tab === 'Tournaments' && <AdminTournaments />}
         {tab === 'Upload Scorecard' && <AdminScorecard />}
         {tab === 'Account' && <AdminAccount />}

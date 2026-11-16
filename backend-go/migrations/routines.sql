@@ -316,57 +316,14 @@ RETURNS TABLE(result TEXT, count INT) LANGUAGE sql STABLE AS $$
     SELECT result::text, COUNT(*)::int FROM matches WHERE result != 'Upcoming' AND in_records GROUP BY result
 $$;
 
--- ===================================================================== scorer (ball-by-ball)
-CREATE OR REPLACE FUNCTION fn_scorer_live()
-RETURNS TABLE(id INT, title TEXT, format TEXT, status TEXT, updated_at TIMESTAMP) LANGUAGE sql STABLE AS $$
-    SELECT id, title::text, format::text, status::text, updated_at::timestamp FROM scorer_matches
-    WHERE status = 'live' AND NOT archived ORDER BY updated_at DESC
-$$;
-
-CREATE OR REPLACE FUNCTION fn_scorer_history(p_archived BOOLEAN)
-RETURNS TABLE(id INT, title TEXT, format TEXT, status TEXT, archived BOOLEAN, match_id INT, state JSONB, created_at TIMESTAMP, updated_at TIMESTAMP)
-LANGUAGE sql STABLE AS $$
-    SELECT id, title::text, format::text, status::text, archived, match_id, state, created_at::timestamp, updated_at::timestamp
-    FROM scorer_matches WHERE archived = p_archived ORDER BY created_at DESC
-$$;
-
-CREATE OR REPLACE FUNCTION fn_scorer_match(p_id INT)
-RETURNS TABLE(state JSONB, status TEXT) LANGUAGE sql STABLE AS $$
-    SELECT state, status::text FROM scorer_matches WHERE id = p_id
-$$;
-
-CREATE OR REPLACE PROCEDURE sp_scorer_create(p_title TEXT, p_format TEXT, p_state JSONB, INOUT p_id INT DEFAULT NULL)
-LANGUAGE plpgsql AS $$
-BEGIN
-    INSERT INTO scorer_matches (title, format, state) VALUES (p_title, p_format, p_state) RETURNING id INTO p_id;
-END $$;
-
--- Autosave; only a match that is still live can be saved.
-CREATE OR REPLACE PROCEDURE sp_scorer_save(p_id INT, p_title TEXT, p_format TEXT, p_state JSONB, INOUT p_affected INT DEFAULT 0)
-LANGUAGE plpgsql AS $$
-BEGIN
-    UPDATE scorer_matches SET title = p_title, format = p_format, state = p_state, updated_at = NOW() WHERE id = p_id AND status = 'live';
-    GET DIAGNOSTICS p_affected = ROW_COUNT;
-END $$;
-
-CREATE OR REPLACE PROCEDURE sp_scorer_archive(p_id INT, p_archived BOOLEAN, INOUT p_affected INT DEFAULT 0)
-LANGUAGE plpgsql AS $$
-BEGIN
-    UPDATE scorer_matches SET archived = p_archived WHERE id = p_id;
-    GET DIAGNOSTICS p_affected = ROW_COUNT;
-END $$;
-
-CREATE OR REPLACE PROCEDURE sp_scorer_delete(p_id INT)
-LANGUAGE plpgsql AS $$
-BEGIN
-    DELETE FROM scorer_matches WHERE id = p_id AND status = 'live';
-END $$;
-
--- Close a live match once its result and stats are saved as a normal match.
-CREATE OR REPLACE PROCEDURE sp_scorer_finish(p_id INT, p_match_id INT, p_final_state JSONB)
-LANGUAGE plpgsql AS $$
-BEGIN
-    UPDATE scorer_matches
-    SET status = 'finished', match_id = p_match_id, updated_at = NOW(), state = COALESCE(p_final_state, state)
-    WHERE id = p_id;
-END $$;
+-- ===================================================================== scorer (removed)
+-- The ball-by-ball scorer is no longer part of the website. Its routines go; its table and the
+-- matches scored with it stay (see schema.sql).
+DROP FUNCTION IF EXISTS fn_scorer_live();
+DROP FUNCTION IF EXISTS fn_scorer_history(BOOLEAN);
+DROP FUNCTION IF EXISTS fn_scorer_match(INT);
+DROP PROCEDURE IF EXISTS sp_scorer_create(TEXT, TEXT, JSONB, INT);
+DROP PROCEDURE IF EXISTS sp_scorer_save(INT, TEXT, TEXT, JSONB, INT);
+DROP PROCEDURE IF EXISTS sp_scorer_archive(INT, BOOLEAN, INT);
+DROP PROCEDURE IF EXISTS sp_scorer_delete(INT);
+DROP PROCEDURE IF EXISTS sp_scorer_finish(INT, INT, JSONB);

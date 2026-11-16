@@ -125,9 +125,9 @@ ALTER TABLE matches ADD COLUMN IF NOT EXISTS result_note TEXT;
 -- Switch a match in/out of player stats, leaderboard and team record without deleting it.
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS in_records BOOLEAN NOT NULL DEFAULT TRUE;
 
--- ===== Scorer (KDM-style ball-by-ball scoring) =====
--- The match being scored (whole match as JSON, saved after every ball). Finished matches stay
--- here too: they make up the scorer's History, Teams and Players screens.
+-- ===== Scorer (removed from the website) =====
+-- Ball-by-ball matches from the old admin scorer, one JSON document each. Nothing reads this
+-- any more; the table is kept so those matches are not lost (and the backup still saves it).
 -- (Not "live_matches": an older, reverted live scorer left a table with that name and a
 -- different shape in some databases, which CREATE TABLE IF NOT EXISTS would silently keep.)
 CREATE TABLE IF NOT EXISTS scorer_matches (

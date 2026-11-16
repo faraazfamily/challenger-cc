@@ -1,7 +1,7 @@
 {
   "name": "The Challengers",
   "short_name": "Challengers",
-  "description": "The Challengers Cricket Club: players, matches, leaderboard and live scorer.",
+  "description": "The Challengers Cricket Club: players, matches and leaderboard.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
