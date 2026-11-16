@@ -92,3 +92,36 @@ export function knownTeams() {
   }
   return [...names.values()].sort((a, b) => a.localeCompare(b));
 }
+
+// ---- backup file (to move matches to another phone) ----
+const BACKUP_KIND = 'challengers-scorer-backup';
+
+// Every match, archived ones too, as one JSON text.
+export function backupText() {
+  const rows = listMatches(false).concat(listMatches(true));
+  return JSON.stringify({ kind: BACKUP_KIND, version: 1, saved_at: new Date().toISOString(), matches: rows });
+}
+
+// Adds the matches from a backup file. A match already on this phone is left as it is.
+// Returns how many were added; throws if the file is not a backup.
+export function restoreText(text) {
+  let data;
+  try { data = JSON.parse(text); } catch { throw new Error('That file is not a scorer backup.'); }
+  if (data?.kind !== BACKUP_KIND || !Array.isArray(data.matches)) throw new Error('That file is not a scorer backup.');
+  const have = new Set(index().map((r) => String(r.id)));
+  const rows = [...index()];
+  let added = 0;
+  for (const r of data.matches) {
+    const ok = r && /^[a-z0-9]{4,40}$/i.test(String(r.id)) && r.state && Array.isArray(r.state.innings) && Array.isArray(r.state.teams);
+    if (!ok || have.has(String(r.id))) continue;
+    if (!writeJSON(KEY(r.id), r.state)) {
+      writeJSON(INDEX, rows); // keep the ones that did fit
+      throw new Error(`This phone ran out of room after ${added} matches.`);
+    }
+    rows.push({ id: String(r.id), archived: !!r.archived, created_at: r.created_at || new Date().toISOString(), updated_at: r.updated_at || r.created_at || new Date().toISOString() });
+    have.add(String(r.id));
+    added += 1;
+  }
+  writeJSON(INDEX, rows);
+  return added;
+}

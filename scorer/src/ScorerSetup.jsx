@@ -3,7 +3,11 @@ import { useQuery } from './useQuery';
 import { defaultConfig, createMatch, newPid } from './engine';
 import { knownPlayers, knownTeams } from './store';
 
-const today = () => new Date().toISOString().slice(0, 10);
+// today on this phone's calendar (toISOString would give the UTC date: yesterday before 5:30 am in India)
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 const blankTeam = () => ({ name: '', players: [] });
 
 // The match types on the first screen. Overs typed by hand pick the type that fits them.

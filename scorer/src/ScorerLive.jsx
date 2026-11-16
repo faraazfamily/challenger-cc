@@ -153,7 +153,7 @@ export default function ScorerLive({ initial, matchId, onExit }) {
   }
   function confirmWicket() {
     const def = E.WICKET_TYPES.find((w) => w.key === wk.type);
-    if ((wk.type === 'caught' || wk.type === 'stumped') && !wk.fielder) { setError('Pick the fielder.'); return; }
+    if ((wk.type === 'caught' || wk.type === 'stumped') && !wk.fielder) { setError(wk.type === 'stumped' ? 'Pick the wicketkeeper.' : 'Pick the fielder who took the catch.'); return; }
     setError('');
     const picks = def.fielder && wk.fielder ? [[1 - sum.team, wk.fielder]] : [];
     pushWith(picks, (fielder) => ({
@@ -165,6 +165,22 @@ export default function ScorerLive({ initial, matchId, onExit }) {
   async function rename(team, pid, current) {
     const n = await ask({ title: 'Change player name', value: current, confirmLabel: 'Rename' });
     if (n) commit(E.renamePlayer(match, team, pid, n));
+  }
+  // A typed name can match a player who is out / at the crease, or a bowler who may not bowl
+  // this over: the list greys those out, so typing the name must not get round it.
+  function pickBatter(pick) {
+    const n = pickName(pick, sum.battingPlayers).toLowerCase();
+    const b = sum.batters.find((x) => x.name.toLowerCase() === n);
+    if (b && b.status !== 'retired') { setError(`${b.name} is ${b.status === 'out' ? 'already out' : 'already batting'}.`); return; }
+    setError('');
+    pushWith([[sum.team, pick]], (pid) => ({ t: 'bat', pid }));
+  }
+  function pickBowler(pick) {
+    const n = pickName(pick, sum.fieldingPlayers).toLowerCase();
+    const o = sum.bowlerOptions.find((p) => p.name.toLowerCase() === n);
+    if (o?.blocked) { setError(`${o.name} ${o.blocked === 'quota finished' ? 'has no overs left' : 'bowled the last over'}.`); return; }
+    setError('');
+    pushWith([[fieldTeam, pick]], (pid) => ({ t: 'bowler', pid }));
   }
   const openMore = () => { setMore({ view: 'menu', pen: 5, rt: sum.target ?? '', ro: sum.limit ?? '', note: '' }); setModal('more'); };
   const closeModal = () => { setModal(null); setError(''); };
@@ -339,14 +355,16 @@ export default function ScorerLive({ initial, matchId, onExit }) {
         <Modal title="New batsman">
           <PlayerInput alwaysOpen squad={earlierFor(sum.team)} placeholder="Type batsman name"
             options={sum.available.map((p) => ({ pid: p.pid, name: p.name, note: sum.batters.some((b) => b.pid === p.pid) ? 'returning' : '' }))}
-            onPick={(pick) => pushWith([[sum.team, pick]], (pid) => ({ t: 'bat', pid }))} />
+            onPick={pickBatter} />
+          {error && <div className="error-text">{error}</div>}
           <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={undo}>Undo last ball</button>
         </Modal>
       )}
       {view === 'score' && step.kind === 'play' && sum.needs === 'bowler' && (
         <Modal title={`Over ${Math.floor(sum.legal / (cfg.ballsPerOver || 6)) + 1}: choose bowler`}>
           <PlayerInput alwaysOpen squad={earlierFor(fieldTeam)} placeholder="Type bowler name" options={bowlerChoices(null)}
-            onPick={(pick) => pushWith([[fieldTeam, pick]], (pid) => ({ t: 'bowler', pid }))} />
+            onPick={pickBowler} />
+          {error && <div className="error-text">{error}</div>}
           <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={undo}>Undo last ball</button>
         </Modal>
       )}

@@ -181,6 +181,8 @@ export function summarize(m, i) {
         opened = true; startPart();
         break;
       case 'bat':
+        // a batter who is out, or already at the crease, cannot come in (again)
+        if (ev.pid === S || ev.pid === N || batters[ev.pid]?.status === 'out') break;
         if (S === null) S = ev.pid; else N = ev.pid;
         ensureBatter(ev.pid); startPart();
         break;
@@ -217,7 +219,7 @@ export function summarize(m, i) {
         let total = 0;
         let bat = 0;
         let charged = 0;
-        if (wide) { total = cfg.wideRuns + ev.runs; charged = total; extras.wd += total; bw.wd += total; }
+        if (wide) { total = cfg.wideRuns + ev.runs; charged = total; extras.wd += total; bw.wd += 1; }
         else if (nb) {
           total = cfg.noBallRuns + ev.runs; extras.nb += cfg.noBallRuns; bw.nb += 1;
           if (nbOff === 'bat') { bat = ev.runs; charged = total; }
@@ -230,7 +232,8 @@ export function summarize(m, i) {
         striker.runs += bat;
         if (bat && ev.boundary === 4) striker.fours += 1;
         if (bat && ev.boundary === 6) striker.sixes += 1;
-        if (legalBall) { legal += 1; inOver += 1; bw.legal += 1; bw.overBalls += 1; if (total === 0) bw.dots += 1; }
+        // a dot for the bowler: nothing charged to him (byes and leg byes count as dots)
+        if (legalBall) { legal += 1; inOver += 1; bw.legal += 1; bw.overBalls += 1; if (charged === 0) bw.dots += 1; }
         if (part) { part.runs += total; if (legalBall) part.balls += 1; }
 
         const ran = ev.boundary ? 0 : ev.runs;
@@ -404,6 +407,8 @@ export function matchResult(m) {
       return { done: true, type: 'win', winner: chaser, text: winText(m, chaser, `${left} wicket${left === 1 ? '' : 's'}${ballsLeftText(s)}`) };
     }
     if (s.reason === 'end' && per === 2) return { done: true, type: 'draw', winner: null, text: 'Match drawn' };
+    // a limited-overs chase stopped early (rain / bad light) without a revised target: no result
+    if (s.reason === 'end') return { done: true, type: 'noresult', winner: null, text: 'No result' };
     if (s.runs === tgt - 1) return { done: true, type: 'tie', winner: null, text: 'Match tied' };
     const margin = tgt - 1 - s.runs;
     return { done: true, type: 'win', winner: defender, text: winText(m, defender, `${margin} run${margin === 1 ? '' : 's'}`) };

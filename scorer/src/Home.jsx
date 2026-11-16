@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Plus, Download, Upload } from 'lucide-react';
 import { useQuery } from './useQuery';
 import { useDialog } from './Dialog';
 import { historyItem, teamRecords, playerStats } from './stats';
@@ -180,6 +180,32 @@ export default function Home() {
 
   const exit = () => go({ new: null, adv: null, match: null }, true);
 
+  // Backup / restore: matches live on this phone only, so a file moves them to another phone.
+  const fileRef = useRef(null);
+  function backup() {
+    const blob = new Blob([store.backupText()], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `scorer-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast('Backup file saved. Keep it in Drive or WhatsApp to move matches to another phone.', 'success', 5000);
+  }
+  async function restore(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const n = store.restoreText(await file.text());
+      setVersion((v) => v + 1);
+      toast(n ? `${n} match${n === 1 ? '' : 'es'} added from the backup` : 'Every match in that backup is already on this phone', 'success');
+    } catch (err) {
+      toast(err.message, 'error', 5000);
+    }
+  }
+
   if (isNew) return <ScorerSetup onStart={start} onCancel={exit} />;
   if (matchId) {
     return current
@@ -206,7 +232,12 @@ export default function Home() {
       )}
       {tab === 'teams' && <Teams teams={teams} onPick={(t) => { setTeamFilter(t.key); setTab('players'); }} />}
       {tab === 'players' && <Players players={players} team={teamFilter} setTeam={setTeamFilter} />}
-      <p className="sc-small sc-foot">Matches are saved on this phone only. Clearing the browser's data removes them.</p>
+      <div className="sc-backup">
+        <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={backup} disabled={!rows.length && !showArchived}><Download size={15} aria-hidden="true" /> Backup</button>
+        <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={() => fileRef.current?.click()}><Upload size={15} aria-hidden="true" /> Restore</button>
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={restore} />
+      </div>
+      <p className="sc-small sc-foot">Matches are saved on this phone only. Use Backup to keep a copy or move them to another phone.</p>
     </div>
   );
 }

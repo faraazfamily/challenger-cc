@@ -1,6 +1,6 @@
 // History / Teams / Players numbers, worked out from the scored matches themselves (the full
 // ball-by-ball state of every match saved on this phone), for both sides and every player.
-import { summarize, nextStep, scoreString, matchTitle, situation, fmtOvers } from './engine';
+import { summarize, nextStep, scoreString, matchTitle, situation, fmtOvers } from './engine.js';
 
 // One line per scored match for the History list.
 export function historyItem(row) {
@@ -59,11 +59,13 @@ function blank(team, p) {
   };
 }
 
-// Career numbers for every player in the given matches.
+// Career numbers for every player, from finished matches (like Teams; a match being scored
+// joins once it is over).
 export function playerStats(rows) {
   const players = {};
   for (const row of rows) {
     const m = row.state;
+    if (nextStep(m).kind !== 'done') continue;
     const bpo = m.config.ballsPerOver || 6;
     const get = (t, pid) => {
       const team = m.teams[t];

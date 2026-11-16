@@ -326,3 +326,4 @@
   .sc-done-actions { display: grid; grid-template-columns: 1fr 1fr; }
   .sc-done-actions .btn:first-child { grid-column: 1 / -1; padding: 12px; }
 }
+.sc-backup { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
