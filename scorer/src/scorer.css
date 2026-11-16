@@ -1,6 +1,5 @@
 /* Scorer screens: navy + sky-blue tokens from base.css */
 .sc-wrap { max-width: 760px; margin: 0 auto; }
-.sc-topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 .sc-save { color: #9aabbf; font-size: 0.82rem; }
 .sc-small { color: #6b7280; font-size: 0.82rem; margin: 6px 0 0; }
 .sc-panel { padding: 18px; margin-bottom: 16px; }
@@ -14,51 +13,6 @@
 .sc-order em { color: #6b7280; font-size: 0.8rem; }
 .sc-order-btns { display: flex; gap: 4px; flex: none; }
 
-/* scoreboard */
-.sc-board {
-  padding: 18px 20px; border-radius: 16px; margin-bottom: 14px; color: #f4f8fc;
-  background: linear-gradient(180deg, #1b2a48 0%, #12141c 100%);
-  border: 1px solid rgba(59,182,220,0.4); animation: rise 0.35s ease both;
-}
-.sc-board-top { display: flex; justify-content: space-between; gap: 8px; color: #c9d3e8; font-size: 0.85rem; }
-.sc-format { background: var(--gold); color: #071018; font-weight: 800; padding: 2px 10px; border-radius: 20px; }
-.sc-teams { font-family: var(--font-display); letter-spacing: 0.3px; font-size: 1.05rem; margin: 10px 0 2px; color: #fff; }
-.sc-score { font-size: 3rem; font-weight: 800; line-height: 1.1; color: var(--gold-light); }
-.sc-score small { font-size: 1.6rem; color: #fff; }
-.sc-overs { font-size: 1rem; font-weight: 600; color: #c9d3e8; }
-.sc-meta { color: #c9d3e8; font-size: 0.9rem; margin-top: 4px; }
-.sc-situation { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: rgba(59,182,220,0.18); border: 1px solid rgba(59,182,220,0.45); font-weight: 700; color: #fff; }
-.sc-prev { margin-top: 8px; font-size: 0.82rem; color: #9fb3cc; }
-
-/* current batters / bowler / over */
-.sc-crease { padding: 6px 4px 12px; margin-bottom: 14px; }
-.sc-crease table { min-width: 0; }
-.sc-bowler { padding: 8px 14px 0; }
-.sc-crease .sc-small { padding: 0 14px; }
-.sc-chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px 0; align-items: center; }
-.sc-chip { min-width: 34px; height: 34px; padding: 0 8px; border-radius: 17px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; background: #e9eef4; color: #1a1a1a; }
-.sc-chip.sc-four { background: var(--gold); color: #071018; }
-.sc-chip.sc-six { background: var(--navy-light); color: var(--gold-light); }
-.sc-chip.sc-w { background: var(--danger); color: #fff; }
-.sc-chip.sc-x { background: #fff3cd; color: #7a5b00; }
-.sc-chip.sc-dot { color: #6b7280; }
-
-/* keypad */
-.sc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.sc-key {
-  min-height: 58px; border-radius: 12px; font-size: 1.15rem; font-weight: 800; cursor: pointer;
-  background: #1a2333; color: #f4fbff; border: 1px solid rgba(59,182,220,0.45);
-  transition: transform 0.12s ease, background 0.12s ease;
-}
-.sc-key:hover:not(:disabled) { transform: translateY(-1px); background: #223049; }
-.sc-key:active:not(:disabled) { transform: scale(0.97); }
-.sc-key:disabled { opacity: 0.35; cursor: not-allowed; }
-.sc-key.sc-four { background: var(--gold); color: #071018; border-color: var(--gold); }
-.sc-key.sc-six { background: var(--gold-light); color: #071018; border-color: var(--gold-light); }
-.sc-key.sc-wkt { background: var(--danger); color: #fff; border-color: var(--danger); }
-.sc-key.sc-ex { font-size: 0.95rem; }
-.sc-key.sc-ex.on { background: #fff3cd; color: #7a5b00; border-color: #ffc83d; }
-.sc-key.sc-util { font-size: 0.95rem; background: #0c0e14; }
 .sc-free { background: #7a2fd0; color: #fff; font-weight: 800; padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; text-align: center; }
 .sc-mode { background: #fff3cd; color: #7a5b00; font-weight: 700; padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; }
 .sc-seg { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
@@ -226,79 +180,13 @@
 
 @media (max-width: 720px) {
   /* ---- phone scoring screen: everything above the keys fits one screen ---- */
-  .sc-topbar { margin-bottom: 8px; }
-  .sc-board { padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; }
-  .sc-teams { font-size: 0.95rem; margin: 6px 0 0; }
-  .sc-situation { margin-top: 8px; padding: 6px 10px; font-size: 0.88rem; }
-  .sc-crease { padding: 0 0 8px; margin-bottom: 10px; }
-  .sc-crease th, .sc-crease td { padding: 6px 8px; }
-  .sc-chips { padding: 8px 10px 0; }
-  .sc-chip { min-width: 30px; height: 30px; }
   .sc-card-view .sc-sb { min-width: 0; }
   .sc-sb td, .sc-sb th { padding: 8px 6px; font-size: 0.85rem; }
   .sc-boxbtns { margin-left: 0; }
   .sc-two { grid-template-columns: 1fr; }
-  .sc-score { font-size: 2.5rem; }
-  .sc-key { min-height: 54px; }
-  .sc-crease table { min-width: 0; }
   .sc-card-view table { min-width: 480px; }
 }
 
-/* ---------- app-style scoring dock ---------- */
-.sc-dock {
-  margin-bottom: 14px; padding: 12px; border-radius: 18px; color: #eaf3fb;
-  background: linear-gradient(180deg, #151d2e, #0d121d); border: 1px solid rgba(59,182,220,0.3);
-  box-shadow: 0 14px 34px rgba(0,0,0,0.35);
-}
-.sc-dock .sc-free, .sc-dock .sc-mode { margin: 0 0 10px; }
-.sc-dock .sc-mode, .sc-dock .sc-free { padding: 6px 10px; font-size: 0.8rem; border-radius: 10px; }
-.sc-xchips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
-.sc-xchip {
-  min-width: 0; padding: 10px 4px; border-radius: 999px; text-align: center; overflow: hidden; text-overflow: ellipsis; border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.05);
-  color: #d5e2f0; font: 600 0.76rem/1 var(--font-body); letter-spacing: -0.1px; white-space: nowrap; cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.sc-xchip:active { transform: scale(0.95); }
-.sc-xchip.on { background: var(--gold); border-color: var(--gold); color: #071018; box-shadow: 0 4px 14px rgba(59,182,220,0.4); }
-.sc-xchip.wkt.on { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 4px 14px rgba(192,57,43,0.45); }
-.sc-keys2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.sc-runkey {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  height: 62px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;
-  background: linear-gradient(180deg, #24324d, #1a2438); color: #fff; font: 800 1.7rem/1 var(--font-display);
-  box-shadow: 0 3px 0 rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
-  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease; -webkit-tap-highlight-color: transparent; user-select: none;
-}
-.sc-runkey small { font: 700 0.58rem/1 var(--font-body); letter-spacing: 0.8px; opacity: 0.75; }
-.sc-runkey:active:not(:disabled) { transform: translateY(2px) scale(0.97); box-shadow: 0 1px 0 rgba(0,0,0,0.35); filter: brightness(1.15); }
-.sc-runkey:disabled { opacity: 0.3; cursor: not-allowed; }
-.sc-runkey.sc-dotkey { color: #9fb3cc; }
-.sc-runkey.sc-four { background: linear-gradient(180deg, #4cc3e6, #2a9fc4); color: #071018; border-color: transparent; }
-.sc-runkey.sc-six { background: linear-gradient(180deg, #7ee0f7, #3bb6dc); color: #071018; border-color: transparent; box-shadow: 0 3px 0 rgba(11,110,140,0.6), 0 0 18px rgba(103,212,240,0.35); }
-.sc-runkey.sc-six { grid-column: span 2; } /* 0-6 is seven keys: SIX takes the last two cells */
-.sc-tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
-.sc-tools button {
-  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; border: none; border-radius: 12px;
-  background: none; color: #b9c9db; font: 600 0.7rem/1 var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.sc-tools button:active { background: rgba(255,255,255,0.08); color: #fff; }
-.sc-tools button:first-child { color: var(--gold-light); }
-
-@media (min-width: 721px) {
-  .sc-dock { max-width: 560px; margin-left: auto; margin-right: auto; }
-}
-@media (max-width: 720px) {
-  /* phone: the dock is fixed to the bottom like a native scoring app */
-  .sc-wrap.playing { padding-bottom: 268px; }
-  .sc-wrap.playing .sc-dock {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; margin: 0; border-radius: 20px 20px 0 0; border-bottom: none;
-    padding: 10px 12px calc(8px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0,0,0,0.45);
-    animation: dock-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-  }
-  .sc-runkey { height: 56px; font-size: 1.55rem; }
-}
-@keyframes dock-up { from { transform: translateY(100%); } to { transform: none; } }
 
 /* ---------- Challengers Scorer additions ---------- */
 .sc-title { margin: 0 0 12px; color: #f4f8fc; }
@@ -327,3 +215,65 @@
   .sc-done-actions .btn:first-child { grid-column: 1 / -1; padding: 12px; }
 }
 .sc-backup { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
+
+/* ---------- scoring screen: KDM layout, club colours ----------
+   White cards on the navy page: score + CRR, batsman / bowler table, "This over",
+   extras checkboxes with Retire / Swap Batsman, then Undo / Partnerships / Extras on the
+   left and round run buttons (0-6, …) on the right. */
+.sc-topbar { display: flex; align-items: center; gap: 4px; margin: -4px 0 10px; }
+.sc-toptitle { flex: 1; min-width: 0; color: #fff; font-size: 1.05rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-iconbtn { flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sc-iconbtn:active { background: rgba(255,255,255,0.12); }
+.sc-savebad { margin: -4px 0 10px; padding: 8px 12px; border-radius: 8px; background: #fde2e1; color: #9c2a1e; font-weight: 700; font-size: 0.88rem; }
+.sc-k { border-radius: 6px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.25); border: none; }
+.sc-kscore { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 22px; padding: 10px 14px; }
+.sc-kscore-main { flex: 1; min-width: 0; }
+.sc-ksmall { font-size: 0.82rem; color: #374151; }
+.sc-kruns { font: 500 2rem/1.15 var(--font-body); color: #111827; margin-top: 4px; letter-spacing: 0.5px; }
+.sc-kruns span { font-size: 1.05rem; color: #4b5563; letter-spacing: 0; }
+.sc-kstat { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-bottom: 4px; font-size: 0.8rem; color: #374151; }
+.sc-kstat strong { font-weight: 500; font-size: 0.82rem; color: #111827; }
+.sc-ksit { flex-basis: 100%; font-size: 0.85rem; font-weight: 600; color: var(--gold-ink); }
+.sc-kprev { flex-basis: 100%; font-size: 0.78rem; color: #6b7280; }
+.sc-ktable { width: 100%; min-width: 0; }
+.sc-ktable th { background: none; color: #6b7280; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 0.78rem; padding: 7px 6px; border-bottom: 1px solid #eef0f2; }
+.sc-ktable td { padding: 7px 6px; font-size: 0.86rem; color: #111827; border-bottom: 1px solid #eef0f2; }
+.sc-ktable th:first-child, .sc-ktable td:first-child { width: 44%; padding-left: 12px; }
+.sc-ktable td:not(:first-child), .sc-ktable th:not(:first-child) { text-align: center; }
+.sc-ktable td strong { font-weight: 700; }
+.sc-kname { color: var(--gold-ink); cursor: pointer; }
+.sc-kover { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 9px 12px; font-size: 0.82rem; color: #374151; }
+.sc-kball { min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; border: 1px solid #c9ced6; display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; color: #111827; background: #fff; }
+.sc-kball.sc-four, .sc-kball.sc-six { border-color: var(--gold-ink); color: var(--gold-ink); font-weight: 700; }
+.sc-kball.sc-w { border-color: var(--danger); background: var(--danger); color: #fff; font-weight: 700; }
+.sc-kball.sc-x { border-color: #d4a514; color: #7a5b00; }
+.sc-kextras { padding: 10px 12px; }
+.sc-kchecks { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; align-items: center; gap: 12px 10px; }
+.sc-kcheck { display: flex; align-items: center; gap: 7px; font-size: 0.86rem; color: #111827; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.sc-kcheck input { width: 18px; height: 18px; margin: 0; accent-color: var(--gold-ink); }
+.sc-kcheck.wkt input { accent-color: var(--danger); }
+.sc-kchecks .sc-kbtn { white-space: nowrap; padding: 6px 8px; }
+.sc-kchecks .sc-kbtn:first-of-type { grid-column: 3; }
+.sc-kbtn {
+  min-height: 36px; padding: 6px 10px; border: none; border-radius: 4px; background: var(--gold-ink); color: #fff;
+  font: 500 0.84rem/1.15 var(--font-body); cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.25); -webkit-tap-highlight-color: transparent;
+}
+.sc-kbtn:active { filter: brightness(1.2); }
+.sc-kfree { margin-bottom: 8px; padding: 6px 10px; border-radius: 4px; background: #7a2fd0; color: #fff; font-weight: 700; font-size: 0.8rem; }
+.sc-kmode { margin-top: 8px; padding: 6px 10px; border-radius: 4px; background: #fff3cd; color: #7a5b00; font-weight: 600; font-size: 0.8rem; }
+.sc-kpad { display: grid; grid-template-columns: minmax(0, 0.36fr) minmax(0, 0.64fr); gap: 8px; align-items: start; }
+.sc-kside { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.sc-kside .sc-kbtn { padding: 6px 4px; }
+.sc-kruns-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 4px; padding: 10px 6px; justify-items: center; }
+.sc-kround {
+  width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--gold-ink); background: #fff; color: #111827;
+  font: 500 1rem/1 var(--font-body); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.1s ease;
+}
+.sc-kround:active:not(:disabled) { background: #e7f6fb; }
+.sc-kround:disabled { opacity: 0.3; cursor: not-allowed; }
+@media (max-width: 380px) {
+  .sc-kround { width: 40px; height: 40px; }
+  .sc-kchecks { gap: 10px 6px; }
+  .sc-kcheck { font-size: 0.8rem; gap: 5px; }
+}
+@media (min-width: 721px) { .sc-kpad { max-width: 760px; } }
