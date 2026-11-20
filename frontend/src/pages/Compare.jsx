@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowLeftRight, RotateCw, Swords } from 'lucide-react';
+import { ArrowLeftRight, RotateCw } from 'lucide-react';
 import { api, cached } from '../api';
 import PlayerPicker from '../components/PlayerPicker';
 import { PlayerAvatar } from '../components/PlayerCard';
 import { SkeletonRows, EmptyState } from '../components/Feedback';
-import { CountUp } from '../motion';
 
 const bat = (p) => p.career?.batting || {};
 const bowl = (p) => p.career?.bowling || {};
@@ -69,7 +68,7 @@ function Duel({ me, other }) {
           <span>{me.role}</span>
         </div>
         <div className="duel-score">
-          <span className="duel-points"><b><CountUp value={aWins} /></b><i>–</i><b><CountUp value={bWins} /></b></span>
+          <span className="duel-points"><b>{aWins}</b><i>–</i><b>{bWins}</b></span>
           <span className="duel-verdict">{verdict}</span>
         </div>
         <div className={`duel-player right ${bWins > aWins ? 'ahead' : ''}`}>
@@ -135,7 +134,7 @@ export default function Compare() {
 
   return (
     <div className="container section">
-      <h2 data-reveal>Comparison</h2>
+      <h2>Comparison</h2>
       <p className="compare-intro">Pick any two players and see who is ahead, stat by stat.</p>
 
       <div className="compare-pickers">
@@ -151,7 +150,7 @@ export default function Compare() {
         </div>
       )}
       {ready ? <Duel me={pair.a} other={pair.b} /> : aId && bId && !error ? <SkeletonRows rows={4} /> : !error && (
-        <EmptyState icon={Swords} title="Pick two players">Choose them from the two dropdowns above.</EmptyState>
+        <EmptyState title="Pick two players">Choose them from the two dropdowns above.</EmptyState>
       )}
     </div>
   );

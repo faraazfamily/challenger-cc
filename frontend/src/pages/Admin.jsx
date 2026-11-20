@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Users, CalendarDays, Trophy, FileUp, LogOut, KeyRound } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, isLoggedIn } from '../api';
-import { CountUp } from '../motion';
 import AdminPlayers from '../components/AdminPlayers';
 import AdminMatches from '../components/AdminMatches';
 import AdminTournaments from '../components/AdminTournaments';
@@ -22,38 +21,6 @@ function adminName() {
   } catch {
     return 'admin';
   }
-}
-
-// Club at a glance: each tile counts up and opens its tab.
-function Summary({ setTab }) {
-  const [n, setN] = useState({});
-  useEffect(() => {
-    const put = (k) => (v) => setN((o) => ({ ...o, [k]: v }));
-    api.getPlayers().then((p) => put('players')(p.length)).catch(() => {});
-    api.getMatches().then((m) => {
-      put('matches')(m.length);
-      put('won')(m.filter((x) => x.result === 'Won').length);
-    }).catch(() => {});
-    api.getTournaments().then((t) => put('tournaments')(t.length)).catch(() => {});
-  }, []);
-  const tiles = [
-    ['Players', 'players', 'Squad players'],
-    ['Matches', 'matches', 'Matches'],
-    ['Matches', 'won', 'Matches won'],
-    ['Tournaments', 'tournaments', 'Tournaments'],
-  ];
-  return (
-    <div className="admin-summary">
-      {tiles.map(([tab, key, label], i) => (
-        <button key={key} type="button" className="admin-tile"
-          style={{ '--i': i }} onClick={() => setTab(tab)}>
-          <span className="admin-tile-icon" aria-hidden="true"><TabIcon name={tab} size={20} /></span>
-          <strong>{n[key] == null ? '–' : <CountUp value={n[key]} />}</strong>
-          <span>{label}</span>
-        </button>
-      ))}
-    </div>
-  );
 }
 
 export default function Admin() {
@@ -90,7 +57,6 @@ export default function Admin() {
         </div>
         <button className="btn btn-secondary btn-sm btn-icon" onClick={logout}><LogOut size={15} aria-hidden="true" /> Log out</button>
       </div>
-      <Summary setTab={setTab} />
       <div className="stat-tabs admin-tabs">
         {TABS.map((t) => (
           <button key={t} type="button" className={`stat-tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>

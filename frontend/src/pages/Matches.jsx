@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays } from 'lucide-react';
 import { api, cached } from '../api';
 import { SkeletonRows, EmptyState } from '../components/Feedback';
 
@@ -17,9 +16,9 @@ export default function Matches() {
 
   return (
     <div className="container section">
-      <h2 data-reveal>Matches</h2>
+      <h2>Matches</h2>
       {matches === null ? <SkeletonRows /> : matches.length === 0 ? (
-        <EmptyState icon={CalendarDays} title="No matches yet">Scored and uploaded matches will show up here.</EmptyState>
+        <EmptyState title="No matches yet">Scored and uploaded matches will show up here.</EmptyState>
       ) : (
         <div className="card">
           <table className="match-table">
@@ -28,7 +27,7 @@ export default function Matches() {
             </thead>
             <tbody>
               {matches.map((m) => (
-                <tr key={m.id} data-reveal>
+                <tr key={m.id}>
                   <td className="mt-date">{new Date(m.match_date).toLocaleDateString()}</td>
                   <td className="mt-opp"><Link to={`/matches/${m.id}`}>{m.opponent}</Link></td>
                   <td className="mt-tour">{m.tournament_name || '-'}</td>

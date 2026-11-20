@@ -16,42 +16,15 @@ export function PlayerAvatar({ player, className = '', size = 200, eager = false
   return <div className={`player-photo-placeholder ${className}`}>{initials}</div>;
 }
 
-// Desktop only: the card tilts a few degrees toward the pointer (ui.css .tilt).
-function tiltHandlers() {
-  if (typeof window === 'undefined' || !window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return {};
-  return {
-    onPointerMove: (e) => {
-      const el = e.currentTarget;
-      const r = el.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      el.classList.add('tilt');
-      el.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`);
-      el.style.setProperty('--rx', `${(-y * 10).toFixed(2)}deg`);
-    },
-    onPointerLeave: (e) => {
-      e.currentTarget.classList.remove('tilt');
-    },
-  };
-}
-
+// One squad member: photo, shirt number with the name, role and team duties. The whole card opens the profile.
 export default function PlayerCard({ player }) {
+  const duties = [player.is_captain && 'Captain', player.is_vice_captain && 'Vice-captain', player.is_wicketkeeper && 'Wicketkeeper'].filter(Boolean);
   return (
-    <Link to={`/players/${player.id}`} className="card player-card" {...tiltHandlers()}>
-      {/* the avatar "walks in" toward the screen when the card scrolls into view (motion.css) */}
-      <div className="pc-stage">
-        <PlayerAvatar player={player} className="pc-avatar" />
-        <span className="pc-floor" aria-hidden="true" />
-      </div>
-      {player.jersey_number ? <div className="jersey-badge pc-jersey">{player.jersey_number}</div> : null}
-      <h3>{player.name}</h3>
-      <span className="role-tag">{player.role}</span>
-      <div>
-        {player.is_captain && <span className="captain-badge">★ Captain</span>}
-        {player.is_vice_captain && <span className="captain-badge">Vice-Captain</span>}
-        {player.is_wicketkeeper && <span className="captain-badge">Wicketkeeper</span>}
-      </div>
+    <Link to={`/players/${player.id}`} className="card player-card">
+      <PlayerAvatar player={player} className="pc-avatar" />
+      <h3>{player.jersey_number ? <span className="pc-no">{player.jersey_number}</span> : null}{player.name}</h3>
+      <span className="pc-role">{player.role}</span>
+      {duties.length > 0 && <span className="pc-duty">{duties.join(' · ')}</span>}
     </Link>
   );
 }

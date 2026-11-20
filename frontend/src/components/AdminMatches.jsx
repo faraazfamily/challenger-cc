@@ -50,7 +50,7 @@ export default function AdminMatches() {
             <thead><tr><th>Date</th><th>Opponent</th><th>Score</th><th>Result</th><th>In records</th><th></th></tr></thead>
             <tbody>
               {matches.map((m) => (
-                <tr key={m.id} data-reveal>
+                <tr key={m.id}>
                   <td className="am-date">{new Date(m.match_date).toLocaleDateString()}</td>
                   <td className="am-opp"><strong>{m.opponent}</strong></td>
                   <td className="am-score">{m.our_score || '—'} vs {m.opponent_score || '—'}</td>

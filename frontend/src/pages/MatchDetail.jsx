@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CalendarDays, MapPin, Trophy, SearchX } from 'lucide-react';
 import { api, cached } from '../api';
 import { SkeletonStage, EmptyState } from '../components/Feedback';
 
@@ -15,7 +14,7 @@ export default function MatchDetail() {
     api.getMatch(id).then(setMatch).catch((e) => setError(e.message || 'Could not load this match'));
   }, [id]);
 
-  if (!match && error) return <div className="container section"><EmptyState icon={SearchX} title="Match not found">{error}</EmptyState></div>;
+  if (!match && error) return <div className="container section"><EmptyState title="Match not found">{error}</EmptyState></div>;
   if (!match) return <SkeletonStage />;
 
   // Test matches have 2 innings per side, so show which innings a row belongs to.
@@ -23,20 +22,18 @@ export default function MatchDetail() {
 
   return (
     <div className="container section">
-      {/* scoreboard header: both totals side by side, result and match details */}
+      {/* both totals side by side, then the result line and the date / venue / tournament */}
       <section className="match-hero">
         <div className="match-hero-top">
           <span className={`badge ${match.result === 'Won' ? 'badge-won' : match.result === 'Lost' ? 'badge-lost' : 'badge-upcoming'}`}>{match.result}</span>
-          <span className="match-meta"><CalendarDays size={15} aria-hidden="true" />{new Date(match.match_date).toLocaleDateString()}</span>
-          <span className="match-meta"><MapPin size={15} aria-hidden="true" />{match.venue || 'Venue TBD'}</span>
-          <span className="match-meta"><Trophy size={15} aria-hidden="true" />{match.tournament_name || 'Friendly'}</span>
+          <span className="match-meta">{[new Date(match.match_date).toLocaleDateString(), match.venue, match.tournament_name || 'Friendly'].filter(Boolean).join(' · ')}</span>
         </div>
         <div className="match-teams">
           <div className={`match-team ${match.result === 'Won' ? 'winner' : ''}`}>
             <span>The Challengers</span>
             <strong>{match.our_score || '—'}</strong>
           </div>
-          <div className="match-vs">VS</div>
+          <div className="match-vs">v</div>
           <div className={`match-team right ${match.result === 'Lost' ? 'winner' : ''}`}>
             <span>{match.opponent}</span>
             <strong>{match.opponent_score || '—'}</strong>
@@ -48,7 +45,7 @@ export default function MatchDetail() {
         <div className="review-note">This match is not counted in player stats, the leaderboard or the team record.</div>
       )}
 
-      <h3 data-reveal>Batting</h3>
+      <h3>Batting</h3>
       <div className="card" style={{ marginBottom: 24 }}>
         <table>
           <thead><tr><th>Player</th>{multi && <th>Inn</th>}<th>Runs</th><th>Balls</th><th>4s</th><th>6s</th><th>Dismissal</th></tr></thead>
@@ -65,7 +62,7 @@ export default function MatchDetail() {
         </table>
       </div>
 
-      <h3 data-reveal>Bowling</h3>
+      <h3>Bowling</h3>
       <div className="card">
         <table>
           <thead><tr><th>Player</th>{multi && <th>Inn</th>}<th>Overs</th><th>Maidens</th><th>Runs</th><th>Wickets</th></tr></thead>

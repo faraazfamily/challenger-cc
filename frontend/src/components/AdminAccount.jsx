@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, KeyRound, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { api } from '../api';
 import { useDialog } from './Dialog';
 
@@ -70,7 +70,6 @@ export default function AdminAccount() {
     <div className="account-wrap">
       <form className="card account-card" onSubmit={save} autoComplete="off">
         <div className="account-head">
-          <span className="login-icon"><KeyRound size={24} aria-hidden="true" /></span>
           <div>
             <h3>Login details</h3>
             <p>Change your username or password. Your current password is always needed.</p>

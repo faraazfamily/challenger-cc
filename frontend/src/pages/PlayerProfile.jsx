@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { api, cached } from '../api';
-import { UserX } from 'lucide-react';
 import PlayerStage from '../components/PlayerStage';
 import { SkeletonStage, EmptyState } from '../components/Feedback';
 
@@ -15,14 +14,14 @@ export default function PlayerProfile() {
     api.getPlayer(id).then(setPlayer).catch((e) => setError(e.message));
   }, [id]);
 
-  if (error && !player) return <div className="container section"><EmptyState icon={UserX} title="Player not found">{error}</EmptyState></div>;
+  if (error && !player) return <div className="container section"><EmptyState title="Player not found">{error}</EmptyState></div>;
   if (!player) return <SkeletonStage />;
 
   return (
     <div className="container section">
       <PlayerStage player={player} />
 
-      <h2 data-reveal>Career Batting Stats</h2>
+      <h2>Career Batting Stats</h2>
       <div className="card" style={{ padding: 20, marginBottom: 32 }}>
         <table className="career-table">
           <thead>
@@ -42,7 +41,7 @@ export default function PlayerProfile() {
         </table>
       </div>
 
-      <h2 data-reveal>Career Bowling Stats</h2>
+      <h2>Career Bowling Stats</h2>
       <div className="card" style={{ padding: 20 }}>
         <table className="career-table">
           <thead>
