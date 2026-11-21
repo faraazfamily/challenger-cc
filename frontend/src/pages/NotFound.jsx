@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
-import { Home } from 'lucide-react';
+import { Compass, Home } from 'lucide-react';
 import { EmptyState } from '../components/Feedback';
 
 export default function NotFound() {
   return (
     <div className="container section">
-      <EmptyState title="Page not found">
+      <EmptyState icon={Compass} title="Page not found">
         That link goes nowhere. Try the squad, matches or leaderboard.
       </EmptyState>
       <p style={{ textAlign: 'center', marginTop: 16 }}>

@@ -5,7 +5,10 @@ import App from './App.jsx';
 import './index.css';
 import './motion.css';
 import './ui.css';
+import { startMotion } from './motion';
 import './install'; // listens for the browser's install event from the very start
+
+startMotion();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => {}); });

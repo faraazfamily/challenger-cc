@@ -1,5 +1,5 @@
-// Loading and empty states shared by the pages: placeholders shaped like the content that is
-// coming, and a short empty-state message.
+// Loading and empty states shared by the pages: shimmering placeholders shaped like the
+// content that is coming, and an empty state with an icon instead of a bare sentence.
 
 export function SkeletonCards({ count = 6 }) {
   return (
@@ -37,6 +37,7 @@ export function SkeletonStage() {
         <div>
           <span className="skel skel-line w30" />
           <span className="skel skel-line tall w60" />
+          <div className="skel-tiles">{[0, 1, 2, 3].map((i) => <span key={i} className="skel skel-tile" />)}</div>
         </div>
       </div>
       <SkeletonRows rows={2} />
@@ -44,9 +45,10 @@ export function SkeletonStage() {
   );
 }
 
-export function EmptyState({ title, children }) {
+export function EmptyState({ icon: Icon, title, children }) {
   return (
     <div className="empty-box">
+      {Icon && <span className="empty-icon"><Icon size={26} strokeWidth={2} aria-hidden="true" /></span>}
       <strong>{title}</strong>
       {children && <p>{children}</p>}
     </div>

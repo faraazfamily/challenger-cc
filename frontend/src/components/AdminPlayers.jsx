@@ -215,12 +215,12 @@ export default function AdminPlayers() {
       </div>
 
       {players === null ? <SkeletonRows rows={6} /> : filtered.length === 0 ? (
-        <EmptyState title="No players found">Try another name, jersey number or role.</EmptyState>
+        <EmptyState icon={Search} title="No players found">Try another name, jersey number or role.</EmptyState>
       ) : (
         <div className="card roster">
           {filtered.map((p) => (
             // grid row: photo | name + role/badges | jersey | actions, so every column lines up
-            <div className="roster-row" key={p.id}>
+            <div className="roster-row" key={p.id} data-reveal>
               <PlayerAvatar player={p} className="squad-avatar" size={96} />
               <div className="roster-main">
                 <strong>{p.name}</strong>
