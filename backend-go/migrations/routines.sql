@@ -92,9 +92,21 @@ RETURNS TABLE(innings INT, runs INT, balls INT, highest INT, times_out INT, four
     FROM batting_stats WHERE player_id = p_id AND match_id IN (SELECT id FROM matches WHERE in_records)
 $$;
 
+-- Overs are kept in cricket notation: 8.5 means 8 overs and 5 balls, not eight and a half.
+-- Totals and economy rates go through balls, or 0.5 + 0.5 would come out as 1.0 instead of 1.4.
+CREATE OR REPLACE FUNCTION fn_overs_balls(o DOUBLE PRECISION)
+RETURNS INT LANGUAGE sql IMMUTABLE AS $$
+    SELECT (FLOOR(COALESCE(o, 0)) * 6 + ROUND((COALESCE(o, 0) - FLOOR(COALESCE(o, 0))) * 10))::int
+$$;
+
+CREATE OR REPLACE FUNCTION fn_balls_overs(b BIGINT)
+RETURNS DOUBLE PRECISION LANGUAGE sql IMMUTABLE AS $$
+    SELECT (FLOOR(COALESCE(b, 0) / 6) + MOD(COALESCE(b, 0), 6) / 10.0)::double precision
+$$;
+
 CREATE OR REPLACE FUNCTION fn_player_career_bowling(p_id INT)
 RETURNS TABLE(innings INT, overs DOUBLE PRECISION, runs_conceded DOUBLE PRECISION, wickets INT, maidens INT) LANGUAGE sql STABLE AS $$
-    SELECT COUNT(*)::int, COALESCE(SUM(overs),0)::double precision, COALESCE(SUM(runs_conceded),0)::double precision,
+    SELECT COUNT(*)::int, fn_balls_overs(COALESCE(SUM(fn_overs_balls(overs)),0)), COALESCE(SUM(runs_conceded),0)::double precision,
            COALESCE(SUM(wickets),0)::int, COALESCE(SUM(maidens),0)::int
     FROM bowling_stats WHERE player_id = p_id AND match_id IN (SELECT id FROM matches WHERE in_records)
 $$;
@@ -303,11 +315,11 @@ $$;
 
 CREATE OR REPLACE FUNCTION fn_leaderboard_economy()
 RETURNS TABLE(id INT, name TEXT, photo_url TEXT, runs_conceded INT, overs DOUBLE PRECISION, economy DOUBLE PRECISION) LANGUAGE sql STABLE AS $$
-    SELECT p.id, p.name::text, p.photo_url::text, SUM(bw.runs_conceded)::int, SUM(bw.overs)::double precision,
-           ROUND((SUM(bw.runs_conceded)::numeric / NULLIF(SUM(bw.overs), 0)), 2)::double precision
+    SELECT p.id, p.name::text, p.photo_url::text, SUM(bw.runs_conceded)::int, fn_balls_overs(SUM(fn_overs_balls(bw.overs))),
+           ROUND((SUM(bw.runs_conceded)::numeric * 6 / NULLIF(SUM(fn_overs_balls(bw.overs)), 0)), 2)::double precision
     FROM bowling_stats bw JOIN players p ON bw.player_id = p.id
     WHERE bw.match_id IN (SELECT id FROM matches WHERE in_records)
-    GROUP BY p.id, p.name, p.photo_url HAVING SUM(bw.overs) > 0
+    GROUP BY p.id, p.name, p.photo_url HAVING SUM(fn_overs_balls(bw.overs)) > 0
     ORDER BY 6 ASC NULLS LAST LIMIT 10
 $$;
 

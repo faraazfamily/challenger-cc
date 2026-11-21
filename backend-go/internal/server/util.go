@@ -2,6 +2,7 @@ package server
 
 import (
 	"database/sql"
+	"math"
 	"os"
 )
 
@@ -39,4 +40,19 @@ func nullify(s string) interface{} {
 
 func writeFile(path string, data []byte) error {
 	return os.WriteFile(path, data, 0644)
+}
+
+// Overs are written in cricket notation: 8.5 is 8 overs and 5 balls (53 balls), not 8 and a half.
+func oversToBalls(o float64) int {
+	whole := math.Floor(o)
+	return int(whole)*6 + int(math.Round((o-whole)*10))
+}
+
+func ballsToOvers(b int) float64 {
+	return float64(b/6) + float64(b%6)/10
+}
+
+// addOvers adds two spells, carrying 6 balls into an over.
+func addOvers(a, b float64) float64 {
+	return ballsToOvers(oversToBalls(a) + oversToBalls(b))
 }

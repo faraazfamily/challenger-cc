@@ -276,4 +276,11 @@
   .sc-kchecks { gap: 10px 6px; }
   .sc-kcheck { font-size: 0.8rem; gap: 5px; }
 }
+/* very narrow phones (320-359px): the four extras do not fit on one row, so two per row */
+@media (max-width: 359px) {
+  .sc-kchecks { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
+  .sc-kchecks .sc-kbtn:first-of-type { grid-column: auto; }
+  .sc-kchecks .sc-kbtn:last-of-type { grid-column: 1 / -1; }
+  .sc-kcheck { font-size: 0.86rem; }
+}
 @media (min-width: 721px) { .sc-kpad { max-width: 760px; } }

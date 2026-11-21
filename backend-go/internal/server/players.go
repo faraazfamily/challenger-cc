@@ -118,8 +118,8 @@ func (s *Server) attachCareer(player gin.H, id interface{}) error {
 		bowlingAverage = strconv.FormatFloat(totalRunsConceded/float64(totalWickets), 'f', 2, 64)
 	}
 	economy := "0.00"
-	if totalOvers > 0 {
-		economy = strconv.FormatFloat(totalRunsConceded/totalOvers, 'f', 2, 64)
+	if balls := oversToBalls(totalOvers); balls > 0 {
+		economy = strconv.FormatFloat(totalRunsConceded*6/float64(balls), 'f', 2, 64)
 	}
 
 	player["career"] = gin.H{

@@ -217,7 +217,8 @@ export default function ScorerLive({ initial, matchId, onExit }) {
   const parts = [...sum.partnerships, ...(sum.partnership ? [{ ...sum.partnership, open: true }] : [])];
   const batName = (pid) => sum.battingPlayers.find((p) => p.pid === pid)?.name || '?';
 
-  const innNo = match.innings.slice(0, last + 1).filter((x) => x.team === sum.team).length;
+  // Limited overs: the match's innings (the chase is the 2nd). Test: this side's own 1st or 2nd innings.
+  const innNo = cfg.inningsPerSide === 2 ? match.innings.slice(0, last + 1).filter((x) => x.team === sum.team).length : last + 1;
   const viewTitle = { card: 'Scoreboard', analysis: 'Analysis' }[view] || E.matchTitle(match);
 
   return (

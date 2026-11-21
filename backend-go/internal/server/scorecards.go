@@ -228,7 +228,7 @@ func (s *Server) ImportScorecard(c *gin.Context) {
 		id := idByName[strings.ToLower(canonical)]
 		prev := bowlingSaved[id]
 		prev.Name = canonical
-		prev.Overs += row.Overs
+		prev.Overs = addOvers(prev.Overs, row.Overs) // two innings: 3.4 + 2.4 overs is 6.2, not 6.8
 		prev.Maidens += row.Maidens
 		prev.RunsConceded += row.RunsConceded
 		prev.Wickets += row.Wickets
