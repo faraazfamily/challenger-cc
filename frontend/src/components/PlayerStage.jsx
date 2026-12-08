@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { assetUrl } from '../api';
 import { CountUp, reducedMotion } from '../motion';
 import { PlayerAvatar, hasPhoto } from './PlayerCard';
+import { t, tx } from '../i18n';
 
 // The top of a player's profile: a dark "stage" with a spotlight and the jersey number behind.
 // With an intro clip (the player walks toward the camera and folds their arms, like a TV team
@@ -27,10 +28,10 @@ export default function PlayerStage({ player }) {
   }
 
   const stats = [
-    ['Runs', bat.runs],
-    ['Wickets', bowl.wickets],
-    ['Highest', bat.highestScore],
-    ['Strike rate', bat.strikeRate],
+    ['k_runs', bat.runs],
+    ['k_wickets', bowl.wickets],
+    ['k_highest', bat.highestScore],
+    ['k_strike_rate', bat.strikeRate],
   ];
 
   return (
@@ -47,7 +48,7 @@ export default function PlayerStage({ player }) {
               {player.jersey_number != null && <span className="plate-no">{player.jersey_number}</span>}
               <span className="plate-text">
                 <strong>{player.name}</strong>
-                <span>{player.role}{player.is_captain ? ' · Captain' : player.is_vice_captain ? ' · Vice-Captain' : ''}</span>
+                <span>{tx(player.role)}{player.is_captain ? ` · ${t('k_captain')}` : player.is_vice_captain ? ` · ${t('k_vice_captain')}` : ''}</span>
               </span>
             </div>
           </div>
@@ -59,10 +60,10 @@ export default function PlayerStage({ player }) {
 
       <div className="stage-info">
         <div className="stage-kicker">
-          <span className="role-tag">{player.role}</span>
-          {player.is_captain && <span className="stage-chip">★ Captain</span>}
-          {player.is_vice_captain && <span className="stage-chip">Vice-Captain</span>}
-          {player.is_wicketkeeper && <span className="stage-chip">Wicketkeeper</span>}
+          <span className="role-tag">{tx(player.role)}</span>
+          {player.is_captain && <span className="stage-chip">★ {t('k_captain')}</span>}
+          {player.is_vice_captain && <span className="stage-chip">{t('k_vice_captain')}</span>}
+          {player.is_wicketkeeper && <span className="stage-chip">{t('k_wicketkeeper')}</span>}
         </div>
         <h1 className="stage-name">
           {player.name.split(' ').map((w, i) => <span key={i} style={{ '--w': i }}>{w}</span>)}
@@ -71,18 +72,18 @@ export default function PlayerStage({ player }) {
         <div className="stage-stats">
           {stats.map(([label, v], i) => (
             <div key={label} style={{ '--s': i }}>
-              <strong><CountUp value={v} decimals={label === 'Strike rate' ? 1 : 0} /></strong>
-              <span>{label}</span>
+              <strong><CountUp value={v} decimals={label === 'k_strike_rate' ? 1 : 0} /></strong>
+              <span>{t(label)}</span>
             </div>
           ))}
         </div>
         <div className="stage-styles">
-          {player.batting_style && <div><span>Batting</span>{player.batting_style}</div>}
-          {player.bowling_style && <div><span>Bowling</span>{player.bowling_style}</div>}
-          {player.fielding_notes && <div><span>Fielding</span>{player.fielding_notes}</div>}
+          {player.batting_style && <div><span>{t('k_batting')}</span>{player.batting_style}</div>}
+          {player.bowling_style && <div><span>{t('k_bowling')}</span>{player.bowling_style}</div>}
+          {player.fielding_notes && <div><span>{t('k_fielding')}</span>{player.fielding_notes}</div>}
         </div>
         <button type="button" className="stage-replay" onClick={replay}>
-          {video ? '↻ Replay intro' : '↻ Replay entrance'}
+          {`↻ ${t(video ? 'k_replay_intro' : 'k_replay_entrance')}`}
         </button>
       </div>
     </section>

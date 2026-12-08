@@ -6,6 +6,7 @@ import PlayerPicker from '../components/PlayerPicker';
 import { PlayerAvatar } from '../components/PlayerCard';
 import { SkeletonRows, EmptyState } from '../components/Feedback';
 import { CountUp } from '../motion';
+import { t, tx } from '../i18n';
 
 const bat = (p) => p.career?.batting || {};
 const bowl = (p) => p.career?.bowling || {};
@@ -19,23 +20,23 @@ const num = (v) => {
 // need both players to have data; otherwise nobody gets the point and "—" is shown.
 // (A player who never bowled has economy 0.00 in the data, which used to "win".)
 const ROWS = [
-  { key: 'runs', label: 'Runs', higher: true, pick: (p) => bat(p).runs },
-  { key: 'hs', label: 'Highest score', higher: true, pick: (p) => bat(p).highestScore },
-  { key: 'batAvg', label: 'Batting average', higher: true, rate: true, pick: (p) => bat(p).average, has: (p) => bat(p).innings > 0, none: 'Did not bat' },
-  { key: 'sr', label: 'Strike rate', higher: true, rate: true, pick: (p) => bat(p).strikeRate, has: (p) => bat(p).innings > 0, none: 'Did not bat' },
-  { key: 'wkts', label: 'Wickets', higher: true, pick: (p) => bowl(p).wickets },
-  { key: 'econ', label: 'Economy', higher: false, rate: true, pick: (p) => bowl(p).economy, has: (p) => bowl(p).innings > 0 && num(bowl(p).overs) > 0, none: 'Did not bowl' },
-  { key: 'bowlAvg', label: 'Bowling average', higher: false, rate: true, pick: (p) => bowl(p).average, has: (p) => bowl(p).wickets > 0, none: 'No wickets' },
-  { key: 'field', label: 'Fielding', higher: true, rate: true, pick: (p) => fieldingLevel(p.fielding_notes).rank, has: (p) => fieldingLevel(p.fielding_notes).rank > 0, show: (p) => fieldingLevel(p.fielding_notes).label, none: 'Not rated' },
+  { key: 'runs', label: 'k_runs', higher: true, pick: (p) => bat(p).runs },
+  { key: 'hs', label: 'k_highest_score', higher: true, pick: (p) => bat(p).highestScore },
+  { key: 'batAvg', label: 'k_batting_avg', higher: true, rate: true, pick: (p) => bat(p).average, has: (p) => bat(p).innings > 0, none: 'k_did_not_bat' },
+  { key: 'sr', label: 'k_strike_rate', higher: true, rate: true, pick: (p) => bat(p).strikeRate, has: (p) => bat(p).innings > 0, none: 'k_did_not_bat' },
+  { key: 'wkts', label: 'k_wickets', higher: true, pick: (p) => bowl(p).wickets },
+  { key: 'econ', label: 'k_economy', higher: false, rate: true, pick: (p) => bowl(p).economy, has: (p) => bowl(p).innings > 0 && num(bowl(p).overs) > 0, none: 'k_did_not_bowl' },
+  { key: 'bowlAvg', label: 'k_bowling_avg', higher: false, rate: true, pick: (p) => bowl(p).average, has: (p) => bowl(p).wickets > 0, none: 'k_no_wickets' },
+  { key: 'field', label: 'k_fielding', higher: true, rate: true, pick: (p) => fieldingLevel(p.fielding_notes).rank, has: (p) => fieldingLevel(p.fielding_notes).rank > 0, show: (p) => fieldingLevel(p.fielding_notes).label, none: 'k_not_rated' },
 ];
 
 function fieldingLevel(notes) {
   const text = (notes || '').toLowerCase();
-  if (!text) return { label: 'Not rated', rank: 0 };
-  if (/best|excellent|outstanding/.test(text)) return { label: 'Excellent', rank: 4 };
-  if (/good|strong|safe/.test(text)) return { label: 'Good', rank: 3 };
-  if (/average|decent|okay/.test(text)) return { label: 'Average', rank: 2 };
-  if (/poor|weak|bad/.test(text)) return { label: 'Poor', rank: 1 };
+  if (!text) return { label: t('k_not_rated'), rank: 0 };
+  if (/best|excellent|outstanding/.test(text)) return { label: t('k_excellent'), rank: 4 };
+  if (/good|strong|safe/.test(text)) return { label: t('k_good'), rank: 3 };
+  if (/average|decent|okay/.test(text)) return { label: t('k_fair'), rank: 2 };
+  if (/poor|weak|bad/.test(text)) return { label: t('k_poor'), rank: 1 };
   return { label: notes, rank: 2 };
 }
 
@@ -45,7 +46,7 @@ function compareRow(row, a, b) {
   const okB = row.has ? row.has(b) : true;
   const va = num(row.pick(a)) ?? 0;
   const vb = num(row.pick(b)) ?? 0;
-  const label = (p, ok) => (!ok ? row.none : row.show ? row.show(p) : row.pick(p) ?? 0);
+  const label = (p, ok) => (!ok ? t(row.none) : row.show ? row.show(p) : tx(row.pick(p)) ?? 0);
   const out = { showA: label(a, okA), showB: label(b, okB), lead: null, share: 50, compared: okA && okB };
   if (!out.compared) return out;
   if (va !== vb) out.lead = (row.higher ? va > vb : va < vb) ? 'a' : 'b';
@@ -59,14 +60,14 @@ function Duel({ me, other }) {
   const rows = ROWS.map((r) => ({ ...r, ...compareRow(r, me, other) }));
   const aWins = rows.filter((r) => r.lead === 'a').length;
   const bWins = rows.filter((r) => r.lead === 'b').length;
-  const verdict = aWins === bWins ? 'Level overall' : `${aWins > bWins ? me.name : other.name} is ahead`;
+  const verdict = aWins === bWins ? t('k_level_overall') : t('k_is_ahead', { name: aWins > bWins ? me.name : other.name });
   return (
     <div className="duel" key={other.id}>
       <div className="duel-head">
         <div className={`duel-player ${aWins > bWins ? 'ahead' : ''}`}>
           <PlayerAvatar player={me} className="duel-avatar" />
           <strong>{me.name}</strong>
-          <span>{me.role}</span>
+          <span>{tx(me.role)}</span>
         </div>
         <div className="duel-score">
           <span className="duel-points"><b><CountUp value={aWins} /></b><i>–</i><b><CountUp value={bWins} /></b></span>
@@ -75,7 +76,7 @@ function Duel({ me, other }) {
         <div className={`duel-player right ${bWins > aWins ? 'ahead' : ''}`}>
           <PlayerAvatar player={other} className="duel-avatar" />
           <strong>{other.name}</strong>
-          <span>{other.role}</span>
+          <span>{tx(other.role)}</span>
         </div>
       </div>
 
@@ -84,18 +85,18 @@ function Duel({ me, other }) {
           <div key={r.key} className={`duel-row ${r.compared ? '' : 'off'}`} style={{ '--i': i, '--share': `${r.share}%` }}>
             <div className="duel-values">
               <span className={r.lead === 'a' ? 'win' : ''}>{r.showA}</span>
-              <em>{r.label}</em>
+              <em>{t(r.label)}</em>
               <span className={r.lead === 'b' ? 'win' : ''}>{r.showB}</span>
             </div>
             <div className="duel-bar" aria-hidden="true">
               <span className={`a ${r.lead === 'a' ? 'win' : ''}`} />
               <span className={`b ${r.lead === 'b' ? 'win' : ''}`} />
             </div>
-            {!r.compared && <div className="duel-note">Not compared: needs data for both players</div>}
+            {!r.compared && <div className="duel-note">{t('k_not_compared')}</div>}
           </div>
         ))}
       </div>
-      <p className="duel-foot">Points only count where both players have numbers. Fielding uses the note on each player: poor, average, good or excellent.</p>
+      <p className="duel-foot">{t('k_duel_foot')}</p>
     </div>
   );
 }
@@ -121,7 +122,7 @@ export default function Compare() {
     let cancelled = false;
     Promise.all([api.getPlayer(aId), api.getPlayer(bId)])
       .then(([a, b]) => { if (!cancelled) setPair({ a, b }); })
-      .catch((e) => { if (!cancelled) { setPair(null); setError(e.message || 'Could not load these players'); } });
+      .catch((e) => { if (!cancelled) { setPair(null); setError(e.message || t('k_load_players_fail')); } });
     return () => { cancelled = true; };
   }, [aId, bId, retry]);
 
@@ -135,23 +136,23 @@ export default function Compare() {
 
   return (
     <div className="container section">
-      <h2 data-reveal>Comparison</h2>
-      <p className="compare-intro">Pick any two players and see who is ahead, stat by stat.</p>
+      <h2 data-reveal>{t('k_comparison')}</h2>
+      <p className="compare-intro">{t('k_compare_intro')}</p>
 
       <div className="compare-pickers">
-        <PlayerPicker label="Player 1" players={squad} value={aId} disabledId={bId} onChange={(id) => setPlayer('a', id)} />
-        <button type="button" className="compare-swap" onClick={swap} disabled={!aId && !bId} aria-label="Swap players"><ArrowLeftRight size={18} /></button>
-        <PlayerPicker label="Player 2" players={squad} value={bId} disabledId={aId} onChange={(id) => setPlayer('b', id)} />
+        <PlayerPicker label={t('k_player_1')} players={squad} value={aId} disabledId={bId} onChange={(id) => setPlayer('a', id)} />
+        <button type="button" className="compare-swap" onClick={swap} disabled={!aId && !bId} aria-label={t('k_swap_players')}><ArrowLeftRight size={18} /></button>
+        <PlayerPicker label={t('k_player_2')} players={squad} value={bId} disabledId={aId} onChange={(id) => setPlayer('b', id)} />
       </div>
 
       {error && (
         <div className="inline-error" role="alert">
-          <span>{error}. Check your connection and try again.</span>
-          <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={() => setRetry((n) => n + 1)}><RotateCw size={14} aria-hidden="true" /> Try again</button>
+          <span>{error}. {t('k_check_conn')}</span>
+          <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={() => setRetry((n) => n + 1)}><RotateCw size={14} aria-hidden="true" /> {t('k_try_again')}</button>
         </div>
       )}
       {ready ? <Duel me={pair.a} other={pair.b} /> : aId && bId && !error ? <SkeletonRows rows={4} /> : !error && (
-        <EmptyState icon={Swords} title="Pick two players">Choose them from the two dropdowns above.</EmptyState>
+        <EmptyState icon={Swords} title={t('k_pick_two')}>{t('k_pick_two_msg')}</EmptyState>
       )}
     </div>
   );

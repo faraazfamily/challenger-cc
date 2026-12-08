@@ -20,6 +20,8 @@ func Apply(d *sql.DB) error {
 		return err
 	}
 	// Every read is a fn_* function and every write an sp_* procedure (routines.sql).
-	_, err := d.Exec(routines)
-	return err
+	if _, err := d.Exec(routines); err != nil {
+		return err
+	}
+	return seedTranslations(d)
 }

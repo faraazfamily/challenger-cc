@@ -5,6 +5,7 @@ import { api, assetUrl } from '../api';
 import { prepareIntroVideo } from './introVideo';
 import { PlayerAvatar } from './PlayerCard';
 import { EmptyState, SkeletonRows } from './Feedback';
+import { t, tx } from '../i18n';
 
 const BLANK = { name: '', role: 'Batsman', batting_style: '', bowling_style: '', jersey_number: '', bio: '', fielding_notes: '', is_captain: false, is_vice_captain: false, is_wicketkeeper: false };
 const ROLES = ['Batsman', 'Bowler', 'All-rounder', 'Wicketkeeper'];
@@ -15,7 +16,7 @@ function LeadershipSelect({ form, setForm, players, editingId }) {
   const value = form.is_captain ? 'captain' : form.is_vice_captain ? 'vice' : 'none';
   return (
     <div className="form-group">
-      <label>Leadership</label>
+      <label>{t('k_leadership')}</label>
       <select
         value={value}
         onChange={(e) => setForm({
@@ -24,12 +25,12 @@ function LeadershipSelect({ form, setForm, players, editingId }) {
           is_vice_captain: e.target.value === 'vice',
         })}
       >
-        <option value="none">No leadership role</option>
+        <option value="none">{t('k_no_leadership')}</option>
         <option value="captain" disabled={!!captain}>
-          {captain ? `Captain — already ${captain.name}` : 'Captain'}
+          {captain ? t('k_captain_taken', { name: captain.name }) : t('k_captain')}
         </option>
         <option value="vice" disabled={!!vice}>
-          {vice ? `Vice-captain — already ${vice.name}` : 'Vice-captain'}
+          {vice ? t('k_vice_taken', { name: vice.name }) : t('k_vice_captain')}
         </option>
       </select>
     </div>
@@ -40,14 +41,14 @@ function KeeperSelect({ form, setForm, players, editingId }) {
   const keeper = players.find((p) => p.is_wicketkeeper && p.id !== editingId);
   return (
     <div className="form-group">
-      <label>Wicketkeeper</label>
+      <label>{t('k_wicketkeeper')}</label>
       <select
         value={form.is_wicketkeeper ? 'yes' : 'no'}
         onChange={(e) => setForm({ ...form, is_wicketkeeper: e.target.value === 'yes' })}
       >
-        <option value="no">Not the wicketkeeper</option>
+        <option value="no">{t('k_not_keeper')}</option>
         <option value="yes" disabled={!!keeper}>
-          {keeper ? `Wicketkeeper — already ${keeper.name}` : 'Wicketkeeper'}
+          {keeper ? t('k_keeper_taken', { name: keeper.name }) : t('k_wicketkeeper')}
         </option>
       </select>
     </div>
@@ -120,7 +121,7 @@ export default function AdminPlayers() {
   async function chooseClip(file) {
     if (!file) return;
     setError('');
-    setClipStatus('Video check ho rahi hai...');
+    setClipStatus(t('k_checking_video'));
     try {
       const ready = await prepareIntroVideo(file, setClipStatus);
       setClip(ready);
@@ -128,7 +129,7 @@ export default function AdminPlayers() {
       setClipStatus('');
     } catch (err) {
       setClipStatus('');
-      setError(err.message);
+      setError(tx(err.message));
     } finally {
       if (clipInput.current) clipInput.current.value = '';
     }
@@ -167,11 +168,11 @@ export default function AdminPlayers() {
     try {
       if (editingId) await api.updatePlayer(editingId, fd);
       else await api.createPlayer(fd);
-      toast(editingId ? 'Player updated' : 'Player added', 'success');
+      toast(t(editingId ? 'k_player_updated' : 'k_player_added'), 'success');
       closeModal();
       load();
     } catch (err) {
-      setError(err.message);
+      setError(tx(err.message));
     }
   }
 
@@ -185,37 +186,37 @@ export default function AdminPlayers() {
   });
 
   async function handleDelete(p) {
-    if (!await confirm({ title: `Delete ${p.name}?`, message: 'This also removes their match stats. This cannot be undone.', confirmLabel: 'Delete', danger: true })) return;
+    if (!await confirm({ title: t('k_delete_name_q', { name: p.name }), message: t('k_delete_player_msg'), confirmLabel: t('k_delete'), danger: true })) return;
     try {
       await api.deletePlayer(p.id);
-      toast(`${p.name} deleted`, 'success');
+      toast(t('k_name_deleted', { name: p.name }), 'success');
       load();
     } catch (err) {
-      toast(`Could not delete ${p.name}: ${err.message}`, 'error');
+      toast(t('k_delete_fail', { name: p.name, error: err.message }), 'error');
     }
   }
 
   return (
     <div>
       <div className="squad-toolbar">
-        <h3>Squad <span className="count-pill">{filtered.length}</span></h3>
-        <button className="btn btn-primary btn-icon" type="button" onClick={openAdd}><Plus size={17} aria-hidden="true" /> Add Player</button>
+        <h3>{t('k_squad')} <span className="count-pill">{filtered.length}</span></h3>
+        <button className="btn btn-primary btn-icon" type="button" onClick={openAdd}><Plus size={17} aria-hidden="true" /> {t('k_add_player')}</button>
       </div>
 
       <div className="list-filters">
         <label className="search-box">
           <Search size={17} aria-hidden="true" />
-          <input placeholder="Search name or jersey #" value={nameFilter} onChange={(e) => setNameFilter(e.target.value)} aria-label="Search players" />
+          <input placeholder={t('k_search_name_jersey')} value={nameFilter} onChange={(e) => setNameFilter(e.target.value)} aria-label={t('k_search_players')} />
         </label>
-        <div className="chip-row" role="group" aria-label="Filter by role">
+        <div className="chip-row" role="group" aria-label={t('k_filter_role')}>
           {['', ...ROLES].map((r) => (
-            <button key={r || 'all'} type="button" className={`filter-chip ${roleFilter === r ? 'on' : ''}`} onClick={() => setRoleFilter(r)}>{r || 'All'}</button>
+            <button key={r || 'all'} type="button" className={`filter-chip ${roleFilter === r ? 'on' : ''}`} onClick={() => setRoleFilter(r)}>{tx(r || 'All')}</button>
           ))}
         </div>
       </div>
 
       {players === null ? <SkeletonRows rows={6} /> : filtered.length === 0 ? (
-        <EmptyState icon={Search} title="No players found">Try another name, jersey number or role.</EmptyState>
+        <EmptyState icon={Search} title={t('k_no_players_found')}>{t('k_no_players_found_msg')}</EmptyState>
       ) : (
         <div className="card roster">
           {filtered.map((p) => (
@@ -225,17 +226,17 @@ export default function AdminPlayers() {
               <div className="roster-main">
                 <strong>{p.name}</strong>
                 <div className="roster-meta">
-                  <span className="role-tag">{p.role}</span>
-                  {p.is_captain && <span className="mini-badge cap" title="Captain"><Star size={11} aria-hidden="true" /> C</span>}
-                  {p.is_vice_captain && <span className="mini-badge" title="Vice-captain"><Shield size={11} aria-hidden="true" /> VC</span>}
-                  {p.is_wicketkeeper && <span className="mini-badge" title="Wicketkeeper"><Hand size={11} aria-hidden="true" /> WK</span>}
-                  {p.intro_video_url && <span className="mini-badge clip" title="Has an intro video"><Clapperboard size={11} aria-hidden="true" /></span>}
+                  <span className="role-tag">{tx(p.role)}</span>
+                  {p.is_captain && <span className="mini-badge cap" title={t('k_captain')}><Star size={11} aria-hidden="true" /> C</span>}
+                  {p.is_vice_captain && <span className="mini-badge" title={t('k_vice_captain')}><Shield size={11} aria-hidden="true" /> VC</span>}
+                  {p.is_wicketkeeper && <span className="mini-badge" title={t('k_wicketkeeper')}><Hand size={11} aria-hidden="true" /> WK</span>}
+                  {p.intro_video_url && <span className="mini-badge clip" title={t('k_has_intro')}><Clapperboard size={11} aria-hidden="true" /></span>}
                 </div>
               </div>
-              <div className="roster-jersey" title="Jersey number">{p.jersey_number ?? '—'}</div>
+              <div className="roster-jersey" title={t('k_jersey_number')}>{p.jersey_number ?? '—'}</div>
               <div className="roster-actions">
-                <button className="btn btn-secondary btn-sm btn-icon" type="button" onClick={() => startEdit(p)} aria-label={`Edit ${p.name}`}><Pencil size={14} aria-hidden="true" /><span>Edit</span></button>
-                <button className="btn btn-danger btn-sm btn-icon" type="button" onClick={() => handleDelete(p)} aria-label={`Delete ${p.name}`}><Trash2 size={14} aria-hidden="true" /><span>Delete</span></button>
+                <button className="btn btn-secondary btn-sm btn-icon" type="button" onClick={() => startEdit(p)} aria-label={t('k_edit_name', { name: p.name })}><Pencil size={14} aria-hidden="true" /><span>{t('k_edit')}</span></button>
+                <button className="btn btn-danger btn-sm btn-icon" type="button" onClick={() => handleDelete(p)} aria-label={t('k_delete_name', { name: p.name })}><Trash2 size={14} aria-hidden="true" /><span>{t('k_delete')}</span></button>
               </div>
             </div>
           ))}
@@ -246,43 +247,43 @@ export default function AdminPlayers() {
         <div className="modal-backdrop" onClick={closeModal}>
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
-              <h3>{editingId ? 'Edit Player' : 'Add Player'}</h3>
-              <button className="btn btn-secondary btn-sm" type="button" onClick={closeModal}>Close</button>
+              <h3>{t(editingId ? 'k_edit_player' : 'k_add_player')}</h3>
+              <button className="btn btn-secondary btn-sm" type="button" onClick={closeModal}>{t('k_close')}</button>
             </div>
             <form onSubmit={handleSubmit}>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Name</label>
+                  <label>{t('k_name')}</label>
                   <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
                 </div>
                 <div className="form-group">
-                  <label>Role</label>
+                  <label>{t('k_role')}</label>
                   <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })}>
-                    {ROLES.map((role) => <option key={role}>{role}</option>)}
+                    {ROLES.map((role) => <option key={role} value={role}>{tx(role)}</option>)}
                   </select>
                 </div>
               </div>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Batting Style</label>
-                  <input placeholder="e.g. Right-hand bat" value={form.batting_style} onChange={(e) => setForm({ ...form, batting_style: e.target.value })} />
+                  <label>{t('k_batting_style')}</label>
+                  <input placeholder={t('k_eg_batting')} value={form.batting_style} onChange={(e) => setForm({ ...form, batting_style: e.target.value })} />
                 </div>
                 <div className="form-group">
-                  <label>Bowling Style</label>
-                  <input placeholder="e.g. Right-arm fast" value={form.bowling_style} onChange={(e) => setForm({ ...form, bowling_style: e.target.value })} />
+                  <label>{t('k_bowling_style')}</label>
+                  <input placeholder={t('k_eg_bowling')} value={form.bowling_style} onChange={(e) => setForm({ ...form, bowling_style: e.target.value })} />
                 </div>
                 <div className="form-group">
-                  <label>Jersey #</label>
+                  <label>{t('k_jersey')}</label>
                   <input type="number" value={form.jersey_number} onChange={(e) => setForm({ ...form, jersey_number: e.target.value })} />
                 </div>
               </div>
               <div className="form-group">
-                <label>Bio</label>
-                <textarea rows={2} placeholder="e.g. Captain, aggressive top-order batsman" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+                <label>{t('k_bio')}</label>
+                <textarea rows={2} placeholder={t('k_eg_bio')} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
               </div>
               <div className="form-group">
-                <label>Fielding Notes</label>
-                <textarea rows={2} placeholder="e.g. One of the best fielders in the team" value={form.fielding_notes} onChange={(e) => setForm({ ...form, fielding_notes: e.target.value })} />
+                <label>{t('k_fielding_notes')}</label>
+                <textarea rows={2} placeholder={t('k_eg_fielding')} value={form.fielding_notes} onChange={(e) => setForm({ ...form, fielding_notes: e.target.value })} />
               </div>
               <div className="form-row">
                 <LeadershipSelect form={form} setForm={setForm} players={players || []} editingId={editingId} />
@@ -293,46 +294,46 @@ export default function AdminPlayers() {
                   {preview ? <img src={preview} alt="" /> : <span>{(form.name || '?').slice(0, 1).toUpperCase()}</span>}
                 </div>
                 <div>
-                  <button className="btn btn-secondary btn-sm" type="button" onClick={() => photoInput.current?.click()}>Choose photo</button>
+                  <button className="btn btn-secondary btn-sm" type="button" onClick={() => photoInput.current?.click()}>{t('k_choose_photo')}</button>
                   {preview && (
-                    <button className="btn btn-secondary btn-sm" type="button" onClick={removePhoto}>Remove photo</button>
+                    <button className="btn btn-secondary btn-sm" type="button" onClick={removePhoto}>{t('k_remove_photo')}</button>
                   )}
-                  <p>{photo ? photo.name : 'Optional. Any common photo format.'}</p>
+                  <p>{photo ? photo.name : t('k_photo_optional')}</p>
                   <input ref={photoInput} type="file" accept="image/*,.heic,.heif" hidden onChange={(e) => choosePhoto(e.target.files?.[0])} />
                 </div>
               </div>
               <div className="clip-box">
                 <div className="clip-head">
-                  <strong>Intro video</strong>
-                  <span>Player camera ki taraf chal kar aaye aur haath bandh le (3-5 second)</span>
+                  <strong>{t('k_intro_video')}</strong>
+                  <span>{t('k_intro_video_msg')}</span>
                 </div>
                 {(clipUrl || form.existing_intro_video_url) ? (
                   <video className="clip-preview" src={clipUrl || assetUrl(form.existing_intro_video_url)} muted playsInline autoPlay loop controls />
                 ) : (
                   <button type="button" className="clip-empty" onClick={() => clipInput.current?.click()} disabled={!!clipStatus}>
                     <span className="clip-icon"><Clapperboard size={30} aria-hidden="true" /></span>
-                    <span>{clipStatus || 'Video chuno ya record karo'}</span>
+                    <span>{clipStatus || t('k_choose_or_record')}</span>
                   </button>
                 )}
                 {clipStatus && (clipUrl || form.existing_intro_video_url) && <p className="clip-status">{clipStatus}</p>}
                 <div className="clip-actions">
                   <button className="btn btn-secondary btn-sm" type="button" onClick={() => clipInput.current?.click()} disabled={!!clipStatus}>
-                    {clipUrl || form.existing_intro_video_url ? 'Change video' : 'Choose video'}
+                    {clipUrl || form.existing_intro_video_url ? t('k_change_video') : t('k_choose_video')}
                   </button>
                   {(clipUrl || form.existing_intro_video_url) && (
-                    <button className="btn btn-secondary btn-sm" type="button" onClick={removeClip} disabled={!!clipStatus}>Remove video</button>
+                    <button className="btn btn-secondary btn-sm" type="button" onClick={removeClip} disabled={!!clipStatus}>{t('k_remove_video')}</button>
                   )}
                 </div>
                 <ul className="clip-tips">
-                  <li>Phone ko seedha (portrait) pakdo, peeche saaf ya dark deewar ho.</li>
-                  <li>Player 3-4 kadam camera ki taraf chale, ruke, haath bandhe aur camera mein dekhe.</li>
-                  <li>Badi video apne aap chhoti ho jaati hai (pehle 6 second rakhe jaate hain).</li>
+                  <li>{t('k_clip_tip_1')}</li>
+                  <li>{t('k_clip_tip_2')}</li>
+                  <li>{t('k_clip_tip_3')}</li>
                 </ul>
                 <input ref={clipInput} type="file" accept="video/*,.mp4,.m4v,.webm,.mov" hidden onChange={(e) => chooseClip(e.target.files?.[0])} />
               </div>
               {error && <div className="error-text">{error}</div>}
               <div style={{ marginTop: 16 }}>
-                <button className="btn btn-primary" type="submit" disabled={!!clipStatus}>{editingId ? 'Update Player' : 'Add Player'}</button>
+                <button className="btn btn-primary" type="submit" disabled={!!clipStatus}>{t(editingId ? 'k_update_player' : 'k_add_player')}</button>
               </div>
             </form>
           </div>

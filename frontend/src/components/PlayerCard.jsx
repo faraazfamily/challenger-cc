@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { assetUrl } from '../api';
+import { t, tx } from '../i18n';
 
 export function hasPhoto(url) {
   return !!url && url !== 'null' && url !== 'undefined';
@@ -46,11 +47,11 @@ export default function PlayerCard({ player }) {
       </div>
       {player.jersey_number ? <div className="jersey-badge pc-jersey">{player.jersey_number}</div> : null}
       <h3>{player.name}</h3>
-      <span className="role-tag">{player.role}</span>
+      <span className="role-tag">{tx(player.role)}</span>
       <div>
-        {player.is_captain && <span className="captain-badge">★ Captain</span>}
-        {player.is_vice_captain && <span className="captain-badge">Vice-Captain</span>}
-        {player.is_wicketkeeper && <span className="captain-badge">Wicketkeeper</span>}
+        {player.is_captain && <span className="captain-badge">★ {t('k_captain')}</span>}
+        {player.is_vice_captain && <span className="captain-badge">{t('k_vice_captain')}</span>}
+        {player.is_wicketkeeper && <span className="captain-badge">{t('k_wicketkeeper')}</span>}
       </div>
     </Link>
   );

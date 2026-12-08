@@ -93,6 +93,13 @@ app, and the scorecard PDF is uploaded here. Scorer PDFs are read row by row, so
    career average/strike rate/economy on their profile page updates automatically
    (it's computed live from all saved matches via SQL aggregation, not stored separately).
 
+## Languages
+English, Hindi, Marathi, Arabic and Urdu (Arabic and Urdu run right to left). Every fixed text has a
+key such as `k_home`; its wording in each language is a row in the `translations` table (key, lang, value).
+- **Change a wording:** edit the row, e.g. `UPDATE translations SET value = '...' WHERE key = 'k_home' AND lang = 'hi';`
+- **Add a text:** add a line to `backend-go/migrations/translations.txt`, run `UPDATE_EN=1 go test ./migrations`
+  in `backend-go`, then use `t('k_new_key')` in the website.
+
 ## Notes / next steps you may want
 - No password-reset UI yet — add one before sharing admin access with teammates.
 - The PDF regex parser (`internal/pdfparser/pdfparser.go`) is tuned for a generic

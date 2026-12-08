@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 export default function Footer() {
   return (
     <footer className="footer">
@@ -6,11 +7,11 @@ export default function Footer() {
           <img src="/crest-sm.webp" alt="" width="44" height="44" loading="lazy" />
           <div>
             <strong>The Challengers</strong>
-            <span>Play Hard. Play Fair. Challenge Everything.</span>
+            <span>{t('k_tagline')}</span>
           </div>
         </div>
       </div>
-      <div className="footer-copy">The Challengers Cricket Club &copy; {new Date().getFullYear()}</div>
+      <div className="footer-copy">{t('k_footer_club')} &copy; {new Date().getFullYear()}</div>
     </footer>
   );
 }

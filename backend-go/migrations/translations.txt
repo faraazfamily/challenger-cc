@@ -1,0 +1,345 @@
+# Every fixed text on the website:  key | English | Hindi | Marathi | Arabic | Urdu
+# On start, rows missing from the translations table are added. Rows already there are left alone,
+# so wording changed in the database stays changed. {name} style words are filled in by the website.
+# After changing the English column run:  UPDATE_EN=1 go test ./migrations
+
+# ---- menu, shared
+k_home | Home | होम | होम | الرئيسية | ہوم
+k_players | Players | खिलाड़ी | खेळाडू | اللاعبون | کھلاڑی
+k_matches | Matches | मैच | सामने | المباريات | میچز
+k_leaderboard | Leaderboard | लीडरबोर्ड | लीडरबोर्ड | لوحة المتصدرين | لیڈر بورڈ
+k_comparison | Comparison | तुलना | तुलना | المقارنة | موازنہ
+k_admin | Admin | एडमिन | अ‍ॅडमिन | الإدارة | ایڈمن
+k_admin_login | Admin Login | एडमिन लॉगिन | अ‍ॅडमिन लॉगिन | دخول الإدارة | ایڈمن لاگ ان
+k_language | Language | भाषा | भाषा | اللغة | زبان
+k_open_menu | Open menu | मेन्यू खोलें | मेनू उघडा | فتح القائمة | مینو کھولیں
+k_close_menu | Close menu | मेन्यू बंद करें | मेनू बंद करा | إغلاق القائمة | مینو بند کریں
+k_back_to_top | Back to top | ऊपर जाएं | वर जा | العودة إلى الأعلى | اوپر جائیں
+k_loading | Loading | लोड हो रहा है | लोड होत आहे | جارٍ التحميل | لوڈ ہو رہا ہے
+k_tagline | Play Hard. Play Fair. Challenge Everything. | जमकर खेलो। ईमानदारी से खेलो। हर चुनौती स्वीकारो। | जोमाने खेळा. प्रामाणिकपणे खेळा. प्रत्येक आव्हान स्वीकारा. | العب بقوة. العب بنزاهة. تحدَّ كل شيء. | جم کر کھیلو۔ ایمانداری سے کھیلو۔ ہر چیلنج قبول کرو۔
+k_footer_club | The Challengers Cricket Club | द चैलेंजर्स क्रिकेट क्लब | द चॅलेंजर्स क्रिकेट क्लब | نادي ذا تشالنجرز للكريكيت | دی چیلنجرز کرکٹ کلب
+k_close | Close | बंद करें | बंद करा | إغلاق | بند کریں
+k_cancel | Cancel | रद्द करें | रद्द करा | إلغاء | منسوخ کریں
+k_save | Save | सेव करें | जतन करा | حفظ | محفوظ کریں
+k_yes | Yes | हाँ | होय | نعم | ہاں
+k_edit | Edit | बदलें | बदल करा | تعديل | ترمیم
+k_delete | Delete | हटाएं | हटवा | حذف | حذف کریں
+k_add | Add | जोड़ें | जोडा | إضافة | شامل کریں
+k_are_you_sure | Are you sure? | क्या आप पक्का हैं? | तुम्हाला खात्री आहे का? | هل أنت متأكد؟ | کیا آپ کو یقین ہے؟
+k_enter_value | Enter a value | मान लिखें | मूल्य लिहा | أدخل قيمة | قدر درج کریں
+k_name | Name | नाम | नाव | الاسم | نام
+k_all | All | सभी | सर्व | الكل | سب
+k_vs | vs | बनाम | विरुद्ध | ضد | بمقابلہ
+k_vs_name | vs {name} | बनाम {name} | विरुद्ध {name} | ضد {name} | بمقابلہ {name}
+
+# ---- roles and results (also what the database stores, in English)
+k_batsman | Batsman | बल्लेबाज़ | फलंदाज | ضارب | بلے باز
+k_bowler | Bowler | गेंदबाज़ | गोलंदाज | رامٍ | گیند باز
+k_all_rounder | All-rounder | ऑलराउंडर | अष्टपैलू | لاعب شامل | آل راؤنڈر
+k_wicketkeeper | Wicketkeeper | विकेटकीपर | यष्टिरक्षक | حارس الويكيت | وکٹ کیپر
+k_captain | Captain | कप्तान | कर्णधार | القائد | کپتان
+k_vice_captain | Vice-Captain | उप-कप्तान | उपकर्णधार | نائب القائد | نائب کپتان
+k_won | Won | जीत | विजय | فوز | جیت
+k_lost | Lost | हार | पराभव | خسارة | ہار
+k_tied | Tied | टाई | टाय | تعادل | ٹائی
+k_draw | Draw | ड्रॉ | अनिर्णित | تعادل دون حسم | ڈرا
+k_no_result | No Result | कोई नतीजा नहीं | निकाल नाही | بلا نتيجة | بے نتیجہ
+k_upcoming | Upcoming | आने वाला | आगामी | قادمة | آنے والا
+
+# ---- home
+k_meet_squad | Meet the squad | टीम से मिलें | संघाला भेटा | تعرّف على الفريق | ٹیم سے ملیں
+k_matches_won | Matches won | जीते मैच | जिंकलेले सामने | مباريات فائزة | جیتے ہوئے میچ
+k_matches_lost | Matches lost | हारे मैच | हरलेले सामने | مباريات خاسرة | ہارے ہوئے میچ
+k_squad_members | Squad members | टीम के सदस्य | संघातील खेळाडू | أعضاء الفريق | ٹیم کے ارکان
+k_recent_results | Recent results | हाल के नतीजे | अलीकडील निकाल | أحدث النتائج | حالیہ نتائج
+k_all_matches | All matches | सभी मैच | सर्व सामने | كل المباريات | تمام میچز
+k_about_club | About the club | क्लब के बारे में | क्लबबद्दल | عن النادي | کلب کے بارے میں
+k_squad_highlights | Squad highlights | टीम की झलक | संघाची झलक | أبرز لاعبي الفريق | ٹیم کی جھلک
+k_full_squad | Full squad | पूरी टीम | पूर्ण संघ | الفريق الكامل | پوری ٹیم
+k_no_players_yet | No players yet | अभी कोई खिलाड़ी नहीं | अद्याप खेळाडू नाहीत | لا يوجد لاعبون بعد | ابھی کوئی کھلاڑی نہیں
+k_no_players_yet_msg | Head to the Admin panel to add your squad. | टीम जोड़ने के लिए एडमिन पैनल में जाएं। | संघ जोडण्यासाठी अ‍ॅडमिन पॅनेलमध्ये जा. | انتقل إلى لوحة الإدارة لإضافة فريقك. | ٹیم شامل کرنے کے لیے ایڈمن پینل میں جائیں۔
+
+# ---- squad and player profile
+k_squad | Squad | टीम | संघ | الفريق | ٹیم
+k_no_players_here | No players here yet | यहाँ अभी कोई खिलाड़ी नहीं | येथे अद्याप खेळाडू नाहीत | لا يوجد لاعبون هنا بعد | یہاں ابھی کوئی کھلاڑی نہیں
+k_no_players_here_msg | Try another role, or add players from the Admin panel. | दूसरी भूमिका चुनें, या एडमिन पैनल से खिलाड़ी जोड़ें। | दुसरी भूमिका निवडा किंवा अ‍ॅडमिन पॅनेलमधून खेळाडू जोडा. | جرّب دورًا آخر، أو أضف لاعبين من لوحة الإدارة. | کوئی اور کردار چنیں، یا ایڈمن پینل سے کھلاڑی شامل کریں۔
+k_runs | Runs | रन | धावा | الركضات | رنز
+k_wickets | Wickets | विकेट | बळी | الويكيتات | وکٹیں
+k_highest | Highest | सर्वाधिक | सर्वोच्च | الأعلى | سب سے زیادہ
+k_strike_rate | Strike rate | स्ट्राइक रेट | स्ट्राइक रेट | معدل الضرب | اسٹرائیک ریٹ
+k_batting | Batting | बल्लेबाज़ी | फलंदाजी | الضرب | بیٹنگ
+k_bowling | Bowling | गेंदबाज़ी | गोलंदाजी | الرمي | بولنگ
+k_fielding | Fielding | फील्डिंग | क्षेत्ररक्षण | اللعب الدفاعي | فیلڈنگ
+k_replay_intro | Replay intro | इंट्रो दोबारा देखें | इंट्रो पुन्हा पाहा | إعادة المقدمة | تعارف دوبارہ دیکھیں
+k_replay_entrance | Replay entrance | एंट्री दोबारा देखें | एंट्री पुन्हा पाहा | إعادة الدخول | انٹری دوبارہ دیکھیں
+k_player_not_found | Player not found | खिलाड़ी नहीं मिला | खेळाडू सापडला नाही | اللاعب غير موجود | کھلاڑی نہیں ملا
+k_career_batting | Career Batting Stats | करियर बल्लेबाज़ी आँकड़े | कारकीर्द फलंदाजी आकडेवारी | إحصاءات الضرب | کیریئر بیٹنگ اعداد و شمار
+k_career_bowling | Career Bowling Stats | करियर गेंदबाज़ी आँकड़े | कारकीर्द गोलंदाजी आकडेवारी | إحصاءات الرمي | کیریئر بولنگ اعداد و شمار
+k_innings | Innings | पारियाँ | डाव | الجولات | اننگز
+k_average | Average | औसत | सरासरी | المتوسط | اوسط
+k_fours | 4s | चौके | चौकार | الرباعيات | چوکے
+k_sixes | 6s | छक्के | षटकार | السداسيات | چھکے
+k_overs | Overs | ओवर | षटके | الأوفرات | اوورز
+k_economy | Economy | इकॉनमी | इकॉनॉमी | معدل الاقتصاد | اکانومی
+k_maidens | Maidens | मेडन | निर्धाव षटके | أوفرات بلا ركضات | میڈن
+k_na_not_out | N/A (Not Out) | लागू नहीं (नाबाद) | लागू नाही (नाबाद) | غير متاح (لم يخرج) | دستیاب نہیں (ناٹ آؤٹ)
+k_na | N/A | लागू नहीं | लागू नाही | غير متاح | دستیاب نہیں
+
+# ---- matches
+k_date | Date | तारीख | तारीख | التاريخ | تاریخ
+k_opponent | Opponent | विरोधी टीम | प्रतिस्पर्धी | الخصم | مخالف ٹیم
+k_tournament | Tournament | टूर्नामेंट | स्पर्धा | البطولة | ٹورنامنٹ
+k_score | Score | स्कोर | धावसंख्या | النتيجة الرقمية | اسکور
+k_result | Result | नतीजा | निकाल | النتيجة | نتیجہ
+k_not_counted | Not counted | गिना नहीं गया | मोजलेला नाही | غير محتسبة | شمار نہیں
+k_no_matches_yet | No matches yet | अभी कोई मैच नहीं | अद्याप सामने नाहीत | لا توجد مباريات بعد | ابھی کوئی میچ نہیں
+k_no_matches_msg | Scored and uploaded matches will show up here. | स्कोर किए और अपलोड किए मैच यहाँ दिखेंगे। | स्कोअर केलेले व अपलोड केलेले सामने येथे दिसतील. | ستظهر هنا المباريات المسجلة والمرفوعة. | اسکور اور اپ لوڈ کیے گئے میچ یہاں نظر آئیں گے۔
+k_match_not_found | Match not found | मैच नहीं मिला | सामना सापडला नाही | المباراة غير موجودة | میچ نہیں ملا
+k_load_match_fail | Could not load this match | यह मैच लोड नहीं हो पाया | हा सामना लोड होऊ शकला नाही | تعذّر تحميل هذه المباراة | یہ میچ لوڈ نہیں ہو سکا
+k_venue_tbd | Venue TBD | मैदान तय नहीं | मैदान ठरलेले नाही | الملعب لم يُحدد | میدان طے نہیں
+k_friendly | Friendly | दोस्ताना मैच | मैत्रीपूर्ण सामना | ودية | دوستانہ میچ
+k_not_in_records | This match is not counted in player stats, the leaderboard or the team record. | यह मैच खिलाड़ी आँकड़ों, लीडरबोर्ड और टीम रिकॉर्ड में नहीं गिना जाता। | हा सामना खेळाडूंची आकडेवारी, लीडरबोर्ड किंवा संघाच्या नोंदीत मोजला जात नाही. | هذه المباراة غير محتسبة في إحصاءات اللاعبين أو لوحة المتصدرين أو سجل الفريق. | یہ میچ کھلاڑیوں کے اعداد و شمار، لیڈر بورڈ یا ٹیم ریکارڈ میں شمار نہیں ہوتا۔
+k_player | Player | खिलाड़ी | खेळाडू | اللاعب | کھلاڑی
+k_inn | Inn | पारी | डाव | الجولة | اننگ
+k_balls | Balls | गेंदें | चेंडू | الكرات | گیندیں
+k_dismissal | Dismissal | आउट का तरीका | बाद होण्याचा प्रकार | طريقة الخروج | آؤٹ کا طریقہ
+k_not_out | Not Out | नाबाद | नाबाद | لم يخرج | ناٹ آؤٹ
+k_no_batting | No batting stats recorded | बल्लेबाज़ी के आँकड़े दर्ज नहीं हैं | फलंदाजीची आकडेवारी नोंदलेली नाही | لا توجد إحصاءات ضرب مسجلة | بیٹنگ کے اعداد و شمار درج نہیں
+k_no_bowling | No bowling stats recorded | गेंदबाज़ी के आँकड़े दर्ज नहीं हैं | गोलंदाजीची आकडेवारी नोंदलेली नाही | لا توجد إحصاءات رمي مسجلة | بولنگ کے اعداد و شمار درج نہیں
+
+# ---- leaderboard
+k_most_runs | Most Runs | सबसे ज़्यादा रन | सर्वाधिक धावा | الأكثر ركضات | سب سے زیادہ رنز
+k_most_wickets | Most Wickets | सबसे ज़्यादा विकेट | सर्वाधिक बळी | الأكثر ويكيتات | سب سے زیادہ وکٹیں
+k_best_sr | Best Strike Rate | सबसे अच्छा स्ट्राइक रेट | सर्वोत्तम स्ट्राइक रेट | أفضل معدل ضرب | بہترین اسٹرائیک ریٹ
+k_best_economy | Best Economy | सबसे अच्छी इकॉनमी | सर्वोत्तम इकॉनॉमी | أفضل معدل اقتصاد | بہترین اکانومی
+k_sr | SR | स्ट्राइक रेट | स्ट्राइक रेट | معدل الضرب | اسٹرائیک ریٹ
+k_no_numbers | No numbers yet | अभी कोई आँकड़े नहीं | अद्याप आकडेवारी नाही | لا توجد أرقام بعد | ابھی کوئی اعداد نہیں
+k_no_numbers_msg | Add some match scorecards and the leaders show up here. | मैच के स्कोरकार्ड जोड़ें, फिर सबसे आगे वाले खिलाड़ी यहाँ दिखेंगे। | सामन्यांचे स्कोअरकार्ड जोडा, मग आघाडीचे खेळाडू येथे दिसतील. | أضف بطاقات نتائج المباريات ليظهر المتصدرون هنا. | میچوں کے اسکور کارڈ شامل کریں، پھر سرفہرست کھلاڑی یہاں نظر آئیں گے۔
+
+# ---- comparison
+k_compare_intro | Pick any two players and see who is ahead, stat by stat. | कोई दो खिलाड़ी चुनें और हर आँकड़े में देखें कौन आगे है। | कोणतेही दोन खेळाडू निवडा आणि प्रत्येक आकडेवारीत कोण पुढे आहे ते पाहा. | اختر أي لاعبين وشاهد من المتقدم في كل إحصائية. | کوئی دو کھلاڑی چنیں اور ہر شعبے میں دیکھیں کون آگے ہے۔
+k_player_1 | Player 1 | खिलाड़ी 1 | खेळाडू 1 | اللاعب 1 | کھلاڑی 1
+k_player_2 | Player 2 | खिलाड़ी 2 | खेळाडू 2 | اللاعب 2 | کھلاڑی 2
+k_swap_players | Swap players | खिलाड़ी अदला-बदली करें | खेळाडूंची अदलाबदल करा | تبديل اللاعبين | کھلاڑی بدلیں
+k_pick_two | Pick two players | दो खिलाड़ी चुनें | दोन खेळाडू निवडा | اختر لاعبين | دو کھلاڑی چنیں
+k_pick_two_msg | Choose them from the two dropdowns above. | ऊपर की दो सूचियों से चुनें। | वरील दोन याद्यांमधून निवडा. | اخترهما من القائمتين أعلاه. | اوپر کی دو فہرستوں میں سے چنیں۔
+k_select | Select | चुनें | निवडा | اختر | چنیں
+k_search_player | Search player | खिलाड़ी खोजें | खेळाडू शोधा | ابحث عن لاعب | کھلاڑی تلاش کریں
+k_no_player_found | No player found | कोई खिलाड़ी नहीं मिला | खेळाडू सापडला नाही | لم يُعثر على لاعب | کوئی کھلاڑی نہیں ملا
+k_already_picked | Already picked | पहले से चुना गया | आधीच निवडला आहे | تم اختياره | پہلے ہی چنا گیا
+k_highest_score | Highest score | सर्वाधिक स्कोर | सर्वोच्च धावसंख्या | أعلى نتيجة | سب سے بڑا اسکور
+k_batting_avg | Batting average | बल्लेबाज़ी औसत | फलंदाजी सरासरी | متوسط الضرب | بیٹنگ اوسط
+k_bowling_avg | Bowling average | गेंदबाज़ी औसत | गोलंदाजी सरासरी | متوسط الرمي | بولنگ اوسط
+k_did_not_bat | Did not bat | बल्लेबाज़ी नहीं की | फलंदाजी केली नाही | لم يضرب | بیٹنگ نہیں کی
+k_did_not_bowl | Did not bowl | गेंदबाज़ी नहीं की | गोलंदाजी केली नाही | لم يرمِ | بولنگ نہیں کی
+k_no_wickets | No wickets | कोई विकेट नहीं | बळी नाही | بلا ويكيتات | کوئی وکٹ نہیں
+k_not_rated | Not rated | रेटिंग नहीं | रेटिंग नाही | غير مقيّم | درجہ بندی نہیں
+k_excellent | Excellent | बेहतरीन | उत्कृष्ट | ممتاز | بہترین
+k_good | Good | अच्छी | चांगले | جيد | اچھی
+k_fair | Average | औसत | सरासरी | متوسط | اوسط
+k_poor | Poor | कमज़ोर | कमकुवत | ضعيف | کمزور
+k_level_overall | Level overall | कुल मिलाकर बराबर | एकूण बरोबरी | متعادلان إجمالًا | مجموعی طور پر برابر
+k_is_ahead | {name} is ahead | {name} आगे | {name} पुढे | {name} متقدم | {name} آگے
+k_not_compared | Not compared: needs data for both players | तुलना नहीं हुई: दोनों खिलाड़ियों के आँकड़े चाहिए | तुलना नाही: दोन्ही खेळाडूंची आकडेवारी हवी | لم تتم المقارنة: تلزم بيانات اللاعبين | موازنہ نہیں ہوا: دونوں کھلاڑیوں کے اعداد درکار ہیں
+k_duel_foot | Points only count where both players have numbers. Fielding uses the note on each player: poor, average, good or excellent. | अंक वहीं मिलते हैं जहाँ दोनों खिलाड़ियों के आँकड़े हों। फील्डिंग हर खिलाड़ी के नोट से ली जाती है: कमज़ोर, औसत, अच्छी या बेहतरीन। | दोन्ही खेळाडूंची आकडेवारी असेल तिथेच गुण मिळतात. क्षेत्ररक्षण प्रत्येक खेळाडूच्या नोंदीवरून: कमकुवत, सरासरी, चांगले किंवा उत्कृष्ट. | تُحتسب النقاط فقط حين تتوفر أرقام للاعبين معًا. ويعتمد اللعب الدفاعي على ملاحظة كل لاعب: ضعيف أو متوسط أو جيد أو ممتاز. | پوائنٹ وہیں ملتے ہیں جہاں دونوں کھلاڑیوں کے اعداد ہوں۔ فیلڈنگ ہر کھلاڑی کے نوٹ سے لی جاتی ہے: کمزور، اوسط، اچھی یا بہترین۔
+k_load_players_fail | Could not load these players | ये खिलाड़ी लोड नहीं हो पाए | हे खेळाडू लोड होऊ शकले नाहीत | تعذّر تحميل اللاعبين | یہ کھلاڑی لوڈ نہیں ہو سکے
+k_check_conn | Check your connection and try again. | इंटरनेट जाँचें और फिर कोशिश करें। | इंटरनेट तपासा आणि पुन्हा प्रयत्न करा. | تحقق من الاتصال وحاول مجددًا. | انٹرنیٹ چیک کریں اور دوبارہ کوشش کریں۔
+k_try_again | Try again | फिर कोशिश करें | पुन्हा प्रयत्न करा | حاول مجددًا | دوبارہ کوشش کریں
+
+# ---- login and page not found
+k_username | Username | यूज़रनेम | वापरकर्तानाव | اسم المستخدم | صارف نام
+k_password | Password | पासवर्ड | पासवर्ड | كلمة المرور | پاس ورڈ
+k_log_in | Log In | लॉग इन करें | लॉग इन करा | تسجيل الدخول | لاگ ان کریں
+k_log_out | Log out | लॉग आउट | लॉग आउट | تسجيل الخروج | لاگ آؤٹ
+k_login_expired | Your login expired. Please log in again. | आपका लॉगिन समाप्त हो गया। फिर से लॉग इन करें। | तुमचे लॉगिन संपले आहे. पुन्हा लॉग इन करा. | انتهت جلسة دخولك. يرجى تسجيل الدخول مجددًا. | آپ کا لاگ ان ختم ہو گیا۔ دوبارہ لاگ ان کریں۔
+k_login_has_expired | Your login has expired. Please log in again. | आपका लॉगिन समाप्त हो गया। फिर से लॉग इन करें। | तुमचे लॉगिन संपले आहे. पुन्हा लॉग इन करा. | انتهت جلسة دخولك. يرجى تسجيل الدخول مجددًا. | آپ کا لاگ ان ختم ہو گیا۔ دوبارہ لاگ ان کریں۔
+k_page_not_found | Page not found | पेज नहीं मिला | पान सापडले नाही | الصفحة غير موجودة | صفحہ نہیں ملا
+k_page_not_found_msg | That link goes nowhere. Try the squad, matches or leaderboard. | यह लिंक कहीं नहीं जाता। टीम, मैच या लीडरबोर्ड देखें। | ही लिंक कुठेही जात नाही. संघ, सामने किंवा लीडरबोर्ड पाहा. | هذا الرابط لا يؤدي إلى شيء. جرّب الفريق أو المباريات أو لوحة المتصدرين. | یہ لنک کہیں نہیں جاتا۔ ٹیم، میچز یا لیڈر بورڈ دیکھیں۔
+k_back_home | Back to home | होम पर जाएं | होमवर परत जा | العودة إلى الرئيسية | ہوم پر واپس
+
+# ---- installing the app
+k_install_app | Install app | ऐप इंस्टॉल करें | अ‍ॅप इंस्टॉल करा | تثبيت التطبيق | ایپ انسٹال کریں
+k_open_in_app | Open in app | ऐप में खोलें | अ‍ॅपमध्ये उघडा | فتح في التطبيق | ایپ میں کھولیں
+k_install_the_app | Install the app | ऐप इंस्टॉल करें | अ‍ॅप इंस्टॉल करा | ثبّت التطبيق | ایپ انسٹال کریں
+k_open_the_app | Open the app | ऐप खोलें | अ‍ॅप उघडा | افتح التطبيق | ایپ کھولیں
+k_app_installed | The app is installed | ऐप इंस्टॉल है | अ‍ॅप इंस्टॉल आहे | التطبيق مثبّت | ایپ انسٹال ہے
+k_install_sub | Full screen, and it works offline. | फुल स्क्रीन, और बिना इंटरनेट भी चलता है। | फुल स्क्रीन, आणि इंटरनेटशिवायही चालते. | ملء الشاشة ويعمل دون إنترنت. | فل اسکرین، اور انٹرنیٹ کے بغیر بھی چلتی ہے۔
+k_open_sub | Open it for the full screen view. | फुल स्क्रीन के लिए ऐप खोलें। | फुल स्क्रीनसाठी अ‍ॅप उघडा. | افتحه للعرض بملء الشاشة. | فل اسکرین کے لیے ایپ کھولیں۔
+k_install | Install | इंस्टॉल | इंस्टॉल | تثبيت | انسٹال
+k_open | Open | खोलें | उघडा | فتح | کھولیں
+k_not_now | Not now | अभी नहीं | आता नाही | ليس الآن | ابھی نہیں
+k_copy_link | Copy link | लिंक कॉपी करें | लिंक कॉपी करा | نسخ الرابط | لنک کاپی کریں
+k_link_copied | Link copied | लिंक कॉपी हो गया | लिंक कॉपी झाली | تم نسخ الرابط | لنک کاپی ہو گیا
+k_ig_open_phone_1 | Go to your home screen or app list. | होम स्क्रीन या ऐप लिस्ट में जाएं। | होम स्क्रीन किंवा अ‍ॅप यादीत जा. | انتقل إلى الشاشة الرئيسية أو قائمة التطبيقات. | ہوم اسکرین یا ایپ لسٹ میں جائیں۔
+k_ig_open_phone_2 | Tap "Challengers" to open it. | खोलने के लिए "Challengers" दबाएं। | उघडण्यासाठी "Challengers" दाबा. | اضغط "Challengers" لفتحه. | کھولنے کے لیے "Challengers" دبائیں۔
+k_ig_open_phone_note | Or open the browser menu and look for "Open in Challengers". | या ब्राउज़र मेन्यू में "Open in Challengers" खोजें। | किंवा ब्राउझर मेनूमध्ये "Open in Challengers" शोधा. | أو افتح قائمة المتصفح وابحث عن "Open in Challengers". | یا براؤزر مینو میں "Open in Challengers" تلاش کریں۔
+k_ig_open_pc_1 | Click the "Open in app" icon at the right end of the address bar. | एड्रेस बार के सिरे पर "Open in app" आइकन दबाएं। | अ‍ॅड्रेस बारच्या शेवटी "Open in app" चिन्हावर क्लिक करा. | انقر أيقونة "Open in app" في طرف شريط العنوان. | ایڈریس بار کے آخر میں "Open in app" آئیکن پر کلک کریں۔
+k_ig_open_pc_2 | If there is no icon, open "The Challengers" from your Start menu or Applications. | आइकन न हो तो Start मेन्यू या Applications से "The Challengers" खोलें। | चिन्ह नसल्यास Start मेनू किंवा Applications मधून "The Challengers" उघडा. | إن لم تظهر الأيقونة فافتح "The Challengers" من قائمة ابدأ أو التطبيقات. | آئیکن نہ ہو تو Start مینو یا Applications سے "The Challengers" کھولیں۔
+k_ig_inapp_1 | This page is open inside another app, which cannot install it. Open it in {browser} first. | यह पेज किसी दूसरे ऐप के अंदर खुला है, जो इसे इंस्टॉल नहीं कर सकता। पहले {browser} में खोलें। | हे पान दुसऱ्या अ‍ॅपमध्ये उघडले आहे, ते इंस्टॉल करू शकत नाही. आधी {browser} मध्ये उघडा. | هذه الصفحة مفتوحة داخل تطبيق آخر لا يمكنه تثبيتها. افتحها في {browser} أولًا. | یہ صفحہ کسی اور ایپ کے اندر کھلا ہے جو اسے انسٹال نہیں کر سکتی۔ پہلے {browser} میں کھولیں۔
+k_ig_inapp_2 | Tap "Copy link" below. | नीचे लिंक कॉपी करने वाला बटन दबाएं। | खालील लिंक कॉपी करण्याचे बटण दाबा. | اضغط زر نسخ الرابط أدناه. | نیچے لنک کاپی کرنے کا بٹن دبائیں۔
+k_ig_inapp_3 | Open {browser}, paste the link, and tap "Install app" again. | {browser} खोलें, लिंक पेस्ट करें, और फिर से ऐप इंस्टॉल दबाएं। | {browser} उघडा, लिंक पेस्ट करा आणि पुन्हा अ‍ॅप इंस्टॉल दाबा. | افتح {browser} والصق الرابط ثم اضغط تثبيت التطبيق مجددًا. | {browser} کھولیں، لنک پیسٹ کریں، اور دوبارہ ایپ انسٹال دبائیں۔
+k_ig_ios_1 | Tap the Share button (the square with an arrow). | Share बटन दबाएं (तीर वाला चौकोर)। | Share बटण दाबा (बाण असलेला चौकोन). | اضغط زر المشاركة (مربع به سهم). | Share بٹن دبائیں (تیر والا چوکور)۔
+k_ig_ios_2 | Scroll down and tap "Add to Home Screen". | नीचे जाकर "Add to Home Screen" दबाएं। | खाली जाऊन "Add to Home Screen" दाबा. | مرّر للأسفل واضغط "Add to Home Screen". | نیچے جا کر "Add to Home Screen" دبائیں۔
+k_ig_ios_3 | Tap "Add". | "Add" दबाएं। | "Add" दाबा. | اضغط "Add". | "Add" دبائیں۔
+k_ig_ios_note | Already added it? Open "Challengers" from your home screen. | पहले से जोड़ा है? होम स्क्रीन से "Challengers" खोलें। | आधीच जोडले आहे? होम स्क्रीनवरून "Challengers" उघडा. | أضفته بالفعل؟ افتح "Challengers" من الشاشة الرئيسية. | پہلے سے شامل ہے؟ ہوم اسکرین سے "Challengers" کھولیں۔
+k_ig_samsung_1 | Tap the menu button (three lines) at the bottom. | नीचे मेन्यू बटन (तीन लाइन) दबाएं। | खालचे मेनू बटण (तीन रेषा) दाबा. | اضغط زر القائمة (ثلاثة خطوط) في الأسفل. | نیچے مینو بٹن (تین لکیریں) دبائیں۔
+k_ig_samsung_2 | Tap "Add page to". | "Add page to" दबाएं। | "Add page to" दाबा. | اضغط "Add page to". | "Add page to" دبائیں۔
+k_ig_samsung_3 | Tap "Home screen". | "Home screen" दबाएं। | "Home screen" दाबा. | اضغط "Home screen". | "Home screen" دبائیں۔
+k_ig_menu_dots | Tap the menu button (three dots). | मेन्यू बटन (तीन बिंदु) दबाएं। | मेनू बटण (तीन ठिपके) दाबा. | اضغط زر القائمة (ثلاث نقاط). | مینو بٹن (تین نقطے) دبائیں۔
+k_ig_ff_android_2 | Tap "Install" or "Add to Home screen". | "Install" या "Add to Home screen" दबाएं। | "Install" किंवा "Add to Home screen" दाबा. | اضغط "Install" أو "Add to Home screen". | "Install" یا "Add to Home screen" دبائیں۔
+k_ig_chrome_1 | Tap the menu button (three dots) at the top right. | ऊपर मेन्यू बटन (तीन बिंदु) दबाएं। | वरचे मेनू बटण (तीन ठिपके) दाबा. | اضغط زر القائمة (ثلاث نقاط) في الأعلى. | اوپر مینو بٹن (تین نقطے) دبائیں۔
+k_ig_chrome_2 | Tap "Install app" or "Add to Home screen". | "Install app" या "Add to Home screen" दबाएं। | "Install app" किंवा "Add to Home screen" दाबा. | اضغط "Install app" أو "Add to Home screen". | "Install app" یا "Add to Home screen" دبائیں۔
+k_ig_chrome_3 | Tap "Install". | "Install" दबाएं। | "Install" दाबा. | اضغط "Install". | "Install" دبائیں۔
+k_ig_ff_pc_1 | Firefox on a computer cannot install websites. | कंप्यूटर पर Firefox वेबसाइट इंस्टॉल नहीं कर सकता। | संगणकावरील Firefox वेबसाइट इंस्टॉल करू शकत नाही. | لا يستطيع Firefox على الكمبيوتر تثبيت المواقع. | کمپیوٹر پر Firefox ویب سائٹ انسٹال نہیں کر سکتا۔
+k_ig_ff_pc_2 | Tap "Copy link" below, and open it in Chrome or Edge. | नीचे से लिंक कॉपी करें और Chrome या Edge में खोलें। | खालून लिंक कॉपी करा आणि Chrome किंवा Edge मध्ये उघडा. | انسخ الرابط من الأسفل وافتحه في Chrome أو Edge. | نیچے سے لنک کاپی کریں اور Chrome یا Edge میں کھولیں۔
+k_ig_ff_pc_3 | Click "Install app" there. | वहाँ ऐप इंस्टॉल दबाएं। | तिथे अ‍ॅप इंस्टॉल दाबा. | انقر تثبيت التطبيق هناك. | وہاں ایپ انسٹال پر کلک کریں۔
+k_ig_safari_1 | Open the File menu. | File मेन्यू खोलें। | File मेनू उघडा. | افتح قائمة File. | File مینو کھولیں۔
+k_ig_safari_2 | Click "Add to Dock". | "Add to Dock" दबाएं। | "Add to Dock" वर क्लिक करा. | انقر "Add to Dock". | "Add to Dock" پر کلک کریں۔
+k_ig_pc_1 | Click the install icon at the right end of the address bar. | एड्रेस बार के सिरे पर इंस्टॉल आइकन दबाएं। | अ‍ॅड्रेस बारच्या शेवटी इंस्टॉल चिन्हावर क्लिक करा. | انقر أيقونة التثبيت في طرف شريط العنوان. | ایڈریس بار کے آخر میں انسٹال آئیکن پر کلک کریں۔
+k_ig_pc_2 | If there is no icon, open the browser menu and look for "Install The Challengers". | आइकन न हो तो ब्राउज़र मेन्यू में "Install The Challengers" खोजें। | चिन्ह नसल्यास ब्राउझर मेनूमध्ये "Install The Challengers" शोधा. | إن لم تظهر الأيقونة فابحث في قائمة المتصفح عن "Install The Challengers". | آئیکن نہ ہو تو براؤزر مینو میں "Install The Challengers" تلاش کریں۔
+k_ig_pc_3 | Click "Install". | "Install" दबाएं। | "Install" वर क्लिक करा. | انقر "Install". | "Install" پر کلک کریں۔
+
+# ---- admin: shell and account
+k_admin_panel | Admin Panel | एडमिन पैनल | अ‍ॅडमिन पॅनेल | لوحة الإدارة | ایڈمن پینل
+k_welcome_back | Welcome back, | वापसी पर स्वागत है, | पुन्हा स्वागत आहे, | مرحبًا بعودتك، | خوش آمدید،
+k_squad_players | Squad players | टीम के खिलाड़ी | संघातील खेळाडू | لاعبو الفريق | ٹیم کے کھلاڑی
+k_tournaments | Tournaments | टूर्नामेंट | स्पर्धा | البطولات | ٹورنامنٹس
+k_upload_scorecard | Upload Scorecard | स्कोरकार्ड अपलोड | स्कोअरकार्ड अपलोड | رفع بطاقة النتائج | اسکور کارڈ اپ لوڈ
+k_account | Account | अकाउंट | खाते | الحساب | اکاؤنٹ
+k_login_details | Login details | लॉगिन विवरण | लॉगिन तपशील | بيانات الدخول | لاگ ان تفصیلات
+k_login_details_msg | Change your username or password. Your current password is always needed. | यूज़रनेम या पासवर्ड बदलें। मौजूदा पासवर्ड हमेशा चाहिए। | वापरकर्तानाव किंवा पासवर्ड बदला. सध्याचा पासवर्ड नेहमी लागतो. | غيّر اسم المستخدم أو كلمة المرور. كلمة المرور الحالية مطلوبة دائمًا. | صارف نام یا پاس ورڈ بدلیں۔ موجودہ پاس ورڈ ہمیشہ درکار ہے۔
+k_current_password | Current password | मौजूदा पासवर्ड | सध्याचा पासवर्ड | كلمة المرور الحالية | موجودہ پاس ورڈ
+k_new_password | New password (leave empty to keep it) | नया पासवर्ड (न बदलना हो तो खाली छोड़ें) | नवीन पासवर्ड (बदलायचा नसल्यास रिकामा ठेवा) | كلمة مرور جديدة (اتركها فارغة للإبقاء على الحالية) | نیا پاس ورڈ (نہ بدلنا ہو تو خالی چھوڑیں)
+k_repeat_password | Repeat new password | नया पासवर्ड दोहराएं | नवीन पासवर्ड पुन्हा लिहा | أعد كتابة كلمة المرور الجديدة | نیا پاس ورڈ دہرائیں
+k_hide_password | Hide password | पासवर्ड छुपाएं | पासवर्ड लपवा | إخفاء كلمة المرور | پاس ورڈ چھپائیں
+k_show_password | Show password | पासवर्ड दिखाएं | पासवर्ड दाखवा | إظهار كلمة المرور | پاس ورڈ دکھائیں
+k_rule_length | At least 8 characters | कम से कम 8 अक्षर | किमान 8 अक्षरे | 8 أحرف على الأقل | کم از کم 8 حروف
+k_rule_capital | A capital letter | एक बड़ा अक्षर (A-Z) | एक मोठे अक्षर (A-Z) | حرف كبير (A-Z) | ایک بڑا حرف (A-Z)
+k_rule_small | A small letter | एक छोटा अक्षर (a-z) | एक लहान अक्षर (a-z) | حرف صغير (a-z) | ایک چھوٹا حرف (a-z)
+k_rule_number | A number | एक अंक | एक अंक | رقم | ایک ہندسہ
+k_pw_rules_fail | The new password does not meet all the rules. | नया पासवर्ड सभी नियम पूरे नहीं करता। | नवीन पासवर्ड सर्व नियम पूर्ण करत नाही. | كلمة المرور الجديدة لا تستوفي كل الشروط. | نیا پاس ورڈ تمام شرائط پوری نہیں کرتا۔
+k_pw_mismatch | The two new passwords do not match. | दोनों नए पासवर्ड एक जैसे नहीं हैं। | दोन्ही नवीन पासवर्ड सारखे नाहीत. | كلمتا المرور الجديدتان غير متطابقتين. | دونوں نئے پاس ورڈ ایک جیسے نہیں۔
+k_saved_logged_out | Saved. Other devices have been logged out. | सेव हो गया। बाकी डिवाइस लॉग आउट हो गए। | जतन झाले. इतर डिव्हाइस लॉग आउट झाले. | تم الحفظ. سُجّل الخروج من الأجهزة الأخرى. | محفوظ ہو گیا۔ دوسرے آلات لاگ آؤٹ ہو گئے۔
+k_saving | Saving... | सेव हो रहा है... | जतन होत आहे... | جارٍ الحفظ... | محفوظ ہو رہا ہے...
+k_save_changes | Save changes | बदलाव सेव करें | बदल जतन करा | حفظ التغييرات | تبدیلیاں محفوظ کریں
+k_account_note | After saving, every other device is logged out automatically. | सेव करने पर बाकी सभी डिवाइस अपने आप लॉग आउट हो जाते हैं। | जतन केल्यावर इतर सर्व डिव्हाइस आपोआप लॉग आउट होतात. | بعد الحفظ يُسجَّل الخروج تلقائيًا من كل الأجهزة الأخرى. | محفوظ کرنے پر باقی تمام آلات خود بخود لاگ آؤٹ ہو جاتے ہیں۔
+
+# ---- admin: matches
+k_count_again_q | Count this match again? | यह मैच फिर से गिनें? | हा सामना पुन्हा मोजायचा? | هل تريد احتساب هذه المباراة مجددًا؟ | یہ میچ دوبارہ شمار کریں؟
+k_count_again_msg | It goes back into player stats, the leaderboard and the team record. | यह फिर से खिलाड़ी आँकड़ों, लीडरबोर्ड और टीम रिकॉर्ड में जुड़ जाएगा। | तो पुन्हा खेळाडूंची आकडेवारी, लीडरबोर्ड आणि संघाच्या नोंदीत येईल. | ستعود إلى إحصاءات اللاعبين ولوحة المتصدرين وسجل الفريق. | یہ دوبارہ کھلاڑیوں کے اعداد، لیڈر بورڈ اور ٹیم ریکارڈ میں شامل ہو جائے گا۔
+k_count_it | Count it | गिनें | मोजा | احتساب | شمار کریں
+k_stop_count_q | Stop counting this match? | इस मैच को गिनना बंद करें? | हा सामना मोजणे थांबवायचे? | هل تريد إيقاف احتساب هذه المباراة؟ | اس میچ کو شمار کرنا بند کریں؟
+k_stop_count_msg | It is taken out of player stats, the leaderboard and the team record. The match itself is kept and you can switch it back on any time. | यह खिलाड़ी आँकड़ों, लीडरबोर्ड और टीम रिकॉर्ड से हट जाएगा। मैच रहेगा और आप इसे कभी भी फिर चालू कर सकते हैं। | तो खेळाडूंची आकडेवारी, लीडरबोर्ड आणि संघाच्या नोंदीतून काढला जाईल. सामना राहील आणि तुम्ही तो कधीही पुन्हा चालू करू शकता. | ستُزال من إحصاءات اللاعبين ولوحة المتصدرين وسجل الفريق. وتبقى المباراة محفوظة ويمكنك إعادتها في أي وقت. | یہ کھلاڑیوں کے اعداد، لیڈر بورڈ اور ٹیم ریکارڈ سے ہٹ جائے گا۔ میچ موجود رہے گا اور آپ اسے کبھی بھی دوبارہ شامل کر سکتے ہیں۔
+k_stop_count | Stop counting | गिनना बंद करें | मोजणे थांबवा | إيقاف الاحتساب | شمار بند کریں
+k_counted_again | Match counted again | मैच फिर से गिना जा रहा है | सामना पुन्हा मोजला जात आहे | تم احتساب المباراة مجددًا | میچ دوبارہ شمار ہو گیا
+k_no_longer_counted | Match no longer counted | मैच अब नहीं गिना जाएगा | सामना आता मोजला जाणार नाही | لم تعد المباراة محتسبة | میچ اب شمار نہیں ہوگا
+k_delete_match_q | Delete the match vs {name}? | {name} के खिलाफ मैच हटाएं? | {name} विरुद्धचा सामना हटवायचा? | حذف المباراة ضد {name}؟ | {name} کے خلاف میچ حذف کریں؟
+k_delete_match_msg | This also removes its scorecard stats. This cannot be undone. | इसके स्कोरकार्ड आँकड़े भी हट जाएंगे। इसे वापस नहीं लाया जा सकता। | त्याची स्कोअरकार्ड आकडेवारीही हटेल. हे पूर्ववत करता येणार नाही. | سيؤدي هذا أيضًا إلى حذف إحصاءاتها. لا يمكن التراجع عن ذلك. | اس کے اسکور کارڈ کے اعداد بھی حذف ہو جائیں گے۔ یہ واپس نہیں ہو سکتا۔
+k_match_deleted | Match deleted | मैच हटा दिया गया | सामना हटवला | تم حذف المباراة | میچ حذف ہو گیا
+k_matches_note | Matches are created from the scorecard PDF. Upload one from the Upload Scorecard tab. | मैच स्कोरकार्ड PDF से बनते हैं। स्कोरकार्ड अपलोड टैब से PDF डालें। | सामने स्कोअरकार्ड PDF मधून तयार होतात. स्कोअरकार्ड अपलोड टॅबमधून PDF टाका. | تُنشأ المباريات من ملف PDF لبطاقة النتائج. ارفع واحدًا من تبويب رفع بطاقة النتائج. | میچ اسکور کارڈ PDF سے بنتے ہیں۔ اسکور کارڈ اپ لوڈ ٹیب سے PDF ڈالیں۔
+k_in_records | In records | रिकॉर्ड में | नोंदीत | في السجلات | ریکارڈ میں
+k_counted | Counted | गिना गया | मोजलेला | محتسبة | شمار شدہ
+
+# ---- admin: scorecard upload
+k_scorecard_pdf | Scorecard PDF | स्कोरकार्ड PDF | स्कोअरकार्ड PDF | بطاقة النتائج PDF | اسکور کارڈ PDF
+k_scorecard_msg | Drop the PDF. Both teams are read from the versus line, and only squad members are saved. There is nothing to edit. | PDF डालें। दोनों टीमें v/s वाली लाइन से पढ़ी जाती हैं और सिर्फ़ टीम के खिलाड़ी सेव होते हैं। कुछ बदलना नहीं पड़ता। | PDF टाका. दोन्ही संघ v/s ओळीतून वाचले जातात आणि फक्त संघातील खेळाडू जतन होतात. काहीही बदलावे लागत नाही. | أسقط ملف PDF. يُقرأ اسما الفريقين من سطر v/s، ولا يُحفظ سوى لاعبي الفريق. لا حاجة إلى أي تعديل. | PDF ڈالیں۔ دونوں ٹیمیں v/s والی لائن سے پڑھی جاتی ہیں اور صرف ٹیم کے کھلاڑی محفوظ ہوتے ہیں۔ کچھ بدلنے کی ضرورت نہیں۔
+k_no_scorecard | No scorecard selected | कोई स्कोरकार्ड नहीं चुना | स्कोअरकार्ड निवडले नाही | لم تُختر بطاقة نتائج | کوئی اسکور کارڈ نہیں چنا
+k_drop_pdf | Drop the PDF here. It should say one team v/s the other. | PDF यहाँ डालें। उसमें एक टीम v/s दूसरी टीम लिखा होना चाहिए। | PDF येथे टाका. त्यात एक संघ v/s दुसरा संघ असे असावे. | أسقط ملف PDF هنا. يجب أن يتضمن اسم فريق v/s الآخر. | PDF یہاں ڈالیں۔ اس میں ایک ٹیم v/s دوسری ٹیم لکھا ہونا چاہیے۔
+k_choose_pdf | Choose PDF | PDF चुनें | PDF निवडा | اختر PDF | PDF چنیں
+k_reading_pdf | Reading PDF... | PDF पढ़ी जा रही है... | PDF वाचली जात आहे... | جارٍ قراءة PDF... | PDF پڑھی جا رہی ہے...
+k_save_scorecard | Save squad scorecard | टीम का स्कोरकार्ड सेव करें | संघाचे स्कोअरकार्ड जतन करा | حفظ بطاقة نتائج الفريق | ٹیم کا اسکور کارڈ محفوظ کریں
+k_choose_pdf_first | Choose the scorecard PDF first. | पहले स्कोरकार्ड PDF चुनें। | आधी स्कोअरकार्ड PDF निवडा. | اختر ملف PDF لبطاقة النتائج أولًا. | پہلے اسکور کارڈ PDF چنیں۔
+k_pick_tournament | Pick a tournament, or choose friendly. | टूर्नामेंट चुनें, या दोस्ताना मैच चुनें। | स्पर्धा निवडा किंवा मैत्रीपूर्ण सामना निवडा. | اختر بطولة أو اختر ودية. | ٹورنامنٹ چنیں، یا دوستانہ میچ چنیں۔
+k_part_of_tournament | Was this match part of a tournament? | क्या यह मैच किसी टूर्नामेंट का था? | हा सामना एखाद्या स्पर्धेचा होता का? | هل كانت هذه المباراة ضمن بطولة؟ | کیا یہ میچ کسی ٹورنامنٹ کا حصہ تھا؟
+k_select_tournament | Select a tournament | टूर्नामेंट चुनें | स्पर्धा निवडा | اختر بطولة | ٹورنامنٹ چنیں
+k_yes_tournament | Yes, add to tournament | हाँ, टूर्नामेंट में जोड़ें | होय, स्पर्धेत जोडा | نعم، أضفها إلى البطولة | ہاں، ٹورنامنٹ میں شامل کریں
+k_no_friendly | No, it was a friendly | नहीं, दोस्ताना मैच था | नाही, मैत्रीपूर्ण सामना होता | لا، كانت ودية | نہیں، دوستانہ میچ تھا
+k_saved_under | Saved under {name}. | {name} में सेव हो गया। | {name} मध्ये जतन झाले. | تم الحفظ ضمن {name}. | {name} میں محفوظ ہو گیا۔
+k_saved_friendly | Saved as a friendly. Tournaments were not changed. | दोस्ताना मैच के रूप में सेव हुआ। टूर्नामेंट नहीं बदले। | मैत्रीपूर्ण सामना म्हणून जतन झाले. स्पर्धा बदलल्या नाहीत. | حُفظت كمباراة ودية. لم تتغير البطولات. | دوستانہ میچ کے طور پر محفوظ ہوا۔ ٹورنامنٹ نہیں بدلے۔
+k_saved_bat | {runs} runs ({balls} balls) | {runs} रन ({balls} गेंदें) | {runs} धावा ({balls} चेंडू) | {runs} ركضة ({balls} كرة) | {runs} رنز ({balls} گیندیں)
+k_saved_bowl | {wickets} wickets in {overs} overs | {overs} ओवर में {wickets} विकेट | {overs} षटकांत {wickets} बळी | {wickets} ويكيت في {overs} أوفر | {overs} اوورز میں {wickets} وکٹیں
+
+# ---- admin: tournaments
+k_search_by_name | Search by name | नाम से खोजें | नावाने शोधा | ابحث بالاسم | نام سے تلاش کریں
+k_year | Year | साल | वर्ष | السنة | سال
+k_all_years | All years | सभी साल | सर्व वर्षे | كل السنوات | تمام سال
+k_edit_tournament | Edit Tournament | टूर्नामेंट बदलें | स्पर्धा बदला | تعديل البطولة | ٹورنامنٹ میں ترمیم
+k_add_tournament | Add Tournament | टूर्नामेंट जोड़ें | स्पर्धा जोडा | إضافة بطولة | ٹورنامنٹ شامل کریں
+k_start_date | Start Date | शुरू की तारीख | सुरुवातीची तारीख | تاريخ البداية | آغاز کی تاریخ
+k_end_date | End Date | आखिरी तारीख | शेवटची तारीख | تاريخ النهاية | اختتام کی تاریخ
+k_delete_tournament_q | Delete this tournament? | यह टूर्नामेंट हटाएं? | ही स्पर्धा हटवायची? | حذف هذه البطولة؟ | یہ ٹورنامنٹ حذف کریں؟
+k_delete_tournament_msg | Matches stay; they just lose the tournament tag. | मैच रहेंगे; बस टूर्नामेंट का नाम हट जाएगा। | सामने राहतील; फक्त स्पर्धेचे नाव निघेल. | تبقى المباريات، لكنها تفقد اسم البطولة. | میچ رہیں گے؛ صرف ٹورنامنٹ کا نام ہٹ جائے گا۔
+k_tournament_deleted | Tournament deleted | टूर्नामेंट हटा दिया गया | स्पर्धा हटवली | تم حذف البطولة | ٹورنامنٹ حذف ہو گیا
+k_no_tournaments | No tournaments yet. Use Add to create one. | अभी कोई टूर्नामेंट नहीं। जोड़ें बटन से बनाएं। | अद्याप स्पर्धा नाहीत. जोडा बटणाने तयार करा. | لا توجد بطولات بعد. استخدم زر الإضافة لإنشاء واحدة. | ابھی کوئی ٹورنامنٹ نہیں۔ شامل کریں بٹن سے بنائیں۔
+k_no_tournaments_filter | No tournaments match this filter. | इस फ़िल्टर से कोई टूर्नामेंट नहीं मिला। | या फिल्टरशी जुळणारी स्पर्धा नाही. | لا توجد بطولات تطابق هذا المرشح. | اس فلٹر سے کوئی ٹورنامنٹ نہیں ملا۔
+k_year_not_set | Year not set | साल नहीं डाला | वर्ष दिलेले नाही | السنة غير محددة | سال درج نہیں
+
+# ---- admin: players
+k_leadership | Leadership | कप्तानी | नेतृत्व | القيادة | قیادت
+k_no_leadership | No leadership role | कोई कप्तानी नहीं | नेतृत्वाची भूमिका नाही | بلا دور قيادي | کوئی قیادت نہیں
+k_captain_taken | Captain — already {name} | कप्तान — पहले से {name} | कर्णधार — आधीच {name} | القائد — حاليًا {name} | کپتان — پہلے سے {name}
+k_vice_taken | Vice-captain — already {name} | उप-कप्तान — पहले से {name} | उपकर्णधार — आधीच {name} | نائب القائد — حاليًا {name} | نائب کپتان — پہلے سے {name}
+k_keeper_taken | Wicketkeeper — already {name} | विकेटकीपर — पहले से {name} | यष्टिरक्षक — आधीच {name} | حارس الويكيت — حاليًا {name} | وکٹ کیپر — پہلے سے {name}
+k_not_keeper | Not the wicketkeeper | विकेटकीपर नहीं | यष्टिरक्षक नाही | ليس حارس الويكيت | وکٹ کیپر نہیں
+k_checking_video | Checking the video... | वीडियो जाँची जा रही है... | व्हिडिओ तपासला जात आहे... | جارٍ فحص الفيديو... | ویڈیو چیک ہو رہی ہے...
+k_shrinking_video | Making the video smaller... {n}% | वीडियो छोटी हो रही है... {n}% | व्हिडिओ लहान होत आहे... {n}% | جارٍ تصغير الفيديو... {n}% | ویڈیو چھوٹی ہو رہی ہے... {n}%
+k_video_unreadable | This video cannot be opened here. Choose an MP4 or MOV video. | यह वीडियो खुल नहीं रही। MP4 या MOV वीडियो चुनें। | हा व्हिडिओ उघडत नाही. MP4 किंवा MOV व्हिडिओ निवडा. | يتعذّر فتح هذا الفيديو هنا. اختر فيديو MP4 أو MOV. | یہ ویڈیو نہیں کھل رہی۔ MP4 یا MOV ویڈیو چنیں۔
+k_video_too_big | The video is over 15 MB. Record 3-5 seconds with the camera set to 1080p. | वीडियो 15 MB से बड़ी है। कैमरा 1080p पर रखकर 3-5 सेकंड की वीडियो बनाएं। | व्हिडिओ 15 MB पेक्षा मोठा आहे. कॅमेरा 1080p वर ठेवून 3-5 सेकंदांचा व्हिडिओ बनवा. | حجم الفيديو يتجاوز 15 ميغابايت. صوّر 3-5 ثوانٍ بدقة 1080p. | ویڈیو 15 MB سے بڑی ہے۔ کیمرہ 1080p پر رکھ کر 3-5 سیکنڈ کی ویڈیو بنائیں۔
+k_video_shrink_fail | The video could not be made smaller. Try another one. | वीडियो छोटी नहीं हो पाई। दूसरी वीडियो आज़माएं। | व्हिडिओ लहान करता आला नाही. दुसरा व्हिडिओ वापरून पाहा. | تعذّر تصغير الفيديو. جرّب فيديو آخر. | ویڈیو چھوٹی نہیں ہو سکی۔ دوسری ویڈیو آزمائیں۔
+k_player_updated | Player updated | खिलाड़ी अपडेट हो गया | खेळाडू अपडेट झाला | تم تحديث اللاعب | کھلاڑی اپ ڈیٹ ہو گیا
+k_player_added | Player added | खिलाड़ी जुड़ गया | खेळाडू जोडला | تمت إضافة اللاعب | کھلاڑی شامل ہو گیا
+k_delete_name_q | Delete {name}? | {name} को हटाएं? | {name} यांना हटवायचे? | حذف {name}؟ | {name} کو حذف کریں؟
+k_delete_player_msg | This also removes their match stats. This cannot be undone. | इनके मैच आँकड़े भी हट जाएंगे। इसे वापस नहीं लाया जा सकता। | त्यांची सामन्यांची आकडेवारीही हटेल. हे पूर्ववत करता येणार नाही. | سيؤدي هذا أيضًا إلى حذف إحصاءات مبارياته. لا يمكن التراجع عن ذلك. | ان کے میچ کے اعداد بھی حذف ہو جائیں گے۔ یہ واپس نہیں ہو سکتا۔
+k_name_deleted | {name} deleted | {name} को हटा दिया गया | {name} यांना हटवले | تم حذف {name} | {name} کو حذف کر دیا گیا
+k_delete_fail | Could not delete {name}: {error} | {name} को हटा नहीं पाए: {error} | {name} यांना हटवता आले नाही: {error} | تعذّر حذف {name}: {error} | {name} کو حذف نہیں کر سکے: {error}
+k_add_player | Add Player | खिलाड़ी जोड़ें | खेळाडू जोडा | إضافة لاعب | کھلاڑی شامل کریں
+k_edit_player | Edit Player | खिलाड़ी बदलें | खेळाडू बदला | تعديل اللاعب | کھلاڑی میں ترمیم
+k_update_player | Update Player | खिलाड़ी अपडेट करें | खेळाडू अपडेट करा | تحديث اللاعب | کھلاڑی اپ ڈیٹ کریں
+k_search_name_jersey | Search name or jersey # | नाम या जर्सी नंबर खोजें | नाव किंवा जर्सी क्रमांक शोधा | ابحث بالاسم أو رقم القميص | نام یا جرسی نمبر تلاش کریں
+k_search_players | Search players | खिलाड़ी खोजें | खेळाडू शोधा | البحث عن لاعبين | کھلاڑی تلاش کریں
+k_filter_role | Filter by role | भूमिका से छाँटें | भूमिकेनुसार निवडा | تصفية حسب الدور | کردار سے چھانٹیں
+k_no_players_found | No players found | कोई खिलाड़ी नहीं मिला | खेळाडू सापडले नाहीत | لم يُعثر على لاعبين | کوئی کھلاڑی نہیں ملا
+k_no_players_found_msg | Try another name, jersey number or role. | दूसरा नाम, जर्सी नंबर या भूमिका आज़माएं। | दुसरे नाव, जर्सी क्रमांक किंवा भूमिका वापरून पाहा. | جرّب اسمًا أو رقم قميص أو دورًا آخر. | کوئی اور نام، جرسی نمبر یا کردار آزمائیں۔
+k_has_intro | Has an intro video | इंट्रो वीडियो है | इंट्रो व्हिडिओ आहे | لديه فيديو تعريفي | تعارفی ویڈیو موجود ہے
+k_jersey_number | Jersey number | जर्सी नंबर | जर्सी क्रमांक | رقم القميص | جرسی نمبر
+k_edit_name | Edit {name} | {name} को बदलें | {name} यांची माहिती बदला | تعديل {name} | {name} میں ترمیم
+k_delete_name | Delete {name} | {name} को हटाएं | {name} यांना हटवा | حذف {name} | {name} کو حذف کریں
+k_role | Role | भूमिका | भूमिका | الدور | کردار
+k_batting_style | Batting Style | बल्लेबाज़ी शैली | फलंदाजी शैली | أسلوب الضرب | بیٹنگ کا انداز
+k_bowling_style | Bowling Style | गेंदबाज़ी शैली | गोलंदाजी शैली | أسلوب الرمي | بولنگ کا انداز
+k_eg_batting | e.g. Right-hand bat | जैसे: दाएं हाथ का बल्लेबाज़ | उदा. उजव्या हाताचा फलंदाज | مثال: ضارب باليد اليمنى | مثلاً: دائیں ہاتھ کا بلے باز
+k_eg_bowling | e.g. Right-arm fast | जैसे: दाएं हाथ का तेज़ गेंदबाज़ | उदा. उजव्या हाताचा वेगवान गोलंदाज | مثال: رامٍ سريع باليد اليمنى | مثلاً: دائیں ہاتھ کا تیز گیند باز
+k_jersey | Jersey # | जर्सी नंबर | जर्सी क्र. | رقم القميص | جرسی نمبر
+k_bio | Bio | परिचय | परिचय | نبذة | تعارف
+k_eg_bio | e.g. Captain, aggressive top-order batsman | जैसे: कप्तान, आक्रामक शीर्ष क्रम बल्लेबाज़ | उदा. कर्णधार, आक्रमक सलामीचा फलंदाज | مثال: القائد، ضارب هجومي في المقدمة | مثلاً: کپتان، جارحانہ ٹاپ آرڈر بلے باز
+k_fielding_notes | Fielding Notes | फील्डिंग नोट | क्षेत्ररक्षण नोंद | ملاحظات اللعب الدفاعي | فیلڈنگ نوٹ
+k_eg_fielding | e.g. One of the best fielders in the team | अंग्रेज़ी में लिखें, जैसे: One of the best fielders in the team | इंग्रजीत लिहा, उदा. One of the best fielders in the team | اكتب بالإنجليزية، مثال: One of the best fielders in the team | انگریزی میں لکھیں، مثلاً: One of the best fielders in the team
+k_choose_photo | Choose photo | फोटो चुनें | फोटो निवडा | اختر صورة | تصویر چنیں
+k_remove_photo | Remove photo | फोटो हटाएं | फोटो काढा | إزالة الصورة | تصویر ہٹائیں
+k_photo_optional | Optional. Any common photo format. | ज़रूरी नहीं। कोई भी आम फोटो फ़ॉर्मेट। | ऐच्छिक. कोणताही सामान्य फोटो फॉरमॅट. | اختياري. أي صيغة صور شائعة. | اختیاری۔ کوئی بھی عام تصویر فارمیٹ۔
+k_intro_video | Intro video | इंट्रो वीडियो | इंट्रो व्हिडिओ | فيديو تعريفي | تعارفی ویڈیو
+k_intro_video_msg | The player walks toward the camera and folds their arms (3-5 seconds) | खिलाड़ी कैमरे की ओर चलकर आए और हाथ बाँध ले (3-5 सेकंड) | खेळाडू कॅमेऱ्याकडे चालत येऊन हाताची घडी घालेल (3-5 सेकंद) | يمشي اللاعب نحو الكاميرا ويعقد ذراعيه (3-5 ثوانٍ) | کھلاڑی کیمرے کی طرف چل کر آئے اور ہاتھ باندھ لے (3-5 سیکنڈ)
+k_choose_or_record | Choose or record a video | वीडियो चुनें या रिकॉर्ड करें | व्हिडिओ निवडा किंवा रेकॉर्ड करा | اختر فيديو أو سجّله | ویڈیو چنیں یا ریکارڈ کریں
+k_change_video | Change video | वीडियो बदलें | व्हिडिओ बदला | تغيير الفيديو | ویڈیو بدلیں
+k_choose_video | Choose video | वीडियो चुनें | व्हिडिओ निवडा | اختر فيديو | ویڈیو چنیں
+k_remove_video | Remove video | वीडियो हटाएं | व्हिडिओ काढा | إزالة الفيديو | ویڈیو ہٹائیں
+k_clip_tip_1 | Hold the phone upright (portrait), with a plain or dark wall behind. | फोन सीधा (पोर्ट्रेट) पकड़ें, पीछे साफ या गहरे रंग की दीवार हो। | फोन उभा (पोर्ट्रेट) धरा, मागे साधी किंवा गडद भिंत असावी. | أمسك الهاتف عموديًا مع جدار سادة أو داكن في الخلف. | فون سیدھا (پورٹریٹ) پکڑیں، پیچھے صاف یا گہری دیوار ہو۔
+k_clip_tip_2 | The player takes 3-4 steps toward the camera, stops, folds their arms and looks into it. | खिलाड़ी 3-4 कदम कैमरे की ओर चले, रुके, हाथ बाँधे और कैमरे में देखे। | खेळाडू 3-4 पावले कॅमेऱ्याकडे येईल, थांबेल, हाताची घडी घालेल आणि कॅमेऱ्यात पाहील. | يخطو اللاعب 3-4 خطوات نحو الكاميرا ثم يتوقف ويعقد ذراعيه وينظر إليها. | کھلاڑی 3-4 قدم کیمرے کی طرف چلے، رکے، ہاتھ باندھے اور کیمرے میں دیکھے۔
+k_clip_tip_3 | A big video is made smaller automatically (the first 6 seconds are kept). | बड़ी वीडियो अपने आप छोटी हो जाती है (पहले 6 सेकंड रखे जाते हैं)। | मोठा व्हिडिओ आपोआप लहान होतो (पहिले 6 सेकंद ठेवले जातात). | يُصغَّر الفيديو الكبير تلقائيًا (تُحفظ أول 6 ثوانٍ). | بڑی ویڈیو خود بخود چھوٹی ہو جاتی ہے (پہلے 6 سیکنڈ رکھے جاتے ہیں)۔
+
+# ---- messages from the server (the English column must match what the API sends)
+k_err_credentials | Invalid credentials | यूज़रनेम या पासवर्ड गलत है | वापरकर्तानाव किंवा पासवर्ड चुकीचा आहे | بيانات الدخول غير صحيحة | صارف نام یا پاس ورڈ غلط ہے
+k_err_name | Name is required | नाम ज़रूरी है | नाव आवश्यक आहे | الاسم مطلوب | نام ضروری ہے
+k_err_name_role | Name and role are required | नाम और भूमिका ज़रूरी हैं | नाव आणि भूमिका आवश्यक आहेत | الاسم والدور مطلوبان | نام اور کردار ضروری ہیں
+k_err_both_captain | A player cannot be both captain and vice-captain. | एक खिलाड़ी कप्तान और उप-कप्तान दोनों नहीं हो सकता। | एकच खेळाडू कर्णधार आणि उपकर्णधार असू शकत नाही. | لا يمكن أن يكون اللاعب قائدًا ونائبًا معًا. | ایک کھلاڑی کپتان اور نائب کپتان دونوں نہیں ہو سکتا۔
+k_err_current_pw | Your current password is not correct. | आपका मौजूदा पासवर्ड सही नहीं है। | तुमचा सध्याचा पासवर्ड बरोबर नाही. | كلمة المرور الحالية غير صحيحة. | آپ کا موجودہ پاس ورڈ درست نہیں۔
+k_err_username_rule | Username must be 3-50 letters, numbers, dots, dashes or underscores. | यूज़रनेम में 3-50 अक्षर, अंक, डॉट, डैश या अंडरस्कोर हों। | वापरकर्तानावात 3-50 अक्षरे, अंक, डॉट, डॅश किंवा अंडरस्कोर असावेत. | يجب أن يتكون اسم المستخدم من 3-50 حرفًا أو رقمًا أو نقطة أو شرطة. | صارف نام میں 3-50 حروف، ہندسے، نقطے، ڈیش یا انڈر اسکور ہوں۔
+k_err_username_taken | That username is already taken. | यह यूज़रनेम पहले से लिया हुआ है। | हे वापरकर्तानाव आधीच घेतले आहे. | اسم المستخدم هذا مستخدم بالفعل. | یہ صارف نام پہلے سے لیا جا چکا ہے۔
+k_err_nothing | Nothing to change. | बदलने के लिए कुछ नहीं है। | बदलण्यासारखे काही नाही. | لا شيء لتغييره. | بدلنے کو کچھ نہیں۔
+k_err_pdf_dup | This scorecard PDF was already uploaded. It was not saved again. | यह स्कोरकार्ड PDF पहले ही अपलोड हो चुका है। दोबारा सेव नहीं किया गया। | ही स्कोअरकार्ड PDF आधीच अपलोड झाली आहे. पुन्हा जतन केली नाही. | سبق رفع ملف PDF هذا. لم يُحفظ مجددًا. | یہ اسکور کارڈ PDF پہلے ہی اپ لوڈ ہو چکا ہے۔ دوبارہ محفوظ نہیں کیا گیا۔
+k_err_pdf_names | None of the names on this scorecard are on the squad. | इस स्कोरकार्ड का कोई नाम टीम में नहीं है। | या स्कोअरकार्डवरील एकही नाव संघात नाही. | لا يوجد أي اسم في هذه البطاقة ضمن الفريق. | اس اسکور کارڈ کا کوئی نام ٹیم میں نہیں۔
+k_err_pdf_read | Could not read this PDF. | यह PDF पढ़ी नहीं जा सकी। | ही PDF वाचता आली नाही. | تعذّرت قراءة ملف PDF هذا. | یہ PDF نہیں پڑھی جا سکی۔
+k_err_pdf_teams | Could not read both teams from this PDF. | इस PDF से दोनों टीमें नहीं पढ़ी जा सकीं। | या PDF मधून दोन्ही संघ वाचता आले नाहीत. | تعذّرت قراءة اسمي الفريقين من ملف PDF هذا. | اس PDF سے دونوں ٹیمیں نہیں پڑھی جا سکیں۔
+k_err_photo | that file doesn't look like a photo | यह फ़ाइल फोटो नहीं लगती | ही फाइल फोटो वाटत नाही | لا يبدو هذا الملف صورة | یہ فائل تصویر نہیں لگتی
+k_err_request | Request failed | अनुरोध पूरा नहीं हुआ | विनंती पूर्ण झाली नाही | فشل الطلب | درخواست مکمل نہیں ہوئی
+k_err_network | Failed to fetch | सर्वर से संपर्क नहीं हो पाया। इंटरनेट जाँचें। | सर्व्हरशी संपर्क झाला नाही. इंटरनेट तपासा. | تعذّر الاتصال بالخادم. تحقق من الإنترنت. | سرور سے رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔

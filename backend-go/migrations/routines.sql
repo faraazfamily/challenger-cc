@@ -339,3 +339,19 @@ DROP PROCEDURE IF EXISTS sp_scorer_save(INT, TEXT, TEXT, JSONB, INT);
 DROP PROCEDURE IF EXISTS sp_scorer_archive(INT, BOOLEAN, INT);
 DROP PROCEDURE IF EXISTS sp_scorer_delete(INT);
 DROP PROCEDURE IF EXISTS sp_scorer_finish(INT, INT, JSONB);
+
+-- ===================================================================== translations
+-- All texts of one language as a JSON object: {"k_home": "...", ...}
+CREATE OR REPLACE FUNCTION fn_translations(p_lang TEXT)
+RETURNS JSONB LANGUAGE sql STABLE AS $$
+    SELECT COALESCE(jsonb_object_agg(key, value), '{}'::jsonb) FROM translations WHERE lang = p_lang
+$$;
+
+-- Adds missing rows from [{"key","lang","value"}, ...]. Existing rows keep their (edited) wording.
+CREATE OR REPLACE PROCEDURE sp_translations_seed(p_rows TEXT)
+LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO translations (key, lang, value)
+    SELECT r.key, r.lang, r.value FROM jsonb_to_recordset(p_rows::jsonb) AS r(key TEXT, lang TEXT, value TEXT)
+    ON CONFLICT (key, lang) DO NOTHING;
+END $$;

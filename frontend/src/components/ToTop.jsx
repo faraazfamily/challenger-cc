@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { t } from '../i18n';
 
 // Round "back to top" button. Its ring fills as the page is read, so it also shows how far along you are.
 export default function ToTop() {
@@ -32,7 +33,7 @@ export default function ToTop() {
   }
 
   return (
-    <button type="button" className={`to-top ${show ? 'show' : ''}`} aria-label="Back to top" onClick={goUp}>
+    <button type="button" className={`to-top ${show ? 'show' : ''}`} aria-label={t('k_back_to_top')} onClick={goUp}>
       <svg className="to-top-dial" viewBox="0 0 52 52" width="52" height="52" aria-hidden="true">
         <circle className="to-top-track" cx="26" cy="26" r="23" />
         <circle ref={ringRef} className="to-top-ring" cx="26" cy="26" r="23" pathLength="1" strokeDasharray="1" strokeDashoffset="1" />

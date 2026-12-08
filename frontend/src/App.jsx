@@ -14,8 +14,10 @@ import NotFound from './pages/NotFound';
 import { DialogProvider } from './components/Dialog';
 import InstallPrompt from './components/InstallPrompt';
 import ToTop from './components/ToTop';
+import { useLanguage } from './i18n';
 
 export default function App() {
+  useLanguage(); // redraws everything below when the language changes
   return (
     <DialogProvider>
       <Navbar />

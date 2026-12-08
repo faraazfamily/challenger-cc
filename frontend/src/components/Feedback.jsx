@@ -1,9 +1,10 @@
+import { t } from '../i18n';
 // Loading and empty states shared by the pages: shimmering placeholders shaped like the
 // content that is coming, and an empty state with an icon instead of a bare sentence.
 
 export function SkeletonCards({ count = 6 }) {
   return (
-    <div className="grid grid-3" aria-busy="true" aria-label="Loading">
+    <div className="grid grid-3" aria-busy="true" aria-label={t('k_loading')}>
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="card skel-card">
           <span className="skel skel-circle" />
@@ -17,7 +18,7 @@ export function SkeletonCards({ count = 6 }) {
 
 export function SkeletonRows({ rows = 5 }) {
   return (
-    <div className="card skel-rows" aria-busy="true" aria-label="Loading">
+    <div className="card skel-rows" aria-busy="true" aria-label={t('k_loading')}>
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="skel-row">
           <span className="skel skel-dot" />
@@ -31,7 +32,7 @@ export function SkeletonRows({ rows = 5 }) {
 
 export function SkeletonStage() {
   return (
-    <div className="container section" aria-busy="true" aria-label="Loading">
+    <div className="container section" aria-busy="true" aria-label={t('k_loading')}>
       <div className="stage skel-stage">
         <span className="skel skel-circle big" />
         <div>

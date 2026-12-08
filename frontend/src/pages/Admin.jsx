@@ -8,10 +8,12 @@ import AdminMatches from '../components/AdminMatches';
 import AdminTournaments from '../components/AdminTournaments';
 import AdminScorecard from '../components/AdminScorecard';
 import AdminAccount from '../components/AdminAccount';
+import { t } from '../i18n';
 
 const TABS = ['Players', 'Matches', 'Tournaments', 'Upload Scorecard', 'Account'];
 const ICONS = { Players: Users, Matches: CalendarDays, Tournaments: Trophy, 'Upload Scorecard': FileUp, Account: KeyRound };
-const slug = (t) => t.toLowerCase().replace(/ /g, '-');
+const LABELS = { Players: 'k_players', Matches: 'k_matches', Tournaments: 'k_tournaments', 'Upload Scorecard': 'k_upload_scorecard', Account: 'k_account' };
+const slug = (name) => name.toLowerCase().replace(/ /g, '-');
 const TabIcon = ({ name, ...rest }) => { const Icon = ICONS[name]; return <Icon aria-hidden="true" {...rest} />; };
 
 // Username from the login token, for the greeting (display only; the server checks the token).
@@ -34,13 +36,13 @@ function Summary({ setTab }) {
       put('matches')(m.length);
       put('won')(m.filter((x) => x.result === 'Won').length);
     }).catch(() => {});
-    api.getTournaments().then((t) => put('tournaments')(t.length)).catch(() => {});
+    api.getTournaments().then((list) => put('tournaments')(list.length)).catch(() => {});
   }, []);
   const tiles = [
-    ['Players', 'players', 'Squad players'],
-    ['Matches', 'matches', 'Matches'],
-    ['Matches', 'won', 'Matches won'],
-    ['Tournaments', 'tournaments', 'Tournaments'],
+    ['Players', 'players', t('k_squad_players')],
+    ['Matches', 'matches', t('k_matches')],
+    ['Matches', 'won', t('k_matches_won')],
+    ['Tournaments', 'tournaments', t('k_tournaments')],
   ];
   return (
     <div className="admin-summary">
@@ -59,8 +61,8 @@ function Summary({ setTab }) {
 export default function Admin() {
   // The open tab lives in the URL (/admin?tab=matches), so a refresh stays on it.
   const [params, setParams] = useSearchParams();
-  const tab = TABS.find((t) => slug(t) === params.get('tab')) || TABS[0];
-  const setTab = (t) => setParams({ tab: slug(t) });
+  const tab = TABS.find((x) => slug(x) === params.get('tab')) || TABS[0];
+  const setTab = (x) => setParams({ tab: slug(x) });
 
   // On a phone the tab strip scrolls sideways: bring the open tab into view after a refresh.
   useEffect(() => {
@@ -85,16 +87,16 @@ export default function Admin() {
     <div className="container section">
       <div className="admin-head">
         <div>
-          <h2>Admin Panel</h2>
-          <p className="admin-hello">Welcome back, <strong>{adminName()}</strong></p>
+          <h2>{t('k_admin_panel')}</h2>
+          <p className="admin-hello">{t('k_welcome_back')} <strong>{adminName()}</strong></p>
         </div>
-        <button className="btn btn-secondary btn-sm btn-icon" onClick={logout}><LogOut size={15} aria-hidden="true" /> Log out</button>
+        <button className="btn btn-secondary btn-sm btn-icon" onClick={logout}><LogOut size={15} aria-hidden="true" /> {t('k_log_out')}</button>
       </div>
       <Summary setTab={setTab} />
       <div className="stat-tabs admin-tabs">
-        {TABS.map((t) => (
-          <button key={t} type="button" className={`stat-tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
-            <TabIcon name={t} size={16} className="admin-tab-icon" />{t}
+        {TABS.map((x) => (
+          <button key={x} type="button" className={`stat-tab ${tab === x ? 'active' : ''}`} onClick={() => setTab(x)}>
+            <TabIcon name={x} size={16} className="admin-tab-icon" />{t(LABELS[x])}
           </button>
         ))}
       </div>

@@ -144,3 +144,13 @@ CREATE TABLE IF NOT EXISTS scorer_matches (
 
 -- Optional short clip per player (e.g. walks in and folds arms), played once on the profile.
 ALTER TABLE players ADD COLUMN IF NOT EXISTS intro_video_url TEXT;
+
+-- ===== Languages =====
+-- Every fixed text on the website, one row per key and language (k_home + hi -> Hindi for "Home").
+-- First filled from migrations/translations.txt; edit the value here to change the wording.
+CREATE TABLE IF NOT EXISTS translations (
+    key TEXT NOT NULL,
+    lang TEXT NOT NULL CHECK (lang IN ('en','hi','mr','ar','ur')),
+    value TEXT NOT NULL,
+    PRIMARY KEY (key, lang)
+);

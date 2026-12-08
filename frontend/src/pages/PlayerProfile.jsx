@@ -4,6 +4,7 @@ import { api, cached } from '../api';
 import { UserX } from 'lucide-react';
 import PlayerStage from '../components/PlayerStage';
 import { SkeletonStage, EmptyState } from '../components/Feedback';
+import { t, tx } from '../i18n';
 
 export default function PlayerProfile() {
   const { id } = useParams();
@@ -15,47 +16,47 @@ export default function PlayerProfile() {
     api.getPlayer(id).then(setPlayer).catch((e) => setError(e.message));
   }, [id]);
 
-  if (error && !player) return <div className="container section"><EmptyState icon={UserX} title="Player not found">{error}</EmptyState></div>;
+  if (error && !player) return <div className="container section"><EmptyState icon={UserX} title={t('k_player_not_found')}>{error}</EmptyState></div>;
   if (!player) return <SkeletonStage />;
 
   return (
     <div className="container section">
       <PlayerStage player={player} />
 
-      <h2 data-reveal>Career Batting Stats</h2>
+      <h2 data-reveal>{t('k_career_batting')}</h2>
       <div className="card" style={{ padding: 20, marginBottom: 32 }}>
         <table className="career-table">
           <thead>
-            <tr><th>Innings</th><th>Runs</th><th>Highest</th><th>Average</th><th>Strike Rate</th><th>4s</th><th>6s</th></tr>
+            <tr><th>{t('k_innings')}</th><th>{t('k_runs')}</th><th>{t('k_highest')}</th><th>{t('k_average')}</th><th>{t('k_strike_rate')}</th><th>{t('k_fours')}</th><th>{t('k_sixes')}</th></tr>
           </thead>
           <tbody>
             <tr>
-              <td data-label="Innings">{player.career.batting.innings}</td>
-              <td data-label="Runs">{player.career.batting.runs}</td>
-              <td data-label="Highest">{player.career.batting.highestScore}</td>
-              <td data-label="Average">{player.career.batting.average}</td>
-              <td data-label="Strike Rate">{player.career.batting.strikeRate}</td>
-              <td data-label="4s">{player.career.batting.fours}</td>
-              <td data-label="6s">{player.career.batting.sixes}</td>
+              <td data-label={t('k_innings')}>{player.career.batting.innings}</td>
+              <td data-label={t('k_runs')}>{player.career.batting.runs}</td>
+              <td data-label={t('k_highest')}>{player.career.batting.highestScore}</td>
+              <td data-label={t('k_average')}>{tx(player.career.batting.average)}</td>
+              <td data-label={t('k_strike_rate')}>{player.career.batting.strikeRate}</td>
+              <td data-label={t('k_fours')}>{player.career.batting.fours}</td>
+              <td data-label={t('k_sixes')}>{player.career.batting.sixes}</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h2 data-reveal>Career Bowling Stats</h2>
+      <h2 data-reveal>{t('k_career_bowling')}</h2>
       <div className="card" style={{ padding: 20 }}>
         <table className="career-table">
           <thead>
-            <tr><th>Innings</th><th>Overs</th><th>Wickets</th><th>Average</th><th>Economy</th><th>Maidens</th></tr>
+            <tr><th>{t('k_innings')}</th><th>{t('k_overs')}</th><th>{t('k_wickets')}</th><th>{t('k_average')}</th><th>{t('k_economy')}</th><th>{t('k_maidens')}</th></tr>
           </thead>
           <tbody>
             <tr>
-              <td data-label="Innings">{player.career.bowling.innings}</td>
-              <td data-label="Overs">{player.career.bowling.overs}</td>
-              <td data-label="Wickets">{player.career.bowling.wickets}</td>
-              <td data-label="Average">{player.career.bowling.average}</td>
-              <td data-label="Economy">{player.career.bowling.economy}</td>
-              <td data-label="Maidens">{player.career.bowling.maidens}</td>
+              <td data-label={t('k_innings')}>{player.career.bowling.innings}</td>
+              <td data-label={t('k_overs')}>{player.career.bowling.overs}</td>
+              <td data-label={t('k_wickets')}>{player.career.bowling.wickets}</td>
+              <td data-label={t('k_average')}>{tx(player.career.bowling.average)}</td>
+              <td data-label={t('k_economy')}>{player.career.bowling.economy}</td>
+              <td data-label={t('k_maidens')}>{player.career.bowling.maidens}</td>
             </tr>
           </tbody>
         </table>

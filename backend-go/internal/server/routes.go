@@ -33,6 +33,8 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 	r.POST("/api/auth/login", s.Login)
 	r.PUT("/api/auth/credentials", auth, s.ChangeCredentials)
 
+	r.GET("/api/translations/:lang", s.GetTranslations)
+
 	r.GET("/api/team", s.GetTeam)
 	r.PUT("/api/team", auth, s.UpdateTeam)
 

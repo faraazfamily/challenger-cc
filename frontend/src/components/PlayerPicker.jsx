@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Search } from 'lucide-react';
 import { PlayerAvatar } from './PlayerCard';
+import { t, tx } from '../i18n';
 
 // A dropdown of players with photos and search. A popover on desktop, a bottom sheet on phones,
 // so it never fights the phone's keyboard or runs off the screen like a native <select> list.
@@ -10,8 +11,8 @@ export default function PlayerPicker({ label, players, value, disabledId, onChan
   const boxRef = useRef(null);
   const searchRef = useRef(null);
   const selected = players.find((p) => String(p.id) === String(value));
-  const t = q.trim().toLowerCase();
-  const list = players.filter((p) => !t || p.name.toLowerCase().includes(t));
+  const needle = q.trim().toLowerCase();
+  const list = players.filter((p) => !needle || p.name.toLowerCase().includes(needle));
 
   useEffect(() => {
     if (!open) return undefined;
@@ -33,7 +34,7 @@ export default function PlayerPicker({ label, players, value, disabledId, onChan
       <span className="picker-label">{label}</span>
       <button type="button" className={`picker-trigger ${selected ? 'filled' : ''}`} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {selected ? <PlayerAvatar player={selected} className="picker-avatar" size={96} /> : <span className="picker-avatar empty" aria-hidden="true">?</span>}
-        <span className="picker-name">{selected ? selected.name : 'Select'}</span>
+        <span className="picker-name">{selected ? selected.name : t('k_select')}</span>
         <ChevronDown size={18} className={`picker-chev ${open ? 'up' : ''}`} aria-hidden="true" />
       </button>
       {open && (
@@ -44,10 +45,10 @@ export default function PlayerPicker({ label, players, value, disabledId, onChan
             <div className="picker-title">{label}</div>
             <label className="search-box picker-search">
               <Search size={16} aria-hidden="true" />
-              <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search player" aria-label="Search player" />
+              <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('k_search_player')} aria-label={t('k_search_player')} />
             </label>
             <div className="picker-list">
-              {list.length === 0 && <div className="picker-none">No player found</div>}
+              {list.length === 0 && <div className="picker-none">{t('k_no_player_found')}</div>}
               {list.map((p) => {
                 const isOn = String(p.id) === String(value);
                 const isOther = String(p.id) === String(disabledId);
@@ -57,7 +58,7 @@ export default function PlayerPicker({ label, players, value, disabledId, onChan
                     <PlayerAvatar player={p} className="picker-avatar" size={96} />
                     <span className="picker-item-text">
                       <strong>{p.name}</strong>
-                      <span>{isOther ? 'Already picked' : p.role}</span>
+                      <span>{isOther ? t('k_already_picked') : tx(p.role)}</span>
                     </span>
                     {isOn && <Check size={18} aria-hidden="true" />}
                   </button>

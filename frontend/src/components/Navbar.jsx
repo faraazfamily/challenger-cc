@@ -3,6 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { Home, Users, CalendarDays, Trophy, Swords, ShieldCheck, LogIn, Menu, X, Download, ExternalLink } from 'lucide-react';
 import { isLoggedIn } from '../api';
 import { appAction, useInstall } from '../install';
+import { t } from '../i18n';
+import LanguagePicker from './LanguagePicker';
 
 export default function Navbar() {
   const { pathname, search } = useLocation();
@@ -20,12 +22,12 @@ export default function Navbar() {
   useEffect(() => { setOpen(false); }, [pathname, search]);
 
   const links = [
-    ['/', 'Home', Home],
-    ['/players', 'Players', Users],
-    ['/matches', 'Matches', CalendarDays],
-    ['/leaderboard', 'Leaderboard', Trophy],
-    ['/compare', 'Comparison', Swords],
-    isLoggedIn() ? ['/admin', 'Admin', ShieldCheck] : ['/login', 'Admin Login', LogIn],
+    ['/', t('k_home'), Home],
+    ['/players', t('k_players'), Users],
+    ['/matches', t('k_matches'), CalendarDays],
+    ['/leaderboard', t('k_leaderboard'), Trophy],
+    ['/compare', t('k_comparison'), Swords],
+    isLoggedIn() ? ['/admin', t('k_admin'), ShieldCheck] : ['/login', t('k_admin_login'), LogIn],
   ];
   const AppIcon = hasApp ? ExternalLink : Download;
 
@@ -36,7 +38,8 @@ export default function Navbar() {
           <img className="crest-logo" src="/crest-sm.webp" width="46" height="46" alt="The Challengers crest" />
           <span>The Challengers</span>
         </Link>
-        <button className="nav-toggle" type="button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <LanguagePicker />
+        <button className="nav-toggle" type="button" aria-label={t(open ? 'k_close_menu' : 'k_open_menu')} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
         <nav className={open ? 'open' : ''} aria-label="Main">
@@ -52,7 +55,7 @@ export default function Navbar() {
           {!runningAsApp && (
             <button type="button" className="nav-app" onClick={() => { setOpen(false); appAction(); }}>
               <AppIcon size={17} strokeWidth={2.2} aria-hidden="true" />
-              <span>{hasApp ? 'Open in app' : 'Install app'}</span>
+              <span>{t(hasApp ? 'k_open_in_app' : 'k_install_app')}</span>
             </button>
           )}
         </nav>

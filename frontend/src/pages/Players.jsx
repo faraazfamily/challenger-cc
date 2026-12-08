@@ -3,6 +3,7 @@ import { api, cached } from '../api';
 import { Users } from 'lucide-react';
 import PlayerCard from '../components/PlayerCard';
 import { SkeletonCards, EmptyState } from '../components/Feedback';
+import { t, tx } from '../i18n';
 
 export default function Players() {
   const [players, setPlayers] = useState(() => cached('/api/players')); // null = still loading
@@ -18,14 +19,14 @@ export default function Players() {
 
   return (
     <div className="container section">
-      <h2 data-reveal>Squad</h2>
+      <h2 data-reveal>{t('k_squad')}</h2>
       <div className="stat-tabs">
         {roles.map((r) => (
-          <button type="button" key={r} className={`stat-tab ${filter === r ? 'active' : ''}`} onClick={() => setFilter(r)}>{r}</button>
+          <button type="button" key={r} className={`stat-tab ${filter === r ? 'active' : ''}`} onClick={() => setFilter(r)}>{tx(r)}</button>
         ))}
       </div>
       {players === null ? <SkeletonCards /> : filtered.length === 0 ? (
-        <EmptyState icon={Users} title="No players here yet">Try another role, or add players from the Admin panel.</EmptyState>
+        <EmptyState icon={Users} title={t('k_no_players_here')}>{t('k_no_players_here_msg')}</EmptyState>
       ) : (
         <div className="grid grid-3">
           {filtered.map((p) => <PlayerCard key={p.id} player={p} />)}

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { t } from './i18n';
 
 // Installing the site as an app, and getting back to it afterwards.
 //
@@ -116,9 +117,9 @@ export function appAction() {
 // Where to find the installed app.
 export function openGuideFor(ua) {
   if (/android/i.test(ua)) {
-    return { steps: ['Go to your home screen or app list.', 'Tap "Challengers" to open it.'], note: 'Or open the browser menu and look for "Open in Challengers".' };
+    return { steps: [t('k_ig_open_phone_1'), t('k_ig_open_phone_2')], note: t('k_ig_open_phone_note') };
   }
-  return { steps: ['Click the "Open in app" icon at the right end of the address bar.', 'If there is no icon, open "The Challengers" from your Start menu or Applications.'] };
+  return { steps: [t('k_ig_open_pc_1'), t('k_ig_open_pc_2')] };
 }
 
 // The steps for this browser. `openElsewhere` means this browser cannot install at all.
@@ -132,28 +133,28 @@ export function guideFor(ua, maxTouchPoints = 0) {
     return {
       openElsewhere: true,
       steps: [
-        `This page is open inside another app, which cannot install it. Open it in ${browser} first.`,
-        'Tap "Copy link" below.',
-        `Open ${browser}, paste the link, and tap "Install app" again.`,
+        t('k_ig_inapp_1', { browser }),
+        t('k_ig_inapp_2'),
+        t('k_ig_inapp_3', { browser }),
       ],
     };
   }
   if (ios) {
     return {
-      steps: ['Tap the Share button (the square with an arrow).', 'Scroll down and tap "Add to Home Screen".', 'Tap "Add".'],
-      note: 'Already added it? Open "Challengers" from your home screen.',
+      steps: [t('k_ig_ios_1'), t('k_ig_ios_2'), t('k_ig_ios_3')],
+      note: t('k_ig_ios_note'),
     };
   }
   if (android) {
-    if (/SamsungBrowser/i.test(ua)) return { steps: ['Tap the menu button (three lines) at the bottom.', 'Tap "Add page to".', 'Tap "Home screen".'] };
-    if (/Firefox/i.test(ua)) return { steps: ['Tap the menu button (three dots).', 'Tap "Install" or "Add to Home screen".'] };
-    return { steps: ['Tap the menu button (three dots) at the top right.', 'Tap "Install app" or "Add to Home screen".', 'Tap "Install".'] };
+    if (/SamsungBrowser/i.test(ua)) return { steps: [t('k_ig_samsung_1'), t('k_ig_samsung_2'), t('k_ig_samsung_3')] };
+    if (/Firefox/i.test(ua)) return { steps: [t('k_ig_menu_dots'), t('k_ig_ff_android_2')] };
+    return { steps: [t('k_ig_chrome_1'), t('k_ig_chrome_2'), t('k_ig_chrome_3')] };
   }
   if (/Firefox/i.test(ua)) {
-    return { openElsewhere: true, steps: ['Firefox on a computer cannot install websites.', 'Tap "Copy link" below, and open it in Chrome or Edge.', 'Click "Install app" there.'] };
+    return { openElsewhere: true, steps: [t('k_ig_ff_pc_1'), t('k_ig_ff_pc_2'), t('k_ig_ff_pc_3')] };
   }
   if (/Safari/i.test(ua) && !/Chrome|Chromium|Edg/i.test(ua)) {
-    return { steps: ['Open the File menu.', 'Click "Add to Dock".'] };
+    return { steps: [t('k_ig_safari_1'), t('k_ig_safari_2')] };
   }
-  return { steps: ['Click the install icon at the right end of the address bar.', 'If there is no icon, open the browser menu and look for "Install The Challengers".', 'Click "Install".'] };
+  return { steps: [t('k_ig_pc_1'), t('k_ig_pc_2'), t('k_ig_pc_3')] };
 }

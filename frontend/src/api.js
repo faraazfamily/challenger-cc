@@ -1,3 +1,5 @@
+import { tx } from './i18n';
+
 const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
 // Photos are served by the API server (/uploads/...), not by the website host,
@@ -23,9 +25,9 @@ async function handle(res) {
   if (res.status === 401 && TOKEN_ERRORS.has(data.error) && localStorage.getItem('cc_token')) {
     localStorage.removeItem('cc_token');
     if (!window.location.pathname.startsWith('/login')) window.location.assign('/login?expired=1');
-    throw new Error('Your login has expired. Please log in again.');
+    throw new Error(tx('Your login has expired. Please log in again.'));
   }
-  if (!res.ok) throw new Error(data.error || 'Request failed');
+  if (!res.ok) throw new Error(tx(data.error || 'Request failed'));
   return data;
 }
 
@@ -75,6 +77,9 @@ export const api = {
       body: JSON.stringify(payload),
     }).then(handle),
 
+
+  // Languages
+  getTranslations: (lang) => getCached(`/api/translations/${lang}`),
 
   // Team
   getTeam: () => getCached('/api/team'),

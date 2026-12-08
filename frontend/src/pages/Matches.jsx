@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CalendarDays } from 'lucide-react';
 import { api, cached } from '../api';
 import { SkeletonRows, EmptyState } from '../components/Feedback';
+import { t, tx, formatDate } from '../i18n';
 
 function badgeClass(result) {
   if (result === 'Won') return 'badge badge-won';
@@ -17,25 +18,25 @@ export default function Matches() {
 
   return (
     <div className="container section">
-      <h2 data-reveal>Matches</h2>
+      <h2 data-reveal>{t('k_matches')}</h2>
       {matches === null ? <SkeletonRows /> : matches.length === 0 ? (
-        <EmptyState icon={CalendarDays} title="No matches yet">Scored and uploaded matches will show up here.</EmptyState>
+        <EmptyState icon={CalendarDays} title={t('k_no_matches_yet')}>{t('k_no_matches_msg')}</EmptyState>
       ) : (
         <div className="card">
           <table className="match-table">
             <thead>
-              <tr><th>Date</th><th>Opponent</th><th>Tournament</th><th>Score</th><th>Result</th></tr>
+              <tr><th>{t('k_date')}</th><th>{t('k_opponent')}</th><th>{t('k_tournament')}</th><th>{t('k_score')}</th><th>{t('k_result')}</th></tr>
             </thead>
             <tbody>
               {matches.map((m) => (
                 <tr key={m.id} data-reveal>
-                  <td className="mt-date">{new Date(m.match_date).toLocaleDateString()}</td>
+                  <td className="mt-date">{formatDate(m.match_date)}</td>
                   <td className="mt-opp"><Link to={`/matches/${m.id}`}>{m.opponent}</Link></td>
                   <td className="mt-tour">{m.tournament_name || '-'}</td>
-                  <td className="mt-score">{m.our_score || '-'} {m.opponent_score ? `vs ${m.opponent_score}` : ''}</td>
+                  <td className="mt-score">{m.our_score || '-'} {m.opponent_score ? `${t('k_vs')} ${m.opponent_score}` : ''}</td>
                   <td className="mt-res">
-                    <span className={badgeClass(m.result)}>{m.result}</span>
-                    {m.in_records === false && <span className="badge badge-upcoming" style={{ marginLeft: 6 }}>Not counted</span>}
+                    <span className={badgeClass(m.result)}>{tx(m.result)}</span>
+                    {m.in_records === false && <span className="badge badge-upcoming" style={{ marginInlineStart: 6 }}>{t('k_not_counted')}</span>}
                   </td>
                 </tr>
               ))}

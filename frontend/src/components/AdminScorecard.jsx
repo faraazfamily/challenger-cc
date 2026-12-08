@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
+import { t, tx } from '../i18n';
 
 export default function AdminScorecard() {
   const [file, setFile] = useState(null);
@@ -17,7 +18,7 @@ export default function AdminScorecard() {
     setError('');
     setResult(null);
     if (!file) {
-      setError('Choose the scorecard PDF first.');
+      setError(t('k_choose_pdf_first'));
       return;
     }
     setLoading(true);
@@ -29,7 +30,7 @@ export default function AdminScorecard() {
       setTournamentId('');
       setFile(null);
     } catch (err) {
-      setError(err.message);
+      setError(tx(err.message));
     } finally {
       setLoading(false);
     }
@@ -46,10 +47,10 @@ export default function AdminScorecard() {
   async function linkTournament(e) {
     e.preventDefault();
     if (!tournamentId) {
-      setError('Pick a tournament, or choose friendly.');
+      setError(t('k_pick_tournament'));
       return;
     }
-    const chosen = tournaments.find((t) => String(t.id) === String(tournamentId));
+    const chosen = tournaments.find((x) => String(x.id) === String(tournamentId));
     try {
       await api.updateMatch(result.match_id, {
         opponent: result.opponent,
@@ -63,16 +64,16 @@ export default function AdminScorecard() {
       setResult({ ...result, tournament_name: chosen?.name || '' });
       setAsked(true);
     } catch (err) {
-      setError(err.message);
+      setError(tx(err.message));
     }
   }
 
   return (
     <div>
       <div className="card" style={{ padding: 24, marginBottom: 20 }}>
-        <h3>Scorecard PDF</h3>
+        <h3>{t('k_scorecard_pdf')}</h3>
         <p style={{ color: '#4b5563', marginTop: 0 }}>
-          Drop the PDF. Both teams are read from the versus line, and only squad members are saved. There is nothing to edit.
+          {t('k_scorecard_msg')}
         </p>
         <form onSubmit={handleUpload}>
           <div
@@ -88,42 +89,42 @@ export default function AdminScorecard() {
           >
             <div className="upload-mark">PDF</div>
             <div className="upload-copy">
-              <strong>{file ? file.name : 'No scorecard selected'}</strong>
-              <p>Drop the PDF here. It should say one team v/s the other.</p>
+              <strong>{file ? file.name : t('k_no_scorecard')}</strong>
+              <p>{t('k_drop_pdf')}</p>
             </div>
-            <button className="btn btn-secondary" type="button" onClick={() => fileInput.current?.click()}>Choose PDF</button>
+            <button className="btn btn-secondary" type="button" onClick={() => fileInput.current?.click()}>{t('k_choose_pdf')}</button>
             <input ref={fileInput} type="file" accept="application/pdf" hidden onChange={(e) => setFile(e.target.files?.[0] || null)} />
           </div>
           <button className="btn btn-primary" type="submit" disabled={loading || !file} style={{ marginTop: 16 }}>
-            {loading ? 'Reading PDF...' : 'Save squad scorecard'}
+            {t(loading ? 'k_reading_pdf' : 'k_save_scorecard')}
           </button>
         </form>
       </div>
       {error && <div className="error-text" style={{ marginBottom: 12 }}>{error}</div>}
       {result && (
         <div className="card" style={{ padding: 20 }}>
-          <h3 style={{ marginTop: 0 }}>{result.our_team} vs {result.opponent}</h3>
-          <p><span className={result.result === 'Won' ? 'badge badge-won' : 'badge badge-lost'}>{result.result}</span></p>
-          <p>{result.our_score || '—'} against {result.opponent_score || '—'}</p>
+          <h3 style={{ marginTop: 0 }}>{result.our_team} {t('k_vs')} {result.opponent}</h3>
+          <p><span className={result.result === 'Won' ? 'badge badge-won' : 'badge badge-lost'}>{tx(result.result)}</span></p>
+          <p>{result.our_score || '—'} {t('k_vs')} {result.opponent_score || '—'}</p>
           {!asked && (
             <form onSubmit={linkTournament} className="tournament-ask">
-              <p>Was this match part of a tournament?</p>
+              <p>{t('k_part_of_tournament')}</p>
               <select value={tournamentId} onChange={(e) => setTournamentId(e.target.value)}>
-                <option value="">Select a tournament</option>
-                {tournaments.map((t) => <option key={t.id} value={t.id}>{t.name}{t.year ? ` (${t.year})` : ''}</option>)}
+                <option value="">{t('k_select_tournament')}</option>
+                {tournaments.map((x) => <option key={x.id} value={x.id}>{x.name}{x.year ? ` (${x.year})` : ''}</option>)}
               </select>
               <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                <button className="btn btn-primary" type="submit">Yes, add to tournament</button>
-                <button className="btn btn-secondary" type="button" onClick={markFriendly}>No, it was a friendly</button>
+                <button className="btn btn-primary" type="submit">{t('k_yes_tournament')}</button>
+                <button className="btn btn-secondary" type="button" onClick={markFriendly}>{t('k_no_friendly')}</button>
               </div>
             </form>
           )}
-          {asked && <p>{result.tournament_name ? `Saved under ${result.tournament_name}.` : 'Saved as a friendly. Tournaments were not changed.'}</p>}
+          {asked && <p>{result.tournament_name ? t('k_saved_under', { name: result.tournament_name }) : t('k_saved_friendly')}</p>}
           <ul className="saved-list">
             {(result.saved || []).map((row, i) => (
               <li key={i}>
                 <strong>{row.name}</strong>
-                {row.kind === 'batting' ? ` — ${row.runs} runs (${row.balls} balls)` : ` — ${row.wickets} wickets in ${row.overs} overs`}
+                {row.kind === 'batting' ? ` — ${t('k_saved_bat', row)}` : ` — ${t('k_saved_bowl', row)}`}
               </li>
             ))}
           </ul>

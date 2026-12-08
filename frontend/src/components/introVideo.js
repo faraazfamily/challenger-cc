@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 // Player intro clips are recorded on a phone (often 1080p/4K, sometimes longer than needed).
 // Before upload we keep them small and short so the profile loads fast on mobile data:
 // anything over ~4 MB or 6 seconds is re-recorded in the browser at 720p, first 6 seconds only.
@@ -19,7 +21,7 @@ function probe(url) {
       v.currentTime = 1e101;
       setTimeout(done, 3000);
     };
-    v.onerror = () => reject(new Error('Yeh video phone/browser mein khul nahi rahi. MP4 ya MOV video chuno.'));
+    v.onerror = () => reject(new Error(t('k_video_unreadable')));
     v.src = url;
   });
 }
@@ -39,7 +41,7 @@ export async function prepareIntroVideo(file, onStatus = () => {}) {
     const type = pickType();
     if (!type || !HTMLCanvasElement.prototype.captureStream) {
       if (file.size <= SERVER_LIMIT) return file; // can't shrink here; the server still takes it
-      throw new Error('Video 15 MB se badi hai. Phone camera ko 1080p par rakh kar 3-5 second ki video banao.');
+      throw new Error(t('k_video_too_big'));
     }
 
     const scale = Math.min(1, MAX_SIDE / Math.max(meta.width, meta.height));
@@ -66,7 +68,7 @@ export async function prepareIntroVideo(file, onStatus = () => {}) {
     const draw = () => {
       if (done) return;
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      onStatus(`Video chhoti ho rahi hai... ${Math.min(99, Math.round((video.currentTime / end) * 100))}%`);
+      onStatus(t('k_shrinking_video', { n: Math.min(99, Math.round((video.currentTime / end) * 100)) }));
       if (video.currentTime >= end || video.ended) { finish(); return; }
       if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(draw);
       else requestAnimationFrame(draw);
@@ -78,7 +80,7 @@ export async function prepareIntroVideo(file, onStatus = () => {}) {
     await stopped;
 
     const blob = new Blob(chunks, { type: type.split(';')[0] });
-    if (!blob.size) throw new Error('Video chhoti nahi ho payi. Dusri video try karo.');
+    if (!blob.size) throw new Error(t('k_video_shrink_fail'));
     const ext = blob.type === 'video/mp4' ? 'mp4' : 'webm';
     const base = file.name.replace(/\.[^.]+$/, '') || 'intro';
     return new File([blob], `${base}-intro.${ext}`, { type: blob.type });

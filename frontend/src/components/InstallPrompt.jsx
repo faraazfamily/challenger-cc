@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Copy, Download, ExternalLink, X } from 'lucide-react';
 import { appAction, closeInstallGuide, guideFor, openGuideFor, useInstall } from '../install';
+import { t } from '../i18n';
 
 const HIDE_KEY = 'cc_install_hidden_until';
 const hiddenForNow = () => {
@@ -31,8 +32,8 @@ function AppGuide({ mode }) {
       <div className="modal-card dlg" role="dialog" aria-modal="true" aria-labelledby="install-title" onClick={(e) => e.stopPropagation()}>
         <div className="dlg-top">
           <img className="install-guide-icon" src="/icon-192.png" alt="" width="40" height="40" />
-          <h3 id="install-title">{opening ? 'Open the app' : 'Install the app'}</h3>
-          <button type="button" className="dlg-x" aria-label="Close" onClick={closeInstallGuide}><X size={18} /></button>
+          <h3 id="install-title">{t(opening ? 'k_open_the_app' : 'k_install_the_app')}</h3>
+          <button type="button" className="dlg-x" aria-label={t('k_close')} onClick={closeInstallGuide}><X size={18} /></button>
         </div>
         <ol className="install-steps">
           {guide.steps.map((s) => <li key={s}>{s}</li>)}
@@ -41,7 +42,7 @@ function AppGuide({ mode }) {
         {guide.openElsewhere && (
           <button type="button" className="btn btn-primary btn-icon install-copy" onClick={copy}>
             {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-            {copied ? 'Link copied' : 'Copy link'}
+            {t(copied ? 'k_link_copied' : 'k_copy_link')}
           </button>
         )}
         {!opening && <p className="install-url">{window.location.host}</p>}
@@ -72,17 +73,17 @@ export default function InstallPrompt() {
   return (
     <>
       {!dismissed && (phone || canPrompt || hasApp) && (
-        <div className="install-card" role="region" aria-label={hasApp ? 'Open the app' : 'Install the app'}>
+        <div className="install-card" role="region" aria-label={t(hasApp ? 'k_open_the_app' : 'k_install_the_app')}>
           <img src="/icon-192.png" alt="" width="44" height="44" />
           <div className="install-text">
-            <strong>{hasApp ? 'App installed' : 'Install the app'}</strong>
-            <span>{hasApp ? 'Open it in full screen.' : 'Full screen, and it works offline.'}</span>
+            <strong>{t(hasApp ? 'k_app_installed' : 'k_install_the_app')}</strong>
+            <span>{t(hasApp ? 'k_open_sub' : 'k_install_sub')}</span>
           </div>
           <button type="button" className="btn btn-primary btn-sm btn-icon" onClick={act}>
             {hasApp ? <ExternalLink size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-            {hasApp ? 'Open' : 'Install'}
+            {t(hasApp ? 'k_open' : 'k_install')}
           </button>
-          <button type="button" className="install-x" aria-label="Not now" onClick={dismiss}><X size={18} /></button>
+          <button type="button" className="install-x" aria-label={t('k_not_now')} onClick={dismiss}><X size={18} /></button>
         </div>
       )}
       {guide && <AppGuide mode={guide} />}

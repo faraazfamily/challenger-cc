@@ -4,12 +4,13 @@ import { Trophy, Target, Zap, ShieldHalf } from 'lucide-react';
 import { api, cached } from '../api';
 import { SkeletonRows, EmptyState } from '../components/Feedback';
 import { PlayerAvatar } from '../components/PlayerCard';
+import { t } from '../i18n';
 
 const TABS = [
-  { key: 'mostRuns', label: 'Most Runs', icon: Trophy, cols: [['runs', 'Runs'], ['innings', 'Innings']] },
-  { key: 'mostWickets', label: 'Most Wickets', icon: Target, cols: [['wickets', 'Wickets'], ['innings', 'Innings']] },
-  { key: 'bestStrikeRate', label: 'Best Strike Rate', icon: Zap, cols: [['strike_rate', 'SR'], ['runs', 'Runs']] },
-  { key: 'bestEconomy', label: 'Best Economy', icon: ShieldHalf, cols: [['economy', 'Economy'], ['overs', 'Overs']] },
+  { key: 'mostRuns', label: 'k_most_runs', icon: Trophy, cols: [['runs', 'k_runs'], ['innings', 'k_innings']] },
+  { key: 'mostWickets', label: 'k_most_wickets', icon: Target, cols: [['wickets', 'k_wickets'], ['innings', 'k_innings']] },
+  { key: 'bestStrikeRate', label: 'k_best_sr', icon: Zap, cols: [['strike_rate', 'k_sr'], ['runs', 'k_runs']] },
+  { key: 'bestEconomy', label: 'k_best_economy', icon: ShieldHalf, cols: [['economy', 'k_economy'], ['overs', 'k_overs']] },
 ];
 
 // Top three on a podium: 2nd, 1st (raised), 3rd. Photos come from the cached squad list.
@@ -43,30 +44,30 @@ export default function Leaderboard() {
 
   useEffect(() => { api.getLeaderboard().then(setData).catch(() => { }); }, []);
 
-  const activeTab = TABS.find((t) => t.key === tab);
+  const activeTab = TABS.find((x) => x.key === tab);
   const rows = data?.[tab] || [];
 
   return (
     <div className="container section">
-      <h2 data-reveal>Leaderboard</h2>
+      <h2 data-reveal>{t('k_leaderboard')}</h2>
       <div className="stat-tabs">
-        {TABS.map((t) => (
-          <button type="button" key={t.key} className={`stat-tab ${tab === t.key ? 'active' : ''}`} onClick={() => setTab(t.key)}>
-            <t.icon size={16} aria-hidden="true" />{t.label}
+        {TABS.map((tb) => (
+          <button type="button" key={tb.key} className={`stat-tab ${tab === tb.key ? 'active' : ''}`} onClick={() => setTab(tb.key)}>
+            <tb.icon size={16} aria-hidden="true" />{t(tb.label)}
           </button>
         ))}
       </div>
       {!data ? <><div className="podium-skel" aria-hidden="true" /><SkeletonRows /></> : rows.length === 0 ? (
-        <EmptyState icon={Trophy} title="No numbers yet">Add some match scorecards and the leaders show up here.</EmptyState>
+        <EmptyState icon={Trophy} title={t('k_no_numbers')}>{t('k_no_numbers_msg')}</EmptyState>
       ) : (
         <>
-        <Podium key={tab} rows={rows} col={activeTab.cols[0][0]} label={activeTab.cols[0][1]} />
+        <Podium key={tab} rows={rows} col={activeTab.cols[0][0]} label={t(activeTab.cols[0][1])} />
         <div className="card">
           <table>
             <thead>
               <tr>
-                <th>#</th><th>Player</th>
-                {activeTab.cols.map(([key, label]) => <th key={key}>{label}</th>)}
+                <th>#</th><th>{t('k_player')}</th>
+                {activeTab.cols.map(([key, label]) => <th key={key}>{t(label)}</th>)}
               </tr>
             </thead>
             <tbody>

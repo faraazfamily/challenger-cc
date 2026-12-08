@@ -57,7 +57,7 @@ a { color: inherit; text-decoration: none; }
   background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--gold-light) 50%, var(--gold) 70%, transparent);
 }
 .navbar.scrolled { padding-top: calc(7px + env(safe-area-inset-top)); padding-bottom: 7px; background: rgba(12,14,20,0.82); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
-.navbar .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.navbar .container { max-width: 1280px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .navbar .brand { display: flex; align-items: center; gap: 10px; font: 700 1.5rem/1 var(--font-display); letter-spacing: 0.4px; white-space: nowrap; }
 .crest-logo {
   width: 46px; height: 46px; object-fit: contain; object-position: center;
@@ -103,9 +103,9 @@ a { color: inherit; text-decoration: none; }
 .hero p { color: #c9d3e8; font-size: 1.1rem; max-width: 560px; margin: 0 auto; }
 
 .section { padding-top: 48px; padding-bottom: 48px; animation: rise 0.5s ease backwards; } /* "backwards", not "both": a finished transform animation would trap position:fixed children (modals) inside the section */
-.section h2, .section h3 { color: #f4f8fc; border-left: 5px solid var(--gold); padding-left: 12px; margin-bottom: 24px; }
+.section h2, .section h3 { color: #f4f8fc; border-inline-start: 5px solid var(--gold); padding-inline-start: 12px; margin-bottom: 24px; }
 .card h1, .card h2, .card h3, .card p, .card label, .card td { color: var(--text-dark); }
-.card h2, .card h3 { border-left: none; padding-left: 0; }
+.card h2, .card h3 { border-inline-start: none; padding-inline-start: 0; }
 
 /* Cards */
 .card {
@@ -141,7 +141,7 @@ a { color: inherit; text-decoration: none; }
 
 /* Tables */
 table { width: 100%; border-collapse: collapse; }
-th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid #eee; }
+th, td { text-align: start; padding: 10px 14px; border-bottom: 1px solid #eee; }
 th { background: var(--navy); color: white; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
 tr:hover td { background: #faf9f5; }
 
@@ -211,7 +211,7 @@ tr:hover td { background: #faf9f5; }
 .clip-icon { font-size: 2rem; }
 .clip-status { text-align: center; color: var(--gold-ink); font-weight: 700; margin: 0 0 8px; }
 .clip-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.clip-tips { margin: 10px 0 0; padding-left: 18px; color: #4b5563; font-size: 0.82rem; }
+.clip-tips { margin: 10px 0 0; padding-inline-start: 18px; color: #4b5563; font-size: 0.82rem; }
 .clip-tips li { margin: 2px 0; }
 .upload-panel {
   display: flex; align-items: center; gap: 14px; padding: 16px;
@@ -281,7 +281,7 @@ tr:hover td { background: #faf9f5; }
 @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
 /* the nav items stop fitting beside the brand well before phone width: they go in the menu */
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .nav-toggle { display: inline-flex; }
   .navbar nav {
     position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 4px;
@@ -292,7 +292,7 @@ tr:hover td { background: #faf9f5; }
   }
   .navbar nav.open { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity 0.2s ease, transform 0.25s ease; }
   .navbar nav a, .navbar nav .nav-app { padding: 13px 14px; border-radius: 12px; font-size: 1rem; }
-  .navbar nav .nav-app { font-weight: 600; border: none; text-align: left; }
+  .navbar nav .nav-app { font-weight: 600; border: none; text-align: start; }
 }
 
 @media (max-width: 720px) {
@@ -335,11 +335,11 @@ tr:hover td { background: #faf9f5; }
   .match-table td { padding: 0; border: none; white-space: normal; }
   .match-table .mt-opp { grid-area: opp; font-weight: 800; font-size: 1rem; }
   .match-table .mt-opp a::after { content: ''; position: absolute; inset: 0; }
-  .match-table .mt-res { grid-area: res; text-align: right; }
+  .match-table .mt-res { grid-area: res; text-align: end; }
   .match-table .mt-score { grid-area: score; margin-top: 4px; font-weight: 600; }
   .match-table .mt-date, .match-table .mt-tour { color: var(--text-muted); font-size: 0.8rem; margin-top: 2px; }
   .match-table .mt-date { grid-area: meta; }
-  .match-table .mt-tour { grid-area: meta; justify-self: end; text-align: right; }
+  .match-table .mt-tour { grid-area: meta; justify-self: end; text-align: end; }
   .squad-list { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .squad-row { min-width: 340px; flex-direction: row; align-items: center; }
   .squad-row .jersey-badge { flex: none; width: auto; align-self: center; }
@@ -358,7 +358,7 @@ tr:hover td { background: #faf9f5; }
 .squad-tile { padding: 18px 16px 16px; text-align: center; animation: rise 0.35s ease both; }
 .squad-tile h3 { margin: 8px 0 4px; font-size: 1.05rem; }
 .squad-actions { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
-.saved-list { margin: 8px 0 0; padding-left: 18px; }
+.saved-list { margin: 8px 0 0; padding-inline-start: 18px; }
 .saved-list li { margin: 6px 0; }
 
 /* Footer */
