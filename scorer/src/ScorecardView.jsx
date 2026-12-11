@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { summarize, tossText, inningsLabel, shareText } from './engine';
+import { t } from './i18n';
 
 // Scoreboard: toss line, then one collapsible section per innings with
 // batting (dismissal under the name), extras, total, bowling, fall of wickets and partnerships.
@@ -8,7 +9,7 @@ function Innings({ match, i, open, onToggle }) {
   const ex = s.extras;
   const nameOf = (pid) => s.batters.find((b) => b.pid === pid)?.name || '?';
   const parts = [...s.partnerships.filter((p) => p.runs > 0 || p.balls > 0), ...(s.partnership ? [{ ...s.partnership, aName: nameOf(s.partnership.a), bName: nameOf(s.partnership.b), open: true }] : [])];
-  const how = (b) => (b.status === 'out' || b.status === 'retired' ? b.how : s.complete || b.status === 'batting' ? 'not out' : '');
+  const how = (b) => (b.status === 'out' || b.status === 'retired' ? b.how : s.complete || b.status === 'batting' ? t('k_sc_not_out') : '');
 
   return (
     <div className="card sc-inns">
@@ -19,9 +20,9 @@ function Innings({ match, i, open, onToggle }) {
       {open && (
         <>
           <table className="sc-sb">
-            <thead><tr><th>Batsman</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+            <thead><tr><th>{t('k_sc_batsman')}</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
             <tbody>
-              {s.batters.length === 0 && <tr><td colSpan="6" style={{ textAlign: 'center' }}>Yet to start</td></tr>}
+              {s.batters.length === 0 && <tr><td colSpan="6" style={{ textAlign: 'center' }}>{t('k_sc_yet_to_start')}</td></tr>}
               {s.batters.map((b) => (
                 <tr key={b.pid}>
                   <td><div>{b.name}{s.striker === b.pid && !s.complete ? '*' : ''}</div><div className="sc-how">{how(b)}</div></td>
@@ -29,23 +30,23 @@ function Innings({ match, i, open, onToggle }) {
                 </tr>
               ))}
               <tr className="sc-sb-row">
-                <td>Extras</td>
+                <td>{t('k_sc_extras')}</td>
                 <td colSpan="5" className="sc-right"><strong>{s.extrasTotal}</strong>&nbsp; {ex.b} B, {ex.lb} LB, {ex.wd} WD, {ex.nb} NB, {ex.pen} P</td>
               </tr>
               <tr className="sc-sb-row">
-                <td>Total</td>
+                <td>{t('k_sc_total')}</td>
                 <td colSpan="5" className="sc-right"><strong>{s.runs}-{s.wickets} ({s.overs})</strong>&nbsp; {s.crr.toFixed(2)}</td>
               </tr>
             </tbody>
           </table>
           {s.didNotBat.length > 0 && s.batters.length > 0 && (
-            <p className="sc-small sc-pad14">Did not bat: {s.didNotBat.map((p) => p.name).join(', ')}</p>
+            <p className="sc-small sc-pad14">{t('k_sc_did_not_bat_list', { names: s.didNotBat.map((p) => p.name).join(', ') })}</p>
           )}
 
           <table className="sc-sb">
-            <thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ER</th></tr></thead>
+            <thead><tr><th>{t('k_sc_bowler')}</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ER</th></tr></thead>
             <tbody>
-              {s.bowlers.length === 0 && <tr><td colSpan="6" style={{ textAlign: 'center' }}>Yet to start</td></tr>}
+              {s.bowlers.length === 0 && <tr><td colSpan="6" style={{ textAlign: 'center' }}>{t('k_sc_yet_to_start')}</td></tr>}
               {s.bowlers.map((b) => (
                 <tr key={b.pid}>
                   <td>{b.name}{b.wd || b.nb ? <div className="sc-how">{b.wd} wd, {b.nb} nb</div> : null}</td>
@@ -57,7 +58,7 @@ function Innings({ match, i, open, onToggle }) {
 
           {s.fow.length > 0 && (
             <table className="sc-sb">
-              <thead><tr><th>Fall of wickets</th><th className="sc-right">Score</th><th className="sc-right">Over</th></tr></thead>
+              <thead><tr><th>{t('k_sc_fall_of_wickets')}</th><th className="sc-right">{t('k_sc_score')}</th><th className="sc-right">{t('k_sc_over')}</th></tr></thead>
               <tbody>
                 {s.fow.map((f) => (
                   <tr key={f.wkt}><td>{f.name}</td><td className="sc-right">{f.score}/{f.wkt}</td><td className="sc-right">{f.over}</td></tr>
@@ -68,7 +69,7 @@ function Innings({ match, i, open, onToggle }) {
 
           {parts.length > 0 && (
             <table className="sc-sb">
-              <thead><tr><th>Partnerships</th><th className="sc-right">Runs</th><th className="sc-right">Balls</th></tr></thead>
+              <thead><tr><th>{t('k_sc_partnerships')}</th><th className="sc-right">{t('k_sc_runs')}</th><th className="sc-right">{t('k_sc_balls')}</th></tr></thead>
               <tbody>
                 {parts.map((p, k) => (
                   <tr key={k}><td>{p.aName} &amp; {p.bName}{p.open ? ' *' : ''}</td><td className="sc-right"><strong>{p.runs}</strong></td><td className="sc-right">{p.balls}</td></tr>
@@ -85,12 +86,12 @@ function Innings({ match, i, open, onToggle }) {
 export async function shareScorecard(match) {
   const text = shareText(match);
   try {
-    if (navigator.share) { await navigator.share({ title: 'Scorecard', text }); return ''; }
+    if (navigator.share) { await navigator.share({ title: t('k_sc_scorecard'), text }); return ''; }
     await navigator.clipboard.writeText(text);
-    return 'Scorecard copied. Paste it in WhatsApp or anywhere.';
+    return t('k_sc_share_copied');
   } catch (e) {
     if (e?.name === 'AbortError') return '';
-    return 'Could not share on this device.';
+    return t('k_sc_share_fail');
   }
 }
 
@@ -104,7 +105,7 @@ export default function ScorecardView({ match }) {
     <div className="sc-card-view">
       <div className="card sc-toss">
         <span>{tossText(match)}</span>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={async () => setNote(await shareScorecard(match))}>Share</button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={async () => setNote(await shareScorecard(match))}>{t('k_sc_share')}</button>
       </div>
       {note && <div className="review-note">{note}</div>}
       {match.innings.map((_, i) => (

@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import { summarize, matchResult, matchTitle, situation, tossText } from './engine.js';
+import { summarize, matchResult, matchTitle, situation, tossText, inEnglish } from './engine.js';
 
 const NAVY = [18, 20, 28];
 const NAVY_LIGHT = [30, 42, 74];
@@ -18,6 +18,10 @@ const LINE = [225, 230, 236];
 // break (endLine), and numbers carry a leading space (invisible: they are right-aligned), which
 // keeps a row like "45 32 4 2 140.62" readable instead of "45324214062".
 export function buildPdf(match) {
+  return inEnglish(() => build(match));
+}
+
+function build(match) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const title = matchTitle(match);
   doc.setProperties({ title: `Scorecard of ${title}`, subject: `${title} scorecard`, creator: 'Challengers Scorer' });

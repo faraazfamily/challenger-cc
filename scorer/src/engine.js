@@ -5,6 +5,32 @@
 // events by summarize(). That makes Undo trivial (drop the last event) and the match can
 // be saved on the phone and resumed at any time.
 
+// ---------- words ----------
+// Every sentence the engine makes (results, situation, dismissals). English here; the app swaps in
+// its language with setSay(), and the PDF is always made in English (inEnglish) because the club
+// website reads it in English.
+export const ENGINE_EN = {
+  won_by: '{team} won by {margin}', wickets: '{n} wickets', wicket: '1 wicket', runs: '{n} runs', run: '1 run',
+  balls: '{n} balls', ball: '1 ball', won_by_left: '{team} won by {margin} ({n} balls left)', won_by_left_1: '{team} won by {margin} (1 ball left)',
+  innings_and: 'an innings and {margin}', drawn: 'Match drawn', tied: 'Match tied', no_result: 'No result', team_won: '{team} won',
+  reached: '{team} have reached the target', need_from: '{team} need {runs} from {balls}', need: '{team} need {runs}',
+  lead: '{team} lead by {runs}', trail: '{team} trail by {runs}', level: 'Scores are level', batting_first: '{team} batting first',
+  toss_bat: '{team} won the toss and opted to Bat first.', toss_bowl: '{team} won the toss and opted to Bowl first.',
+  inns_1: '{team} 1st inns', inns_2: '{team} 2nd inns', ov: '{overs} ov',
+  how_b: 'b {b}', how_cb: 'c & b {b}', how_c: 'c {f} b {b}', how_lbw: 'lbw b {b}', how_st: 'st {f} b {b}', how_ro: 'run out ({f})',
+  how_hw: 'hit wicket b {b}', how_obs: 'obstructing the field', how_hb: 'handled the ball', how_ht: 'hit the ball twice',
+  how_rh: 'retired hurt', how_rout: 'retired out', sub: 'sub', wk: 'wk',
+};
+const english = (k, v) => (ENGINE_EN[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => (v && v[x] !== undefined ? v[x] : m));
+let say = english;
+export function setSay(fn) { say = fn || english; } // null: back to English
+export function inEnglish(fn) {
+  const before = say;
+  say = english;
+  try { return fn(); } finally { say = before; }
+}
+const count = (n, one, many) => say(n === 1 ? one : many, { n });
+
 export function defaultConfig(format) {
   const base = { format, ballsPerOver: 6, wideRuns: 1, noBallRuns: 1, freeHit: true, followOnLead: 0, inningsPerSide: 1, playersPerSide: 11 };
   switch (format) {
@@ -199,7 +225,7 @@ export function summarize(m, i) {
       case 'retire': {
         const b = batters[ev.pid];
         if (!b) break;
-        if (ev.hurt) { b.status = 'retired'; b.how = 'retired hurt'; } else { b.status = 'out'; b.how = 'retired out'; wk += 1; fow.push({ wkt: wk, score: runs, pid: ev.pid, name: b.name, over: fmtOvers(legal, bpo) }); }
+        if (ev.hurt) { b.status = 'retired'; b.how = say('how_rh'); } else { b.status = 'out'; b.how = say('how_rout'); wk += 1; fow.push({ wkt: wk, score: runs, pid: ev.pid, name: b.name, over: fmtOvers(legal, bpo) }); }
         closePart();
         if (S === ev.pid) S = null; else if (N === ev.pid) N = null;
         checkAllOut();
@@ -248,15 +274,15 @@ export function summarize(m, i) {
             ob.status = 'out';
             const f = w.fielder ? nameBowl(w.fielder) : '';
             const bn = bw.name;
-            if (w.type === 'bowled') ob.how = `b ${bn}`;
-            else if (w.type === 'caught') ob.how = w.fielder === bowler ? `c & b ${bn}` : `c ${f || 'sub'} b ${bn}`;
-            else if (w.type === 'lbw') ob.how = `lbw b ${bn}`;
-            else if (w.type === 'stumped') ob.how = `st ${f || 'wk'} b ${bn}`;
-            else if (w.type === 'run out') ob.how = `run out (${f || 'sub'})`;
-            else if (w.type === 'hit wicket') ob.how = `hit wicket b ${bn}`;
-            else if (w.type === 'obstructing') ob.how = 'obstructing the field';
-            else if (w.type === 'handled') ob.how = 'handled the ball';
-            else ob.how = 'hit the ball twice';
+            if (w.type === 'bowled') ob.how = say('how_b', { b: bn });
+            else if (w.type === 'caught') ob.how = w.fielder === bowler ? say('how_cb', { b: bn }) : say('how_c', { f: f || say('sub'), b: bn });
+            else if (w.type === 'lbw') ob.how = say('how_lbw', { b: bn });
+            else if (w.type === 'stumped') ob.how = say('how_st', { f: f || say('wk'), b: bn });
+            else if (w.type === 'run out') ob.how = say('how_ro', { f: f || say('sub') });
+            else if (w.type === 'hit wicket') ob.how = say('how_hw', { b: bn });
+            else if (w.type === 'obstructing') ob.how = say('how_obs');
+            else if (w.type === 'handled') ob.how = say('how_hb');
+            else ob.how = say('how_ht');
             ob.type = w.type;
           }
           wk += 1;
@@ -389,13 +415,19 @@ export function teamRuns(m) {
   return r;
 }
 
-const winText = (m, w, how) => `${teamName(m, w)} won by ${how}`;
+const winText = (m, w, margin) => say('won_by', { team: teamName(m, w), margin });
+
+// A result chosen by hand (rain, abandoned...): its note if one was typed, else the usual words.
+function overrideText(m, o) {
+  if (o.text) return o.text;
+  if (o.type === 'win') return say('team_won', { team: teamName(m, o.winner) });
+  return say({ draw: 'drawn', tie: 'tied' }[o.type] || 'no_result');
+}
 
 export function matchResult(m) {
-  if (m.resultOverride) return { done: true, ...m.resultOverride };
+  if (m.resultOverride) return { done: true, ...m.resultOverride, text: overrideText(m, m.resultOverride) };
   const per = m.config.inningsPerSide || 1;
   const sums = m.innings.map((_, i) => summarize(m, i));
-  const ballsLeftText = (s) => (s.ballsLeft ? ` (${s.ballsLeft} balls left)` : '');
 
   const chaseResult = (k) => {
     const s = sums[k];
@@ -404,14 +436,14 @@ export function matchResult(m) {
     const tgt = s.target;
     const left = (m.config.playersPerSide || m.teams[chaser].players.length) - 1 - s.wickets;
     if (s.runs >= tgt) {
-      return { done: true, type: 'win', winner: chaser, text: winText(m, chaser, `${left} wicket${left === 1 ? '' : 's'}${ballsLeftText(s)}`) };
+      return { done: true, type: 'win', winner: chaser, text: s.ballsLeft ? say(s.ballsLeft === 1 ? 'won_by_left_1' : 'won_by_left', { team: teamName(m, chaser), margin: count(left, 'wicket', 'wickets'), n: s.ballsLeft }) : winText(m, chaser, count(left, 'wicket', 'wickets')) };
     }
-    if (s.reason === 'end' && per === 2) return { done: true, type: 'draw', winner: null, text: 'Match drawn' };
+    if (s.reason === 'end' && per === 2) return { done: true, type: 'draw', winner: null, text: say('drawn') };
     // a limited-overs chase stopped early (rain / bad light) without a revised target: no result
-    if (s.reason === 'end') return { done: true, type: 'noresult', winner: null, text: 'No result' };
-    if (s.runs === tgt - 1) return { done: true, type: 'tie', winner: null, text: 'Match tied' };
+    if (s.reason === 'end') return { done: true, type: 'noresult', winner: null, text: say('no_result') };
+    if (s.runs === tgt - 1) return { done: true, type: 'tie', winner: null, text: say('tied') };
     const margin = tgt - 1 - s.runs;
-    return { done: true, type: 'win', winner: defender, text: winText(m, defender, `${margin} run${margin === 1 ? '' : 's'}`) };
+    return { done: true, type: 'win', winner: defender, text: winText(m, defender, count(margin, 'run', 'runs')) };
   };
 
   if (per === 1) {
@@ -426,7 +458,7 @@ export function matchResult(m) {
     for (let k = 0; k <= 2; k++) { if (m.innings[k].team === t) tAgg += sums[k].runs; else oRuns += sums[k].runs; }
     if (tAgg < oRuns) {
       const margin = oRuns - tAgg;
-      return { done: true, type: 'win', winner: o, text: winText(m, o, `an innings and ${margin} run${margin === 1 ? '' : 's'}`) };
+      return { done: true, type: 'win', winner: o, text: winText(m, o, say('innings_and', { margin: count(margin, 'run', 'runs') })) };
     }
   }
   if (m.innings.length === 4 && sums[3].complete) return chaseResult(3);
@@ -435,13 +467,13 @@ export function matchResult(m) {
 
 // What should the scorer do next?
 export function nextStep(m) {
-  if (m.resultOverride) return { kind: 'done', result: { done: true, ...m.resultOverride } };
+  if (m.resultOverride) return { kind: 'done', result: matchResult(m) };
   const last = m.innings.length - 1;
   const s = summarize(m, last);
   if (!s.complete) return { kind: 'play' };
   const res = matchResult(m);
   if (res.done) return { kind: 'done', result: res };
-  if (m.innings.length >= totalInnings(m)) return { kind: 'done', result: { done: true, type: 'draw', winner: null, text: 'Match drawn' } };
+  if (m.innings.length >= totalInnings(m)) return { kind: 'done', result: { done: true, type: 'draw', winner: null, text: say('drawn') } };
   if ((m.config.inningsPerSide || 1) === 2 && last === 1) {
     const r = teamRuns(m);
     const lead = r[m.battingFirst] - r[1 - m.battingFirst];
@@ -456,18 +488,19 @@ export function situation(m) {
   const s = summarize(m, i);
   const tn = (t) => teamName(m, t);
   if (s.target !== null) {
-    if (s.need === 0) return `${s.teamName} have reached the target`;
-    const left = s.ballsLeft !== null ? ` from ${s.ballsLeft} ball${s.ballsLeft === 1 ? '' : 's'}` : '';
-    return `${s.teamName} need ${s.need} run${s.need === 1 ? '' : 's'}${left}`;
+    if (s.need === 0) return say('reached', { team: s.teamName });
+    const runs = count(s.need, 'run', 'runs');
+    if (s.ballsLeft === null) return say('need', { team: s.teamName, runs });
+    return say('need_from', { team: s.teamName, runs, balls: count(s.ballsLeft, 'ball', 'balls') });
   }
   if ((m.config.inningsPerSide || 1) === 2 && i >= 1) {
     const r = teamRuns(m);
     const diff = r[s.team] - r[1 - s.team];
-    if (diff > 0) return `${tn(s.team)} lead by ${diff} run${diff === 1 ? '' : 's'}`;
-    if (diff < 0) return `${tn(s.team)} trail by ${-diff} run${diff === -1 ? '' : 's'}`;
-    return 'Scores are level';
+    if (diff > 0) return say('lead', { team: tn(s.team), runs: count(diff, 'run', 'runs') });
+    if (diff < 0) return say('trail', { team: tn(s.team), runs: count(-diff, 'run', 'runs') });
+    return say('level');
   }
-  return i === 0 ? `${s.teamName} batting first` : '';
+  return i === 0 ? say('batting_first', { team: s.teamName }) : '';
 }
 
 // ---------- strings ----------
@@ -487,14 +520,14 @@ export function scoreString(m, team) {
 
 export const matchTitle = (m) => `${m.teams[0].name} v/s ${m.teams[1].name}`;
 
-export const tossText = (m) => `${teamName(m, m.toss.winner)} won the toss and opted to ${m.toss.elected === 'bat' ? 'Bat' : 'Bowl'} first.`;
+export const tossText = (m) => say(m.toss.elected === 'bat' ? 'toss_bat' : 'toss_bowl', { team: teamName(m, m.toss.winner) });
 
 export function inningsLabel(m, i) {
   const team = m.innings[i].team;
   let nth = 0;
   for (let k = 0; k <= i; k++) if (m.innings[k].team === team) nth += 1;
   const two = (m.config.inningsPerSide || 1) === 2;
-  return `${teamName(m, team)}${two ? ` ${nth === 1 ? '1st' : '2nd'} inns` : ''}`;
+  return two ? say(nth === 1 ? 'inns_1' : 'inns_2', { team: teamName(m, team) }) : teamName(m, team);
 }
 
 // Score after every over of an innings, for the worm / run-rate / manhattan charts.
@@ -516,7 +549,7 @@ export function shareText(m) {
   const lines = [matchTitle(m), tossText(m), ''];
   m.innings.forEach((_, i) => {
     const s = summarize(m, i);
-    lines.push(`${inningsLabel(m, i)}: ${s.runs}/${s.wickets}${s.declared ? 'd' : ''} (${s.overs} ov)`);
+    lines.push(`${inningsLabel(m, i)}: ${s.runs}/${s.wickets}${s.declared ? 'd' : ''} (${say('ov', { overs: s.overs })})`);
     s.batters.filter((b) => b.balls || b.runs).sort((a, b) => b.runs - a.runs).slice(0, 3)
       .forEach((b) => lines.push(`  ${b.name} ${b.runs}${b.status === 'out' ? '' : '*'} (${b.balls})`));
     s.bowlers.filter((b) => b.wk).sort((a, b) => b.wk - a.wk || a.runs - b.runs).slice(0, 2)

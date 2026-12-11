@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
+import { t } from './i18n';
 
 // In-app replacements for the browser's confirm() / prompt() / alert():
 //   const { confirm, prompt, toast } = useDialog();
@@ -54,8 +55,8 @@ export function DialogProvider({ children }) {
           <div className="modal-card dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title" onClick={(e) => e.stopPropagation()}>
             <div className="dlg-top">
               {dialog.danger ? <span className="dlg-icon danger"><AlertTriangle size={22} aria-hidden="true" /></span> : <span className="dlg-icon"><Info size={22} aria-hidden="true" /></span>}
-              <h3 id="dlg-title">{dialog.title || (dialog.kind === 'prompt' ? 'Enter a value' : 'Are you sure?')}</h3>
-              <button type="button" className="dlg-x" aria-label="Close" onClick={() => close(dialog.kind === 'prompt' ? null : false)}><X size={18} /></button>
+              <h3 id="dlg-title">{dialog.title || (t(dialog.kind === 'prompt' ? 'k_sc_enter_value' : 'k_sc_are_you_sure'))}</h3>
+              <button type="button" className="dlg-x" aria-label={t('k_sc_close')} onClick={() => close(dialog.kind === 'prompt' ? null : false)}><X size={18} /></button>
             </div>
             {dialog.message && <p className="dlg-msg">{dialog.message}</p>}
             {dialog.kind === 'prompt' && (
@@ -65,15 +66,15 @@ export function DialogProvider({ children }) {
                   <input ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} placeholder={dialog.placeholder || ''} />
                 </div>
                 <div className="dlg-actions">
-                  <button type="button" className="btn btn-secondary" onClick={() => close(null)}>Cancel</button>
-                  <button type="submit" className="btn btn-primary" disabled={!text.trim()}>{dialog.confirmLabel || 'Save'}</button>
+                  <button type="button" className="btn btn-secondary" onClick={() => close(null)}>{t('k_sc_cancel')}</button>
+                  <button type="submit" className="btn btn-primary" disabled={!text.trim()}>{dialog.confirmLabel || t('k_sc_save')}</button>
                 </div>
               </form>
             )}
             {dialog.kind === 'confirm' && (
               <div className="dlg-actions">
-                <button type="button" className="btn btn-secondary" onClick={() => close(false)}>{dialog.cancelLabel || 'Cancel'}</button>
-                <button type="button" className={`btn ${dialog.danger ? 'btn-danger' : 'btn-primary'}`} autoFocus onClick={() => close(true)}>{dialog.confirmLabel || 'Yes'}</button>
+                <button type="button" className="btn btn-secondary" onClick={() => close(false)}>{dialog.cancelLabel || t('k_sc_cancel')}</button>
+                <button type="button" className={`btn ${dialog.danger ? 'btn-danger' : 'btn-primary'}`} autoFocus onClick={() => close(true)}>{dialog.confirmLabel || t('k_sc_yes')}</button>
               </div>
             )}
           </div>

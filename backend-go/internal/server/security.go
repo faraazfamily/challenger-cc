@@ -15,8 +15,9 @@ import (
 
 // ---------------------------------------------------------------- CORS
 
-// The site's own Vercel address and its preview deployments.
-var vercelOrigin = regexp.MustCompile(`^https://challenger-cc(-[a-z0-9-]+)?\.vercel\.app$`)
+// The site's own Vercel address and its preview deployments, and the scorer app (it reads its
+// translations here).
+var vercelOrigin = regexp.MustCompile(`^https://(challenger-cc|challengers-scorer)(-[a-z0-9-]+)?\.vercel\.app$`)
 
 // CORSMiddleware lets only the club's own website call this API from a browser. CLIENT_URL
 // (comma separated) adds more origins, such as a custom domain or the local dev server.

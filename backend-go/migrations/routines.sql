@@ -341,16 +341,22 @@ DROP PROCEDURE IF EXISTS sp_scorer_delete(INT);
 DROP PROCEDURE IF EXISTS sp_scorer_finish(INT, INT, JSONB);
 
 -- ===================================================================== translations
--- All texts of one language as a JSON object: {"k_home": "...", ...}
-CREATE OR REPLACE FUNCTION fn_translations(p_lang TEXT)
+-- All texts of one language as a JSON object: {"k_home": "...", ...}. The scorer app's keys start
+-- with k_sc_; each app gets only its own.
+DROP FUNCTION IF EXISTS fn_translations(TEXT);
+CREATE OR REPLACE FUNCTION fn_translations(p_lang TEXT, p_scorer BOOLEAN)
 RETURNS JSONB LANGUAGE sql STABLE AS $$
-    SELECT COALESCE(jsonb_object_agg(key, value), '{}'::jsonb) FROM translations WHERE lang = p_lang
+    SELECT COALESCE(jsonb_object_agg(key, value), '{}'::jsonb) FROM translations
+    WHERE lang = p_lang AND (key LIKE 'k\_sc\_%') = p_scorer
 $$;
 
--- Adds missing rows from [{"key","lang","value"}, ...]. Existing rows keep their (edited) wording.
+-- Adds missing rows from [{"key","lang","value"}, ...]; existing rows keep their (edited) wording.
+-- Keys no longer in translations.txt are removed, so the table only holds texts still in use.
 CREATE OR REPLACE PROCEDURE sp_translations_seed(p_rows TEXT)
 LANGUAGE plpgsql AS $$
 BEGIN
+    DELETE FROM translations t
+    WHERE NOT EXISTS (SELECT 1 FROM jsonb_to_recordset(p_rows::jsonb) AS r(key TEXT, lang TEXT, value TEXT) WHERE r.key = t.key);
     INSERT INTO translations (key, lang, value)
     SELECT r.key, r.lang, r.value FROM jsonb_to_recordset(p_rows::jsonb) AS r(key TEXT, lang TEXT, value TEXT)
     ON CONFLICT (key, lang) DO NOTHING;

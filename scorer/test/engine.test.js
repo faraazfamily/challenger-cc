@@ -404,3 +404,30 @@ test('a batter who is out (or at the crease) cannot be sent in again', () => {
   g.batter('C');
   assert.equal(g.s.needs, null);
 });
+
+test('engine words: every English sentence is in the translations, word for word', async () => {
+  const { readFileSync } = await import('node:fs');
+  const en = JSON.parse(readFileSync(new URL('../src/en.json', import.meta.url), 'utf8'));
+  for (const [k, v] of Object.entries(E.ENGINE_EN)) assert.equal(en[`k_sc_e_${k}`], v, k);
+});
+
+test('the engine speaks the chosen language, and inEnglish() always gives English (for the PDF)', () => {
+  const g = match({ overs: 1 }).open('A', 'B', 'X').out('bowled');
+  E.setSay((k, v) => `[${k}]${v ? Object.values(v).join(',') : ''}`);
+  try {
+    assert.equal(g.batterRow('A').how, '[how_b]X');
+    assert.equal(E.inEnglish(() => E.summarize(g.m, 0).batters[0].how), 'b X');
+    assert.equal(E.inEnglish(() => E.tossText(g.m)), 'Asad won the toss and opted to Bat first.');
+  } finally {
+    E.setSay(null);
+  }
+});
+
+test('a result picked by hand with no note is worded in the current language', () => {
+  const g = match().open('A', 'B', 'X');
+  g.m = E.setOverride(g.m, { type: 'win', winner: 1, text: null });
+  assert.equal(E.matchResult(g.m).text, 'Hamid won');
+  assert.equal(E.nextStep(g.m).result.text, 'Hamid won');
+  g.m = E.setOverride(g.m, { type: 'noresult', winner: null, text: 'rain stopped play' });
+  assert.equal(E.matchResult(g.m).text, 'rain stopped play');
+});

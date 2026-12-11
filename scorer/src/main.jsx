@@ -1,8 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { startLanguage } from './i18n';
 import './base.css';
 import './scorer.css';
+
+startLanguage();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -99,6 +99,9 @@ key such as `k_home`; its wording in each language is a row in the `translations
 - **Change a wording:** edit the row, e.g. `UPDATE translations SET value = '...' WHERE key = 'k_home' AND lang = 'hi';`
 - **Add a text:** add a line to `backend-go/migrations/translations.txt`, run `UPDATE_EN=1 go test ./migrations`
   in `backend-go`, then use `t('k_new_key')` in the website.
+- **Scorer app:** its keys start with `k_sc_` in the same table; it reads them from the club API
+  (`/api/translations/<lang>?app=scorer`) and keeps a copy on the phone. Its PDF stays in English,
+  because the website reads uploaded PDFs in English.
 
 ## Notes / next steps you may want
 - No password-reset UI yet — add one before sharing admin access with teammates.

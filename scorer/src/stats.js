@@ -14,8 +14,8 @@ export function historyItem(row) {
     format: m.config.format,
     date: m.meta?.date || String(row.created_at || '').slice(0, 10),
     venue: m.meta?.venue || '',
-    scores: m.teams.map((t, k) => ({ name: t.name, score: scoreString(m, k) || 'Yet to bat' })),
-    result: done ? (step.result?.text || 'Match over') : situation(m) || 'In progress',
+    scores: m.teams.map((t, k) => ({ name: t.name, score: scoreString(m, k) || null })), // null: yet to bat
+    result: done ? (step.result?.text || null) : situation(m) || null, // null: the app says over / in progress
     done,
   };
 }

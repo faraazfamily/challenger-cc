@@ -10,6 +10,7 @@ import (
 )
 
 // GET /api/translations/:lang — every fixed text of the website in one language.
+// ?app=scorer gives the scorer app's texts (keys k_sc_...) instead.
 func (s *Server) GetTranslations(c *gin.Context) {
 	lang := c.Param("lang")
 	if !slices.Contains(migrations.Languages, lang) {
@@ -17,7 +18,7 @@ func (s *Server) GetTranslations(c *gin.Context) {
 		return
 	}
 	var data []byte
-	if err := s.DB.QueryRow(`SELECT fn_translations($1)::text`, lang).Scan(&data); err != nil {
+	if err := s.DB.QueryRow(`SELECT fn_translations($1, $2)::text`, lang, c.Query("app") == "scorer").Scan(&data); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load the language"})
 		return
 	}

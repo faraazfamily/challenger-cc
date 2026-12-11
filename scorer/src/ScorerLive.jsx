@@ -6,6 +6,7 @@ import ScorecardView, { shareScorecard } from './ScorecardView';
 import Analysis from './Analysis';
 import { ArrowLeft, LineChart, TableProperties, FileDown, Share2 } from 'lucide-react';
 import PlayerInput from './PlayerInput';
+import { t } from './i18n';
 
 function Modal({ title, onClose, children }) {
   return (
@@ -13,7 +14,7 @@ function Modal({ title, onClose, children }) {
       <div className="modal-card sc-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h3>{title}</h3>
-          {onClose && <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>Close</button>}
+          {onClose && <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>{t('k_sc_close')}</button>}
         </div>
         {children}
       </div>
@@ -25,14 +26,14 @@ const pickName = (pick, players) => (pick?.pid ? players.find((p) => p.pid === p
 const pickKey = (pick, players) => (pick ? pickName(pick, players).toLowerCase() : '');
 
 // One "Striker / Non-striker / Bowler" slot: the chosen name, or a type-or-pick box.
-function Slot({ label, pick, setPick, options, squad, players }) {
+function Slot({ label, placeholder, pick, setPick, options, squad, players }) {
   return (
     <div className="form-group">
       <label>{label}</label>
       {pick ? (
-        <div className="sc-chosen"><strong>{pickName(pick, players)}</strong><button type="button" className="sc-linkbtn" onClick={() => setPick(null)}>change</button></div>
+        <div className="sc-chosen"><strong>{pickName(pick, players)}</strong><button type="button" className="sc-linkbtn" onClick={() => setPick(null)}>{t('k_sc_change')}</button></div>
       ) : (
-        <PlayerInput options={options} squad={squad} onPick={setPick} placeholder={`${label} name`} />
+        <PlayerInput options={options} squad={squad} onPick={setPick} placeholder={placeholder} />
       )}
     </div>
   );
@@ -49,20 +50,20 @@ function Openers({ sum, batSquad, bowlSquad, onStart, onBack }) {
   const ok = striker && non && bowler && sk !== nk;
   const notPicked = (...keys) => bp.filter((p) => !keys.includes(p.name.toLowerCase())).map((p) => ({ pid: p.pid, name: p.name }));
   return (
-    <Modal title={`${sum.teamName} innings: openers`}>
-      <Slot label="Striker" pick={striker} setPick={setStriker} options={notPicked(nk)} squad={batSquad.filter((n) => n.toLowerCase() !== nk)} players={bp} />
-      <Slot label="Non-striker" pick={non} setPick={setNon} options={notPicked(sk)} squad={batSquad.filter((n) => n.toLowerCase() !== sk)} players={bp} />
-      <Slot label="Opening bowler" pick={bowler} setPick={setBowler} options={fp.map((p) => ({ pid: p.pid, name: p.name }))} squad={bowlSquad} players={fp} />
-      {striker && non && sk === nk && <div className="error-text">Striker and non-striker must be different players.</div>}
+    <Modal title={t('k_sc_openers', { team: sum.teamName })}>
+      <Slot label={t('k_sc_striker')} placeholder={t('k_sc_ph_striker')} pick={striker} setPick={setStriker} options={notPicked(nk)} squad={batSquad.filter((n) => n.toLowerCase() !== nk)} players={bp} />
+      <Slot label={t('k_sc_non_striker')} placeholder={t('k_sc_ph_non_striker')} pick={non} setPick={setNon} options={notPicked(sk)} squad={batSquad.filter((n) => n.toLowerCase() !== sk)} players={bp} />
+      <Slot label={t('k_sc_opening_bowler')} placeholder={t('k_sc_ph_opening_bowler')} pick={bowler} setPick={setBowler} options={fp.map((p) => ({ pid: p.pid, name: p.name }))} squad={bowlSquad} players={fp} />
+      {striker && non && sk === nk && <div className="error-text">{t('k_sc_err_same_batters')}</div>}
       <div style={{ display: 'flex', gap: 8 }}>
-        <button className="btn btn-primary" disabled={!ok} onClick={() => onStart(striker, non, bowler)}>Start innings</button>
-        <button className="btn btn-secondary" onClick={onBack}>Back</button>
+        <button className="btn btn-primary" disabled={!ok} onClick={() => onStart(striker, non, bowler)}>{t('k_sc_start_innings')}</button>
+        <button className="btn btn-secondary" onClick={onBack}>{t('k_sc_back')}</button>
       </div>
     </Modal>
   );
 }
 
-const EXTRA_BOXES = [['wd', 'Wide'], ['nb', 'No Ball'], ['b', 'Byes'], ['lb', 'Leg Byes']];
+const EXTRA_BOXES = [['wd', 'k_sc_wide'], ['nb', 'k_sc_no_ball'], ['b', 'k_sc_byes'], ['lb', 'k_sc_leg_byes']];
 // A short buzz on phones that support it, so a run tap feels like a native app.
 const buzz = () => { try { navigator.vibrate?.(12); } catch { /* not supported */ } };
 const NO_EXTRAS = { wd: false, nb: false, b: false, lb: false, w: false };
@@ -153,7 +154,7 @@ export default function ScorerLive({ initial, matchId, onExit }) {
   }
   function confirmWicket() {
     const def = E.WICKET_TYPES.find((w) => w.key === wk.type);
-    if ((wk.type === 'caught' || wk.type === 'stumped') && !wk.fielder) { setError(wk.type === 'stumped' ? 'Pick the wicketkeeper.' : 'Pick the fielder who took the catch.'); return; }
+    if ((wk.type === 'caught' || wk.type === 'stumped') && !wk.fielder) { setError(t(wk.type === 'stumped' ? 'k_sc_err_pick_keeper' : 'k_sc_err_pick_catcher')); return; }
     setError('');
     const picks = def.fielder && wk.fielder ? [[1 - sum.team, wk.fielder]] : [];
     pushWith(picks, (fielder) => ({
@@ -163,7 +164,7 @@ export default function ScorerLive({ initial, matchId, onExit }) {
     setEx(NO_EXTRAS); setModal(null);
   }
   async function rename(team, pid, current) {
-    const n = await ask({ title: 'Change player name', value: current, confirmLabel: 'Rename' });
+    const n = await ask({ title: t('k_sc_rename_title'), value: current, confirmLabel: t('k_sc_rename') });
     if (n) commit(E.renamePlayer(match, team, pid, n));
   }
   // A typed name can match a player who is out / at the crease, or a bowler who may not bowl
@@ -171,14 +172,14 @@ export default function ScorerLive({ initial, matchId, onExit }) {
   function pickBatter(pick) {
     const n = pickName(pick, sum.battingPlayers).toLowerCase();
     const b = sum.batters.find((x) => x.name.toLowerCase() === n);
-    if (b && b.status !== 'retired') { setError(`${b.name} is ${b.status === 'out' ? 'already out' : 'already batting'}.`); return; }
+    if (b && b.status !== 'retired') { setError(t(b.status === 'out' ? 'k_sc_already_out' : 'k_sc_already_batting', { name: b.name })); return; }
     setError('');
     pushWith([[sum.team, pick]], (pid) => ({ t: 'bat', pid }));
   }
   function pickBowler(pick) {
     const n = pickName(pick, sum.fieldingPlayers).toLowerCase();
     const o = sum.bowlerOptions.find((p) => p.name.toLowerCase() === n);
-    if (o?.blocked) { setError(`${o.name} ${o.blocked === 'quota finished' ? 'has no overs left' : 'bowled the last over'}.`); return; }
+    if (o?.blocked) { setError(t(o.blocked === 'quota finished' ? 'k_sc_no_overs_left' : 'k_sc_bowled_last', { name: o.name })); return; }
     setError('');
     pushWith([[fieldTeam, pick]], (pid) => ({ t: 'bowler', pid }));
   }
@@ -190,7 +191,7 @@ export default function ScorerLive({ initial, matchId, onExit }) {
       const { buildPdf } = await import('./pdf.js');
       buildPdf(match).save(`${E.matchTitle(match).replace(/[^\w ]+/g, '')}.pdf`);
     } catch {
-      setError('Could not make the PDF. Open the app once with internet and try again.');
+      setError(t('k_sc_pdf_fail'));
     }
   }
 
@@ -202,33 +203,33 @@ export default function ScorerLive({ initial, matchId, onExit }) {
   const striker = sum.batters.find((b) => b.pid === sum.striker);
   const non = sum.batters.find((b) => b.pid === sum.nonStriker);
   const bw = sum.bowlers.find((b) => b.pid === sum.bowler);
-  const saveText = { saved: 'Saved on this phone', full: 'Phone storage full: not saved!' }[saveState] || '';
-  const reasonText = { allout: 'All out', overs: 'Overs complete', declared: 'Declared', target: 'Target reached', end: 'Innings closed' }[sum.reason] || '';
+  const saveText = saveState === 'full' ? t('k_sc_storage_full') : '';
+  const reasonText = sum.reason ? t(`k_sc_reason_${sum.reason}`) : '';
   const allowed = E.allowedWickets(extra, sum.freeHit);
   const wDef = wk ? E.WICKET_TYPES.find((w) => w.key === wk.type) : null;
   const noZero = (extra === 'b' || extra === 'lb') && !ex.w;
   const noSix = extra === 'wd' || extra === 'b' || extra === 'lb';
   const fieldTeam = 1 - sum.team;
   const bowlerChoices = (skip) => sum.bowlerOptions.filter((p) => p.pid !== skip)
-    .map((p) => ({ pid: p.pid, name: p.name, disabled: !!p.blocked, note: p.blocked || `${p.overs} ov · ${p.runs} runs · ${p.wk} wkts` }));
+    .map((p) => ({ pid: p.pid, name: p.name, disabled: !!p.blocked, note: p.blocked ? t(p.blocked === 'quota finished' ? 'k_sc_note_quota' : 'k_sc_note_bowled_last') : t('k_sc_bowler_note', { o: p.overs, r: p.runs, w: p.wk }) }));
   const hint = [
-    ex.wd && 'Wide', ex.nb && 'No ball', ex.b && 'Byes', ex.lb && 'Leg byes', ex.w && 'Wicket',
+    ex.wd && t('k_sc_wide'), ex.nb && t('k_sc_no_ball'), ex.b && t('k_sc_byes'), ex.lb && t('k_sc_leg_byes'), ex.w && t('k_sc_wicket'),
   ].filter(Boolean).join(' + ');
   const parts = [...sum.partnerships, ...(sum.partnership ? [{ ...sum.partnership, open: true }] : [])];
   const batName = (pid) => sum.battingPlayers.find((p) => p.pid === pid)?.name || '?';
 
   // Limited overs: the match's innings (the chase is the 2nd). Test: this side's own 1st or 2nd innings.
   const innNo = cfg.inningsPerSide === 2 ? match.innings.slice(0, last + 1).filter((x) => x.team === sum.team).length : last + 1;
-  const viewTitle = { card: 'Scoreboard', analysis: 'Analysis' }[view] || E.matchTitle(match);
+  const viewTitle = { card: t('k_sc_scoreboard'), analysis: t('k_sc_analysis') }[view] || E.matchTitle(match);
 
   return (
     <div className="sc-wrap">
       {/* app bar: back, title, Analysis + Scoreboard icons (KDM layout) */}
       <div className="sc-topbar">
-        <button type="button" className="sc-iconbtn" aria-label={view === 'score' ? 'Back to matches' : 'Back to scoring'} onClick={view === 'score' ? onExit : () => setView('score')}><ArrowLeft size={22} /></button>
+        <button type="button" className="sc-iconbtn" aria-label={t(view === 'score' ? 'k_sc_back_matches' : 'k_sc_back_scoring')} onClick={view === 'score' ? onExit : () => setView('score')}><ArrowLeft size={22} /></button>
         <strong className="sc-toptitle">{viewTitle}</strong>
-        {view !== 'analysis' && <button type="button" className="sc-iconbtn" aria-label="Analysis" title="Analysis" onClick={() => setView('analysis')}><LineChart size={21} /></button>}
-        {view !== 'card' && <button type="button" className="sc-iconbtn" aria-label="Scoreboard" title="Scoreboard" onClick={() => setView('card')}><TableProperties size={21} /></button>}
+        {view !== 'analysis' && <button type="button" className="sc-iconbtn" aria-label={t('k_sc_analysis')} title={t('k_sc_analysis')} onClick={() => setView('analysis')}><LineChart size={21} /></button>}
+        {view !== 'card' && <button type="button" className="sc-iconbtn" aria-label={t('k_sc_scoreboard')} title={t('k_sc_scoreboard')} onClick={() => setView('card')}><TableProperties size={21} /></button>}
       </div>
       {saveState === 'full' && <div className="sc-savebad">{saveText}</div>}
 
@@ -238,7 +239,7 @@ export default function ScorerLive({ initial, matchId, onExit }) {
       {view === 'score' && (
         <div className="card sc-k sc-kscore">
           <div className="sc-kscore-main">
-            <div className="sc-ksmall">{sum.teamName}, {innNo === 1 ? '1st' : '2nd'} inning</div>
+            <div className="sc-ksmall">{t(innNo === 1 ? 'k_sc_inning_1' : 'k_sc_inning_2', { team: sum.teamName })}</div>
             <div className="sc-kruns">{sum.runs} - {sum.wickets} <span>({sum.overs})</span></div>
           </div>
           <div className="sc-kstat"><span>CRR</span><strong>{sum.crr.toFixed(2)}</strong></div>
@@ -252,22 +253,22 @@ export default function ScorerLive({ initial, matchId, onExit }) {
         <>
           <div className="card sc-k">
             <table className="sc-ktable">
-              <thead><tr><th>Batsman</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+              <thead><tr><th>{t('k_sc_batsman')}</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
               <tbody>
                 {[striker, non].map((b, k) => (b ? (
-                  <tr key={b.pid}><td><span className="sc-kname" title="Tap to change name" onClick={() => rename(sum.team, b.pid, b.name)}>{b.name}{k === 0 ? '*' : ''}</span></td><td><strong>{b.runs}</strong></td><td>{b.balls}</td><td>{b.fours}</td><td>{b.sixes}</td><td>{b.sr.toFixed(2)}</td></tr>
+                  <tr key={b.pid}><td><span className="sc-kname" title={t('k_sc_tap_rename')} onClick={() => rename(sum.team, b.pid, b.name)}>{b.name}{k === 0 ? '*' : ''}</span></td><td><strong>{b.runs}</strong></td><td>{b.balls}</td><td>{b.fours}</td><td>{b.sixes}</td><td>{b.sr.toFixed(2)}</td></tr>
                 ) : null))}
               </tbody>
-              <thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ER</th></tr></thead>
+              <thead><tr><th>{t('k_sc_bowler')}</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ER</th></tr></thead>
               <tbody>
                 {bw && (
-                  <tr><td><span className="sc-kname" title="Tap to change name" onClick={() => rename(fieldTeam, bw.pid, bw.name)}>{bw.name}</span></td><td>{bw.overs}</td><td>{bw.maidens}</td><td>{bw.runs}</td><td>{bw.wk}</td><td>{bw.econ.toFixed(2)}</td></tr>
+                  <tr><td><span className="sc-kname" title={t('k_sc_tap_rename')} onClick={() => rename(fieldTeam, bw.pid, bw.name)}>{bw.name}</span></td><td>{bw.overs}</td><td>{bw.maidens}</td><td>{bw.runs}</td><td>{bw.wk}</td><td>{bw.econ.toFixed(2)}</td></tr>
                 )}
               </tbody>
             </table>
           </div>
           <div className="card sc-k sc-kover">
-            <span>This over:</span>
+            <span>{t('k_sc_this_over')}</span>
             {sum.currentChips.map((c, k) => <span key={k} className={`sc-kball sc-${c.t}`}>{c.label === '•' ? '0' : c.label}</span>)}
           </div>
         </>
@@ -277,24 +278,24 @@ export default function ScorerLive({ initial, matchId, onExit }) {
         <>
           {/* extras checkboxes, Retire, Swap Batsman */}
           <div className="card sc-k sc-kextras">
-            {sum.freeHit && <div className="sc-kfree">Free hit: only run-out type dismissals</div>}
-            <div className="sc-kchecks" role="group" aria-label="Extras for this ball">
-              {[...EXTRA_BOXES, ['w', 'Wicket']].map(([k, l]) => (
+            {sum.freeHit && <div className="sc-kfree">{t('k_sc_free_hit_note')}</div>}
+            <div className="sc-kchecks" role="group" aria-label={t('k_sc_extras_for_ball')}>
+              {[...EXTRA_BOXES, ['w', 'k_sc_wicket']].map(([k, l]) => (
                 <label key={k} className={`sc-kcheck ${k === 'w' ? 'wkt' : ''}`}>
-                  <input type="checkbox" checked={ex[k]} onChange={() => toggle(k)} /> {l}
+                  <input type="checkbox" checked={ex[k]} onChange={() => toggle(k)} /> {t(l)}
                 </label>
               ))}
-              <button type="button" className="sc-kbtn" onClick={() => { setMore({ ...more, view: 'retire' }); setModal('more'); }}>Retire</button>
-              <button type="button" className="sc-kbtn" onClick={() => push({ t: 'swap' })}>Swap Batsman</button>
+              <button type="button" className="sc-kbtn" onClick={() => { setMore({ ...more, view: 'retire' }); setModal('more'); }}>{t('k_sc_retire')}</button>
+              <button type="button" className="sc-kbtn" onClick={() => push({ t: 'swap' })}>{t('k_sc_swap')}</button>
             </div>
-            {hint && <div className="sc-kmode">{hint}: now tap the runs{ex.w ? ' (runs completed on this ball)' : ''}</div>}
+            {hint && <div className="sc-kmode">{t(ex.w ? 'k_sc_tap_runs_w' : 'k_sc_tap_runs', { what: hint })}</div>}
           </div>
           {/* Undo / Partnerships / Extras on the left, run buttons on the right */}
           <div className="sc-kpad">
             <div className="card sc-k sc-kside">
-              <button type="button" className="sc-kbtn" onClick={undo}>Undo</button>
-              <button type="button" className="sc-kbtn" onClick={() => setModal('parts')}>Partnerships</button>
-              <button type="button" className="sc-kbtn" onClick={() => setModal('extras')}>Extras</button>
+              <button type="button" className="sc-kbtn" onClick={undo}>{t('k_sc_undo')}</button>
+              <button type="button" className="sc-kbtn" onClick={() => setModal('parts')}>{t('k_sc_partnerships')}</button>
+              <button type="button" className="sc-kbtn" onClick={() => setModal('extras')}>{t('k_sc_extras')}</button>
             </div>
             <div className="card sc-k sc-kruns-grid">
               {[0, 1, 2, 3, 4, 5, 6].map((n) => (
@@ -302,7 +303,7 @@ export default function ScorerLive({ initial, matchId, onExit }) {
                   disabled={(noZero && n === 0) || (noSix && n === 6)}
                   onClick={() => tap(n, n === 4 || n === 6 ? n : undefined)}>{n}</button>
               ))}
-              <button type="button" className="sc-kround" aria-label="More options" onClick={openMore}>…</button>
+              <button type="button" className="sc-kround" aria-label={t('k_sc_more_options')} onClick={openMore}>…</button>
             </div>
           </div>
         </>
@@ -310,24 +311,24 @@ export default function ScorerLive({ initial, matchId, onExit }) {
 
       {view === 'score' && sum.complete && step.kind !== 'done' && (
         <div className="card sc-break">
-          <h3>Innings complete{reasonText ? `: ${reasonText}` : ''}</h3>
-          <p><strong>{sum.teamName} {sum.runs}/{sum.wickets}</strong> in {sum.overs} overs</p>
+          <h3>{t('k_sc_innings_complete')}{reasonText ? `: ${reasonText}` : ''}</h3>
+          <p><strong>{sum.teamName} {sum.runs}/{sum.wickets}</strong> {t('k_sc_in_overs', { n: sum.overs })}</p>
           {E.situation(match) && <p>{E.situation(match)}</p>}
           {step.kind === 'followon' && (
             <>
-              <p>{tn(match.battingFirst)} lead by {step.lead} runs. They can enforce the follow-on.</p>
+              <p>{t('k_sc_can_follow_on', { team: tn(match.battingFirst), n: step.lead })}</p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button className="btn btn-primary" onClick={() => commit(E.startNext(match, true))}>Enforce follow-on ({tn(1 - match.battingFirst)} bat again)</button>
-                <button className="btn btn-secondary" onClick={() => commit(E.startNext(match, false))}>Don't enforce</button>
+                <button className="btn btn-primary" onClick={() => commit(E.startNext(match, true))}>{t('k_sc_enforce', { team: tn(1 - match.battingFirst) })}</button>
+                <button className="btn btn-secondary" onClick={() => commit(E.startNext(match, false))}>{t('k_sc_dont_enforce')}</button>
               </div>
             </>
           )}
           {step.kind === 'next' && (
             <button className="btn btn-primary" onClick={() => commit(E.startNext(match))}>
-              Start innings {step.index + 1} ({tn(E.battingTeamOf(match, step.index))} bat)
+              {t('k_sc_start_innings_n', { n: step.index + 1, team: tn(E.battingTeamOf(match, step.index)) })}
             </button>
           )}
-          <button className="btn btn-secondary" style={{ marginLeft: 8 }} onClick={undo}>Undo last ball</button>
+          <button className="btn btn-secondary" style={{ marginInlineStart: 8 }} onClick={undo}>{t('k_sc_undo_last')}</button>
         </div>
       )}
 
@@ -335,14 +336,14 @@ export default function ScorerLive({ initial, matchId, onExit }) {
         <div className="card sc-break sc-done">
           <h3>{step.result.text}</h3>
           <p className="sc-final">
-            {[0, 1].map((t) => <span key={t}><strong>{tn(t)}</strong> {E.scoreString(match, t) || 'did not bat'}</span>)}
+            {[0, 1].map((side) => <span key={side}><strong>{tn(side)}</strong> {E.scoreString(match, side) || t('k_sc_did_not_bat')}</span>)}
           </p>
           <div className="sc-done-actions">
-            <button className="btn btn-primary btn-icon" onClick={downloadPdf}><FileDown size={17} aria-hidden="true" /> Download PDF</button>
-            <button className="btn btn-secondary btn-icon" onClick={async () => setShareNote(await shareScorecard(match))}><Share2 size={16} aria-hidden="true" /> Share</button>
-            <button className="btn btn-secondary" onClick={() => setView('card')}>Scoreboard</button>
-            <button className="btn btn-secondary" onClick={undo}>{match.resultOverride ? 'Cancel this result' : 'Undo last ball'}</button>
-            <button className="btn btn-secondary" onClick={onExit}>Back to matches</button>
+            <button className="btn btn-primary btn-icon" onClick={downloadPdf}><FileDown size={17} aria-hidden="true" /> {t('k_sc_download_pdf')}</button>
+            <button className="btn btn-secondary btn-icon" onClick={async () => setShareNote(await shareScorecard(match))}><Share2 size={16} aria-hidden="true" /> {t('k_sc_share')}</button>
+            <button className="btn btn-secondary" onClick={() => setView('card')}>{t('k_sc_scoreboard')}</button>
+            <button className="btn btn-secondary" onClick={undo}>{t(match.resultOverride ? 'k_sc_cancel_result' : 'k_sc_undo_last')}</button>
+            <button className="btn btn-secondary" onClick={onExit}>{t('k_sc_back_matches')}</button>
           </div>
         </div>
       )}
@@ -355,29 +356,29 @@ export default function ScorerLive({ initial, matchId, onExit }) {
           onStart={(s, n, b) => pushWith([[sum.team, s], [sum.team, n], [fieldTeam, b]], (striker, nonStriker, bowler) => ({ t: 'open', striker, nonStriker, bowler }))} />
       )}
       {view === 'score' && step.kind === 'play' && sum.needs === 'batter' && (
-        <Modal title="New batsman">
-          <PlayerInput alwaysOpen squad={earlierFor(sum.team)} placeholder="Type batsman name"
-            options={sum.available.map((p) => ({ pid: p.pid, name: p.name, note: sum.batters.some((b) => b.pid === p.pid) ? 'returning' : '' }))}
+        <Modal title={t('k_sc_new_batsman')}>
+          <PlayerInput alwaysOpen squad={earlierFor(sum.team)} placeholder={t('k_sc_ph_batsman')}
+            options={sum.available.map((p) => ({ pid: p.pid, name: p.name, note: sum.batters.some((b) => b.pid === p.pid) ? t('k_sc_returning') : '' }))}
             onPick={pickBatter} />
           {error && <div className="error-text">{error}</div>}
-          <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={undo}>Undo last ball</button>
+          <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={undo}>{t('k_sc_undo_last')}</button>
         </Modal>
       )}
       {view === 'score' && step.kind === 'play' && sum.needs === 'bowler' && (
-        <Modal title={`Over ${Math.floor(sum.legal / (cfg.ballsPerOver || 6)) + 1}: choose bowler`}>
-          <PlayerInput alwaysOpen squad={earlierFor(fieldTeam)} placeholder="Type bowler name" options={bowlerChoices(null)}
+        <Modal title={t('k_sc_choose_bowler', { n: Math.floor(sum.legal / (cfg.ballsPerOver || 6)) + 1 })}>
+          <PlayerInput alwaysOpen squad={earlierFor(fieldTeam)} placeholder={t('k_sc_ph_bowler')} options={bowlerChoices(null)}
             onPick={pickBowler} />
           {error && <div className="error-text">{error}</div>}
-          <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={undo}>Undo last ball</button>
+          <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={undo}>{t('k_sc_undo_last')}</button>
         </Modal>
       )}
 
       {/* ---- partnerships, extras ---- */}
       {modal === 'parts' && (
-        <Modal title="Partnerships" onClose={closeModal}>
-          {parts.length === 0 ? <p className="sc-small">No partnership yet.</p> : (
+        <Modal title={t('k_sc_partnerships')} onClose={closeModal}>
+          {parts.length === 0 ? <p className="sc-small">{t('k_sc_no_partnership')}</p> : (
             <table className="sc-mtable">
-              <thead><tr><th>Wkt</th><th>Batsmen</th><th>Runs</th><th>Balls</th></tr></thead>
+              <thead><tr><th>{t('k_sc_wkt')}</th><th>{t('k_sc_batsmen')}</th><th>{t('k_sc_runs')}</th><th>{t('k_sc_balls')}</th></tr></thead>
               <tbody>
                 {parts.map((p, k) => (
                   <tr key={k}><td>{k + 1}</td><td>{batName(p.a)} &amp; {batName(p.b)}{p.open ? ' *' : ''}</td><td><strong>{p.runs}</strong></td><td>{p.balls}</td></tr>
@@ -388,13 +389,13 @@ export default function ScorerLive({ initial, matchId, onExit }) {
         </Modal>
       )}
       {modal === 'extras' && (
-        <Modal title="Extras" onClose={closeModal}>
+        <Modal title={t('k_sc_extras')} onClose={closeModal}>
           <table className="sc-mtable">
             <tbody>
-              {[['Byes', sum.extras.b], ['Leg byes', sum.extras.lb], ['Wides', sum.extras.wd], ['No balls', sum.extras.nb], ['Penalty', sum.extras.pen]].map(([l, v]) => (
+              {[[t('k_sc_byes'), sum.extras.b], [t('k_sc_leg_byes_lc'), sum.extras.lb], [t('k_sc_wides'), sum.extras.wd], [t('k_sc_no_balls'), sum.extras.nb], [t('k_sc_penalty'), sum.extras.pen]].map(([l, v]) => (
                 <tr key={l}><td>{l}</td><td>{v}</td></tr>
               ))}
-              <tr><td><strong>Total</strong></td><td><strong>{sum.extrasTotal}</strong></td></tr>
+              <tr><td><strong>{t('k_sc_total')}</strong></td><td><strong>{sum.extrasTotal}</strong></td></tr>
             </tbody>
           </table>
         </Modal>
@@ -402,57 +403,57 @@ export default function ScorerLive({ initial, matchId, onExit }) {
 
       {/* ---- wicket ---- */}
       {modal === 'wicket' && wk && (
-        <Modal title="Wicket" onClose={closeModal}>
+        <Modal title={t('k_sc_wicket')} onClose={closeModal}>
           <div className="sc-types">
             {allowed.map((w) => (
-              <button key={w.key} type="button" className={`stat-tab ${wk.type === w.key ? 'active' : ''}`} onClick={() => setWk({ ...wk, type: w.key, out: sum.striker })}>{w.label}</button>
+              <button key={w.key} type="button" className={`stat-tab ${wk.type === w.key ? 'active' : ''}`} onClick={() => setWk({ ...wk, type: w.key, out: sum.striker })}>{t(`k_sc_w_${w.key.replace(' ', '_')}`)}</button>
             ))}
           </div>
           {wDef.either && (
-            <div className="form-group"><label>Who is out?</label>
+            <div className="form-group"><label>{t('k_sc_who_out')}</label>
               <select value={wk.out} onChange={(e) => setWk({ ...wk, out: e.target.value })}>
-                <option value={sum.striker}>{striker?.name} (striker)</option>
-                <option value={sum.nonStriker}>{non?.name} (non-striker)</option>
+                <option value={sum.striker}>{t('k_sc_name_striker', { name: striker?.name })}</option>
+                <option value={sum.nonStriker}>{t('k_sc_name_non_striker', { name: non?.name })}</option>
               </select></div>
           )}
           {wDef.fielder && (
-            <Slot label={`${wk.type === 'stumped' ? 'Wicketkeeper' : 'Fielder'}${wk.type === 'run out' ? ' (optional)' : ''}`}
+            <Slot label={t(wk.type === 'stumped' ? 'k_sc_wicketkeeper' : wk.type === 'run out' ? 'k_sc_fielder_optional' : 'k_sc_fielder')} placeholder={t(wk.type === 'stumped' ? 'k_sc_ph_keeper' : 'k_sc_ph_fielder')}
               pick={wk.fielder} setPick={(f) => setWk({ ...wk, fielder: f })} squad={earlierFor(fieldTeam)} players={sum.fieldingPlayers}
-              options={sum.fieldingPlayers.map((p) => ({ pid: p.pid, name: p.name, note: p.pid === sum.bowler ? 'bowler' : '' }))} />
+              options={sum.fieldingPlayers.map((p) => ({ pid: p.pid, name: p.name, note: p.pid === sum.bowler ? t('k_sc_note_bowler') : '' }))} />
           )}
           {wDef.runs && (
-            <div className="form-group"><label>Runs completed before the run out</label>
+            <div className="form-group"><label>{t('k_sc_runs_before_ro')}</label>
               <div className="sc-seg">{[...new Set([0, 1, 2, 3, wk.runs])].sort((a, b) => a - b).map((n) => <button key={n} type="button" className={wk.runs === n ? 'on' : ''} onClick={() => setWk({ ...wk, runs: n })}>{n}</button>)}</div></div>
           )}
           {wk.type === 'caught' && (
-            <label className="sc-check"><input type="checkbox" checked={wk.crossed} onChange={(e) => setWk({ ...wk, crossed: e.target.checked })} /> Batters had crossed</label>
+            <label className="sc-check"><input type="checkbox" checked={wk.crossed} onChange={(e) => setWk({ ...wk, crossed: e.target.checked })} /> {t('k_sc_crossed')}</label>
           )}
           {error && <div className="error-text">{error}</div>}
-          <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={confirmWicket}>Confirm wicket</button>
+          <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={confirmWicket}>{t('k_sc_confirm_wicket')}</button>
         </Modal>
       )}
 
       {/* ---- more ---- */}
       {modal === 'more' && (
-        <Modal title={more.view === 'retire' ? 'Retire batsman' : 'More'} onClose={closeModal}>
+        <Modal title={t(more.view === 'retire' ? 'k_sc_retire_batsman' : 'k_sc_more')} onClose={closeModal}>
           {more.view === 'menu' && (
             <div className="sc-list">
-              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'pen' })}>Penalty runs</button>
-              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'retire' })}>Retire a batter</button>
-              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'bowler' })}>Change bowler mid-over</button>
+              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'pen' })}>{t('k_sc_penalty_runs')}</button>
+              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'retire' })}>{t('k_sc_retire_a_batter')}</button>
+              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'bowler' })}>{t('k_sc_change_bowler')}</button>
               {cfg.inningsPerSide === 2 && last < 3 && (
-                <button className="sc-pick" onClick={async () => { if (await confirm({ title: 'Declare the innings?', confirmLabel: 'Declare' })) { push({ t: 'declare' }); closeModal(); } }}>Declare innings</button>
+                <button className="sc-pick" onClick={async () => { if (await confirm({ title: t('k_sc_declare_q'), confirmLabel: t('k_sc_declare') })) { push({ t: 'declare' }); closeModal(); } }}>{t('k_sc_declare_innings')}</button>
               )}
-              <button className="sc-pick" onClick={async () => { if (await confirm({ title: 'End this innings now?', message: last === E.totalInnings(match) - 1 && cfg.inningsPerSide === 2 ? 'The match will be a draw if the target is not reached.' : 'For rain or time. The innings closes where it stands.', confirmLabel: 'End innings', danger: true })) { push({ t: 'end' }); closeModal(); } }}>End innings (time / rain)</button>
-              {sum.target !== null && cfg.overs && <button className="sc-pick" onClick={() => setMore({ ...more, view: 'revise' })}>Revise target (rain / D-L)</button>}
-              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'endmatch' })}>End match: draw / tie / abandoned / result</button>
+              <button className="sc-pick" onClick={async () => { if (await confirm({ title: t('k_sc_end_innings_q'), message: t(last === E.totalInnings(match) - 1 && cfg.inningsPerSide === 2 ? 'k_sc_end_draw_msg' : 'k_sc_end_rain_msg'), confirmLabel: t('k_sc_end_innings'), danger: true })) { push({ t: 'end' }); closeModal(); } }}>{t('k_sc_end_innings_rain')}</button>
+              {sum.target !== null && cfg.overs && <button className="sc-pick" onClick={() => setMore({ ...more, view: 'revise' })}>{t('k_sc_revise_target')}</button>}
+              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'endmatch' })}>{t('k_sc_end_match')}</button>
             </div>
           )}
           {more.view === 'pen' && (
             <>
-              <div className="form-group"><label>Penalty runs to {sum.teamName}</label>
+              <div className="form-group"><label>{t('k_sc_penalty_to', { team: sum.teamName })}</label>
                 <input type="number" min="1" value={more.pen} onChange={(e) => setMore({ ...more, pen: e.target.value })} /></div>
-              <button className="btn btn-primary" onClick={() => { push({ t: 'pen', runs: Math.max(1, Number(more.pen) || 5) }); closeModal(); }}>Add penalty runs</button>
+              <button className="btn btn-primary" onClick={() => { push({ t: 'pen', runs: Math.max(1, Number(more.pen) || 5) }); closeModal(); }}>{t('k_sc_add_penalty')}</button>
             </>
           )}
           {more.view === 'retire' && (
@@ -460,36 +461,37 @@ export default function ScorerLive({ initial, matchId, onExit }) {
               {[striker, non].map((b) => b && (
                 <div key={b.pid} className="sc-retire">
                   <strong>{b.name}</strong>
-                  <button className="btn btn-secondary btn-sm" onClick={() => { push({ t: 'retire', pid: b.pid, hurt: true }); closeModal(); }}>Retired hurt (can return)</button>
-                  <button className="btn btn-danger btn-sm" onClick={() => { push({ t: 'retire', pid: b.pid, hurt: false }); closeModal(); }}>Retired out</button>
+                  <button className="btn btn-secondary btn-sm" onClick={() => { push({ t: 'retire', pid: b.pid, hurt: true }); closeModal(); }}>{t('k_sc_retired_hurt_btn')}</button>
+                  <button className="btn btn-danger btn-sm" onClick={() => { push({ t: 'retire', pid: b.pid, hurt: false }); closeModal(); }}>{t('k_sc_retired_out_btn')}</button>
                 </div>
               ))}
             </div>
           )}
           {more.view === 'bowler' && (
-            <PlayerInput alwaysOpen squad={earlierFor(fieldTeam)} placeholder="Type bowler name" options={bowlerChoices(sum.bowler).map((p) => ({ ...p, disabled: false }))}
+            <PlayerInput alwaysOpen squad={earlierFor(fieldTeam)} placeholder={t('k_sc_ph_bowler')} options={bowlerChoices(sum.bowler).map((p) => ({ ...p, disabled: false }))}
               onPick={(pick) => { pushWith([[fieldTeam, pick]], (pid) => ({ t: 'bowler', pid })); closeModal(); }} />
           )}
           {more.view === 'revise' && (
             <>
               <div className="form-row">
-                <div className="form-group"><label>Revised target</label><input type="number" value={more.rt} onChange={(e) => setMore({ ...more, rt: e.target.value })} /></div>
-                <div className="form-group"><label>Revised overs</label><input type="number" value={more.ro} onChange={(e) => setMore({ ...more, ro: e.target.value })} /></div>
+                <div className="form-group"><label>{t('k_sc_revised_target')}</label><input type="number" value={more.rt} onChange={(e) => setMore({ ...more, rt: e.target.value })} /></div>
+                <div className="form-group"><label>{t('k_sc_revised_overs')}</label><input type="number" value={more.ro} onChange={(e) => setMore({ ...more, ro: e.target.value })} /></div>
               </div>
-              <button className="btn btn-primary" onClick={() => { commit(E.reviseTarget(match, more.rt, more.ro)); closeModal(); }}>Apply</button>
+              <button className="btn btn-primary" onClick={() => { commit(E.reviseTarget(match, more.rt, more.ro)); closeModal(); }}>{t('k_sc_apply')}</button>
             </>
           )}
           {more.view === 'endmatch' && (
             <>
-              <div className="form-group"><label>Result note (optional, e.g. "rain stopped play")</label>
+              <div className="form-group"><label>{t('k_sc_result_note')}</label>
                 <input value={more.note} onChange={(e) => setMore({ ...more, note: e.target.value })} /></div>
               <div className="sc-list">
-                {[0, 1].map((t) => (
-                  <button key={t} className="sc-pick" onClick={() => { commit(E.setOverride(match, { type: 'win', winner: t, text: more.note || `${tn(t)} won` })); closeModal(); }}>{tn(t)} won</button>
+                {/* no note: the result is worded when shown, in the language of the moment (and English in the PDF) */}
+                {[0, 1].map((side) => (
+                  <button key={side} className="sc-pick" onClick={() => { commit(E.setOverride(match, { type: 'win', winner: side, text: more.note.trim() || null })); closeModal(); }}>{t('k_sc_e_team_won', { team: tn(side) })}</button>
                 ))}
-                <button className="sc-pick" onClick={() => { commit(E.setOverride(match, { type: 'draw', winner: null, text: more.note || 'Match drawn' })); closeModal(); }}>Draw</button>
-                <button className="sc-pick" onClick={() => { commit(E.setOverride(match, { type: 'tie', winner: null, text: more.note || 'Match tied' })); closeModal(); }}>Tied</button>
-                <button className="sc-pick" onClick={() => { commit(E.setOverride(match, { type: 'noresult', winner: null, text: more.note || 'No result' })); closeModal(); }}>Abandoned / no result</button>
+                <button className="sc-pick" onClick={() => { commit(E.setOverride(match, { type: 'draw', winner: null, text: more.note.trim() || null })); closeModal(); }}>{t('k_sc_draw')}</button>
+                <button className="sc-pick" onClick={() => { commit(E.setOverride(match, { type: 'tie', winner: null, text: more.note.trim() || null })); closeModal(); }}>{t('k_sc_tied')}</button>
+                <button className="sc-pick" onClick={() => { commit(E.setOverride(match, { type: 'noresult', winner: null, text: more.note.trim() || null })); closeModal(); }}>{t('k_sc_abandoned')}</button>
               </div>
             </>
           )}

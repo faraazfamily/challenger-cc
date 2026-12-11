@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { useQuery } from './useQuery';
 import { defaultConfig, createMatch, newPid } from './engine';
 import { knownPlayers, knownTeams } from './store';
+import { t, formatName } from './i18n';
 
 // today on this phone's calendar (toISOString would give the UTC date: yesterday before 5:30 am in India)
 const today = () => {
@@ -12,10 +14,10 @@ const blankTeam = () => ({ name: '', players: [] });
 
 // The match types on the first screen. Overs typed by hand pick the type that fits them.
 const TYPES = [
-  ['T20', '20 overs'],
-  ['ODI', '50 overs'],
-  ['Test', '2 innings each'],
-  ['Custom', 'Your overs'],
+  ['T20', 'k_sc_type_t20'],
+  ['ODI', 'k_sc_type_odi'],
+  ['Test', 'k_sc_type_test'],
+  ['Custom', 'k_sc_type_custom'],
 ];
 const typeForOvers = (o) => ({ 20: 'T20', 50: 'ODI' }[o] || 'Custom');
 
@@ -46,16 +48,16 @@ function TeamPicker({ label, team, setTeam }) {
     <div className="card sc-panel">
       <h3>{label}</h3>
       <div className="form-group">
-        <label>Players in batting order ({team.players.length})</label>
-        {team.players.length === 0 && <div className="sc-small">No players yet.</div>}
+        <label>{t('k_sc_batting_order', { n: team.players.length })}</label>
+        {team.players.length === 0 && <div className="sc-small">{t('k_sc_no_players_yet')}</div>}
         <ol className="sc-order">
           {team.players.map((p, i) => (
             <li key={p.pid}>
               <span>{p.name}</span>
               <span className="sc-order-btns">
-                <button type="button" className="btn btn-secondary btn-sm" aria-label={`Move ${p.name} up`} onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
-                <button type="button" className="btn btn-secondary btn-sm" aria-label={`Move ${p.name} down`} onClick={() => move(i, 1)} disabled={i === team.players.length - 1}>↓</button>
-                <button type="button" className="btn btn-danger btn-sm" aria-label={`Remove ${p.name}`} onClick={() => remove(i)}>✕</button>
+                <button type="button" className="btn btn-secondary btn-sm" aria-label={t('k_sc_move_up', { name: p.name })} onClick={() => move(i, -1)} disabled={i === 0}>↑</button>
+                <button type="button" className="btn btn-secondary btn-sm" aria-label={t('k_sc_move_down', { name: p.name })} onClick={() => move(i, 1)} disabled={i === team.players.length - 1}>↓</button>
+                <button type="button" className="btn btn-danger btn-sm" aria-label={t('k_sc_remove_name', { name: p.name })} onClick={() => remove(i)}>✕</button>
               </span>
             </li>
           ))}
@@ -64,15 +66,15 @@ function TeamPicker({ label, team, setTeam }) {
       {free.length > 0 && (
         <div className="form-group">
           <select value="" onChange={(e) => add(e.target.value)}>
-            <option value="">+ Add a player from earlier matches...</option>
+            <option value="">{t('k_sc_add_earlier')}</option>
             {free.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         </div>
       )}
       <div className="form-group sc-inline">
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Player name"
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('k_sc_player_name')} aria-label={t('k_sc_player_name')}
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(name); } }} />
-        <button type="button" className="btn btn-secondary" onClick={() => add(name)}>Add</button>
+        <button type="button" className="btn btn-secondary" onClick={() => add(name)}>{t('k_sc_add')}</button>
       </div>
     </div>
   );
@@ -128,15 +130,15 @@ export default function ScorerSetup({ onStart, onCancel }) {
   const setName = (i, name) => setTeams(teams.map((x, k) => (k === i ? { ...x, name } : x)));
   const test = format === 'Test';
   const two = cfg.inningsPerSide === 2;
-  const label = (i) => teams[i].name.trim() || (i === 0 ? 'Host Team' : 'Visitor Team');
+  const label = (i) => teams[i].name.trim() || t(i === 0 ? 'k_sc_host_team' : 'k_sc_visitor_team');
 
   function start(e) {
     e.preventDefault();
     const names = teams.map((t) => t.name.trim());
-    if (!names[0] || !names[1]) return setError('Give both teams a name.');
-    if (names[0].toLowerCase() === names[1].toLowerCase()) return setError('The two teams need different names.');
-    if (!test && !(cfg.overs > 0)) return setError('Enter the number of overs.');
-    if (!(cfg.playersPerSide >= 2)) return setError('Players per team must be at least 2.');
+    if (!names[0] || !names[1]) return setError(t('k_sc_err_names'));
+    if (names[0].toLowerCase() === names[1].toLowerCase()) return setError(t('k_sc_err_same'));
+    if (!test && !(cfg.overs > 0)) return setError(t('k_sc_err_overs'));
+    if (!(cfg.playersPerSide >= 2)) return setError(t('k_sc_err_pps'));
     const match = createMatch({
       config: { ...cfg, format },
       teams: teams.map((t, i) => ({ name: names[i], players: t.players })),
@@ -147,7 +149,7 @@ export default function ScorerSetup({ onStart, onCancel }) {
     try {
       onStart(match);
     } catch (err) {
-      setError(`Could not start the match: ${err.message}`);
+      setError(t('k_sc_err_start', { error: err.message }));
     }
   }
 
@@ -156,123 +158,123 @@ export default function ScorerSetup({ onStart, onCancel }) {
       <datalist id="sc-team-names">{teamNames.map((n) => <option key={n} value={n} />)}</datalist>
       {!advanced && (
       <>
-      <h3 className="sc-title">New match</h3>
-      <div className="sc-qlabel">Teams</div>
+      <h3 className="sc-title">{t('k_sc_new_match')}</h3>
+      <div className="sc-qlabel">{t('k_sc_teams')}</div>
       <div className="card sc-panel">
-        <div className="form-group"><input list="sc-team-names" value={teams[0].name} onChange={(e) => setName(0, e.target.value)} placeholder="Host Team" aria-label="Host team name" /></div>
-        <div className="form-group" style={{ marginBottom: 0 }}><input list="sc-team-names" value={teams[1].name} onChange={(e) => setName(1, e.target.value)} placeholder="Visitor Team" aria-label="Visitor team name" /></div>
+        <div className="form-group"><input list="sc-team-names" value={teams[0].name} onChange={(e) => setName(0, e.target.value)} placeholder={t('k_sc_host_team')} aria-label={t('k_sc_host_team_name')} /></div>
+        <div className="form-group" style={{ marginBottom: 0 }}><input list="sc-team-names" value={teams[1].name} onChange={(e) => setName(1, e.target.value)} placeholder={t('k_sc_visitor_team')} aria-label={t('k_sc_visitor_team_name')} /></div>
       </div>
 
-      <div className="sc-qlabel">Toss won by?</div>
+      <div className="sc-qlabel">{t('k_sc_toss_won_by')}</div>
       <div className="card sc-panel"><Radio name="toss" value={tossWinner} onChange={setTossWinner} options={[[0, label(0)], [1, label(1)]]} /></div>
 
-      <div className="sc-qlabel">Opted to?</div>
-      <div className="card sc-panel"><Radio name="elected" value={elected} onChange={setElected} options={[['bat', 'Bat'], ['bowl', 'Bowl']]} /></div>
+      <div className="sc-qlabel">{t('k_sc_opted_to')}</div>
+      <div className="card sc-panel"><Radio name="elected" value={elected} onChange={setElected} options={[['bat', t('k_sc_bat')], ['bowl', t('k_sc_bowl')]]} /></div>
 
-      <div className="sc-qlabel">Match type?</div>
-      <div className="sc-types4" role="radiogroup" aria-label="Match type">
+      <div className="sc-qlabel">{t('k_sc_match_type')}</div>
+      <div className="sc-types4" role="radiogroup" aria-label={t('k_sc_match_type')}>
         {TYPES.map(([f, sub]) => (
           <button key={f} type="button" role="radio" aria-checked={format === f} className={`sc-type ${format === f ? 'on' : ''}`} onClick={() => pickType(f)}>
-            <strong>{f}</strong><span>{sub}</span>
+            <strong>{formatName(f)}</strong><span>{t(sub)}</span>
           </button>
         ))}
       </div>
 
       {test ? (
         <div className="card sc-panel sc-testnote">
-          2 innings per side, no over limit. Declare, follow-on (lead of {cfg.followOnLead || 'no'} runs), innings wins and draws are all handled.
+          {cfg.followOnLead ? t('k_sc_test_note', { n: cfg.followOnLead }) : t('k_sc_test_note_nofo')}
         </div>
       ) : (
         <>
-          <div className="sc-qlabel">Overs?</div>
-          <div className="card sc-panel"><input type="number" inputMode="numeric" min="1" value={cfg.overs ?? ''} onChange={(e) => setOvers(e.target.value)} placeholder="20" aria-label="Overs" /></div>
+          <div className="sc-qlabel">{t('k_sc_overs_q')}</div>
+          <div className="card sc-panel"><input type="number" inputMode="numeric" min="1" value={cfg.overs ?? ''} onChange={(e) => setOvers(e.target.value)} placeholder="20" aria-label={t('k_sc_overs')} /></div>
         </>
       )}
 
       <button type="button" className="card sc-advrow" onClick={() => setAdvanced(true)}>
         <span className="sc-advicon" aria-hidden="true">⚙</span>
         <span className="sc-advtext">
-          <strong>Advanced settings</strong>
-          <span>{cfg.playersPerSide} players a side · wide {cfg.wideRuns}, no-ball {cfg.noBallRuns}{cfg.maxBowlerOvers ? ` · ${cfg.maxBowlerOvers} ov a bowler` : ''}{venue.trim() ? ` · ${venue.trim()}` : ''}</span>
+          <strong>{t('k_sc_advanced')}</strong>
+          <span>{[t('k_sc_players_a_side', { n: cfg.playersPerSide }), t('k_sc_wide_n', { n: cfg.wideRuns }), t('k_sc_noball_n', { n: cfg.noBallRuns }), cfg.maxBowlerOvers && t('k_sc_ov_a_bowler', { n: cfg.maxBowlerOvers }), venue.trim()].filter(Boolean).join(' · ')}</span>
         </span>
         <span className="sc-advchev" aria-hidden="true">›</span>
       </button>
 
       {error && <div className="error-text" style={{ marginBottom: 12 }}>{error}</div>}
       <div className="sc-qactions">
-        <button type="button" className="btn btn-secondary" onClick={onCancel}>Cancel</button>
-        <button className="btn btn-primary" type="submit">Start match</button>
+        <button type="button" className="btn btn-secondary" onClick={onCancel}>{t('k_sc_cancel')}</button>
+        <button className="btn btn-primary" type="submit">{t('k_sc_start_match')}</button>
       </div>
-      <div className="sc-small sc-qhint">Players are added while scoring: just type their names when asked.</div>
+      <div className="sc-small sc-qhint">{t('k_sc_add_while_scoring')}</div>
       </>
       )}
 
       {advanced && (
       <>
       <div className="sc-advhead">
-        <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAdvanced(false)}>← Back</button>
-        <h3>Advanced settings</h3>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAdvanced(false)}><ArrowLeft size={15} aria-hidden="true" /> {t('k_sc_back')}</button>
+        <h3>{t('k_sc_advanced')}</h3>
       </div>
       <div className="card sc-panel">
-        <h3>Rules</h3>
+        <h3>{t('k_sc_rules')}</h3>
         <div className="form-row">
           <div className="form-group">
-            <label>Players per team</label>
+            <label>{t('k_sc_pps')}</label>
             <input type="number" inputMode="numeric" min="2" value={cfg.playersPerSide ?? ''} onChange={(e) => setNum('playersPerSide', e.target.value, true)} />
           </div>
           {!test && (
             <div className="form-group">
-              <label>Max overs per bowler (blank = no limit)</label>
+              <label>{t('k_sc_max_overs')}</label>
               <input type="number" inputMode="numeric" min="1" value={cfg.maxBowlerOvers ?? ''} onChange={(e) => setNum('maxBowlerOvers', e.target.value, true)} />
             </div>
           )}
           {two && (
             <div className="form-group">
-              <label>Follow-on lead</label>
+              <label>{t('k_sc_fo_lead')}</label>
               <select value={cfg.followOnLead} onChange={(e) => setNum('followOnLead', e.target.value)}>
-                <option value={200}>200 runs (5-day Test)</option>
-                <option value={150}>150 runs (3 / 4-day)</option>
-                <option value={100}>100 runs (2-day)</option>
-                <option value={0}>No follow-on</option>
+                <option value={200}>{t('k_sc_fo_200')}</option>
+                <option value={150}>{t('k_sc_fo_150')}</option>
+                <option value={100}>{t('k_sc_fo_100')}</option>
+                <option value={0}>{t('k_sc_no_fo')}</option>
               </select>
             </div>
           )}
         </div>
         <div className="form-row">
           <div className="form-group">
-            <label>Runs for a wide</label>
+            <label>{t('k_sc_runs_wide')}</label>
             <input type="number" inputMode="numeric" min="0" value={cfg.wideRuns} onChange={(e) => setNum('wideRuns', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Runs for a no-ball</label>
+            <label>{t('k_sc_runs_noball')}</label>
             <input type="number" inputMode="numeric" min="0" value={cfg.noBallRuns} onChange={(e) => setNum('noBallRuns', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Free hit after no-ball</label>
+            <label>{t('k_sc_free_hit')}</label>
             <select value={cfg.freeHit ? 'yes' : 'no'} onChange={(e) => setCfg({ ...cfg, freeHit: e.target.value === 'yes' })}>
-              <option value="yes">Yes</option>
-              <option value="no">No</option>
+              <option value="yes">{t('k_sc_yes')}</option>
+              <option value="no">{t('k_sc_no')}</option>
             </select>
           </div>
         </div>
       </div>
 
       <div className="card sc-panel">
-        <h3>Match details</h3>
+        <h3>{t('k_sc_match_details')}</h3>
         <div className="form-row">
-          <div className="form-group"><label>Date</label><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
-          <div className="form-group"><label>Venue</label><input value={venue} onChange={(e) => setVenue(e.target.value)} placeholder="Optional" /></div>
+          <div className="form-group"><label>{t('k_sc_date')}</label><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+          <div className="form-group"><label>{t('k_sc_venue')}</label><input value={venue} onChange={(e) => setVenue(e.target.value)} placeholder={t('k_sc_optional')} /></div>
         </div>
       </div>
 
-      <div className="review-note">Optional: add players before the match (batting order). You can skip this and add players while scoring.</div>
+      <div className="review-note">{t('k_sc_optional_players')}</div>
       <div className="sc-two">
         <TeamPicker label={label(0)} team={teams[0]} setTeam={setTeam(0)} />
         <TeamPicker label={label(1)} team={teams[1]} setTeam={setTeam(1)} />
       </div>
       {error && <div className="error-text" style={{ margin: '12px 0' }}>{error}</div>}
       <div className="sc-qactions sc-advdone">
-        <button type="button" className="btn btn-primary" onClick={() => setAdvanced(false)}>Done</button>
+        <button type="button" className="btn btn-primary" onClick={() => setAdvanced(false)}>{t('k_sc_done')}</button>
       </div>
       </>
       )}

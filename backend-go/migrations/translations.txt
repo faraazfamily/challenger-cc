@@ -343,3 +343,341 @@ k_err_pdf_teams | Could not read both teams from this PDF. | इस PDF से �
 k_err_photo | that file doesn't look like a photo | यह फ़ाइल फोटो नहीं लगती | ही फाइल फोटो वाटत नाही | لا يبدو هذا الملف صورة | یہ فائل تصویر نہیں لگتی
 k_err_request | Request failed | अनुरोध पूरा नहीं हुआ | विनंती पूर्ण झाली नाही | فشل الطلب | درخواست مکمل نہیں ہوئی
 k_err_network | Failed to fetch | सर्वर से संपर्क नहीं हो पाया। इंटरनेट जाँचें। | सर्व्हरशी संपर्क झाला नाही. इंटरनेट तपासा. | تعذّر الاتصال بالخادم. تحقق من الإنترنت. | سرور سے رابطہ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔
+
+# ================================================================ scorer app (keys k_sc_)
+# ---- match lines made by the scoring engine (k_sc_e_), cricket notation c / b / lbw / st kept
+k_sc_e_won_by | {team} won by {margin} | {team} {margin} से जीता | {team} विजयी ({margin}) | فاز {team} بفارق {margin} | {team} نے {margin} سے کامیابی حاصل کی
+k_sc_e_wickets | {n} wickets | {n} विकेट | {n} गडी | {n} ويكيت | {n} وکٹوں
+k_sc_e_wicket | 1 wicket | 1 विकेट | 1 गडी | ويكيت واحد | 1 وکٹ
+k_sc_e_runs | {n} runs | {n} रन | {n} धावा | {n} ركضة | {n} رنز
+k_sc_e_run | 1 run | 1 रन | 1 धाव | ركضة واحدة | 1 رن
+k_sc_e_balls | {n} balls | {n} गेंदों | {n} चेंडूंत | {n} كرة | {n} گیندوں
+k_sc_e_ball | 1 ball | 1 गेंद | 1 चेंडूत | كرة واحدة | 1 گیند
+k_sc_e_won_by_left | {team} won by {margin} ({n} balls left) | {team} {margin} से जीता ({n} गेंदें बाकी) | {team} विजयी ({margin}, {n} चेंडू शिल्लक) | فاز {team} بفارق {margin} (تبقّت {n} كرة) | {team} نے {margin} سے کامیابی حاصل کی ({n} گیندیں باقی)
+k_sc_e_won_by_left_1 | {team} won by {margin} (1 ball left) | {team} {margin} से जीता (1 गेंद बाकी) | {team} विजयी ({margin}, 1 चेंडू शिल्लक) | فاز {team} بفارق {margin} (تبقّت كرة واحدة) | {team} نے {margin} سے کامیابی حاصل کی (1 گیند باقی)
+k_sc_e_innings_and | an innings and {margin} | एक पारी और {margin} | एक डाव आणि {margin} | جولة و{margin} | ایک اننگز اور {margin}
+k_sc_e_drawn | Match drawn | मैच ड्रॉ | सामना अनिर्णित | انتهت المباراة بالتعادل | میچ ڈرا
+k_sc_e_tied | Match tied | मैच टाई | सामना टाय | تعادل المباراة | میچ ٹائی
+k_sc_e_no_result | No result | कोई नतीजा नहीं | निकाल नाही | بلا نتيجة | بے نتیجہ
+k_sc_e_team_won | {team} won | {team} जीता | {team} विजयी | فاز {team} | {team} جیت گیا
+k_sc_e_reached | {team} have reached the target | {team} ने लक्ष्य हासिल कर लिया | {team} ने लक्ष्य गाठले | بلغ {team} الهدف | {team} نے ہدف حاصل کر لیا
+k_sc_e_need_from | {team} need {runs} from {balls} | {team} को {balls} में {runs} चाहिए | {team} ला {balls} {runs} हव्या | يحتاج {team} إلى {runs} من {balls} | {team} کو {balls} میں {runs} درکار
+k_sc_e_need | {team} need {runs} | {team} को {runs} चाहिए | {team} ला {runs} हव्या | يحتاج {team} إلى {runs} | {team} کو {runs} درکار
+k_sc_e_lead | {team} lead by {runs} | {team} {runs} से आगे | {team} आघाडीवर: {runs} | {team} متقدم بفارق {runs} | {team} {runs} سے آگے
+k_sc_e_trail | {team} trail by {runs} | {team} {runs} से पीछे | {team} पिछाडीवर: {runs} | {team} متأخر بفارق {runs} | {team} {runs} سے پیچھے
+k_sc_e_level | Scores are level | स्कोर बराबर है | धावसंख्या बरोबरीत | النتيجة متعادلة | اسکور برابر ہے
+k_sc_e_batting_first | {team} batting first | {team} पहले बल्लेबाज़ी कर रहा है | {team} प्रथम फलंदाजी करत आहे | {team} يضرب أولًا | {team} پہلے بیٹنگ کر رہا ہے
+k_sc_e_toss_bat | {team} won the toss and opted to Bat first. | {team} ने टॉस जीतकर पहले बल्लेबाज़ी चुनी। | {team} ने नाणेफेक जिंकून प्रथम फलंदाजी निवडली. | فاز {team} بالقرعة واختار الضرب أولًا. | {team} نے ٹاس جیت کر پہلے بیٹنگ کا فیصلہ کیا۔
+k_sc_e_toss_bowl | {team} won the toss and opted to Bowl first. | {team} ने टॉस जीतकर पहले गेंदबाज़ी चुनी। | {team} ने नाणेफेक जिंकून प्रथम गोलंदाजी निवडली. | فاز {team} بالقرعة واختار الرمي أولًا. | {team} نے ٹاس جیت کر پہلے بولنگ کا فیصلہ کیا۔
+k_sc_e_inns_1 | {team} 1st inns | {team} पहली पारी | {team} पहिला डाव | {team} الجولة الأولى | {team} پہلی اننگز
+k_sc_e_inns_2 | {team} 2nd inns | {team} दूसरी पारी | {team} दुसरा डाव | {team} الجولة الثانية | {team} دوسری اننگز
+k_sc_e_ov | {overs} ov | {overs} ओवर | {overs} षटके | {overs} أوفر | {overs} اوور
+k_sc_e_how_b | b {b} | b {b} | b {b} | b {b} | b {b}
+k_sc_e_how_cb | c & b {b} | c & b {b} | c & b {b} | c & b {b} | c & b {b}
+k_sc_e_how_c | c {f} b {b} | c {f} b {b} | c {f} b {b} | c {f} b {b} | c {f} b {b}
+k_sc_e_how_lbw | lbw b {b} | lbw b {b} | lbw b {b} | lbw b {b} | lbw b {b}
+k_sc_e_how_st | st {f} b {b} | st {f} b {b} | st {f} b {b} | st {f} b {b} | st {f} b {b}
+k_sc_e_how_ro | run out ({f}) | रन आउट ({f}) | धावचीत ({f}) | خروج بالركض ({f}) | رن آؤٹ ({f})
+k_sc_e_how_hw | hit wicket b {b} | हिट विकेट b {b} | हिट विकेट b {b} | ضرب الويكيت b {b} | ہٹ وکٹ b {b}
+k_sc_e_how_obs | obstructing the field | फील्डिंग में बाधा | क्षेत्ररक्षणात अडथळा | عرقلة اللاعبين | فیلڈ میں رکاوٹ
+k_sc_e_how_hb | handled the ball | गेंद को हाथ लगाया | चेंडू हाताळला | لمس الكرة باليد | گیند کو ہاتھ لگایا
+k_sc_e_how_ht | hit the ball twice | गेंद दो बार मारी | चेंडू दोनदा मारला | ضرب الكرة مرتين | گیند دو بار ماری
+k_sc_e_how_rh | retired hurt | रिटायर्ड हर्ट | दुखापतीमुळे निवृत्त | انسحب مصابًا | ریٹائرڈ ہرٹ
+k_sc_e_how_rout | retired out | रिटायर्ड आउट | निवृत्त बाद | انسحب خارجًا | ریٹائرڈ آؤٹ
+k_sc_e_sub | sub | sub | sub | sub | sub
+k_sc_e_wk | wk | wk | wk | wk | wk
+
+# ---- shared words
+k_sc_language | Language | भाषा | भाषा | اللغة | زبان
+k_sc_close | Close | बंद करें | बंद करा | إغلاق | بند کریں
+k_sc_cancel | Cancel | रद्द करें | रद्द करा | إلغاء | منسوخ کریں
+k_sc_save | Save | सेव करें | जतन करा | حفظ | محفوظ کریں
+k_sc_yes | Yes | हाँ | होय | نعم | ہاں
+k_sc_no | No | नहीं | नाही | لا | نہیں
+k_sc_back | Back | वापस | मागे | رجوع | واپس
+k_sc_done | Done | हो गया | झाले | تم | ہو گیا
+k_sc_add | Add | जोड़ें | जोडा | إضافة | شامل کریں
+k_sc_delete | Delete | हटाएं | हटवा | حذف | حذف کریں
+k_sc_apply | Apply | लागू करें | लागू करा | تطبيق | لاگو کریں
+k_sc_are_you_sure | Are you sure? | क्या आप पक्का हैं? | तुम्हाला खात्री आहे का? | هل أنت متأكد؟ | کیا آپ کو یقین ہے؟
+k_sc_enter_value | Enter a value | मान लिखें | मूल्य लिहा | أدخل قيمة | قدر درج کریں
+k_sc_test | Test | टेस्ट | कसोटी | اختبار | ٹیسٹ
+k_sc_custom | Custom | अपने ओवर | सानुकूल | مخصص | اپنی مرضی
+k_sc_batting | Batting | बल्लेबाज़ी | फलंदाजी | الضرب | بیٹنگ
+k_sc_bowling | Bowling | गेंदबाज़ी | गोलंदाजी | الرمي | بولنگ
+k_sc_fielding | Fielding | फील्डिंग | क्षेत्ररक्षण | اللعب الدفاعي | فیلڈنگ
+k_sc_batsman | Batsman | बल्लेबाज़ | फलंदाज | الضارب | بلے باز
+k_sc_bowler | Bowler | गेंदबाज़ | गोलंदाज | الرامي | گیند باز
+k_sc_player | Player | खिलाड़ी | खेळाडू | اللاعب | کھلاڑی
+k_sc_team | Team | टीम | संघ | الفريق | ٹیم
+k_sc_runs | Runs | रन | धावा | الركضات | رنز
+k_sc_balls | Balls | गेंदें | चेंडू | الكرات | گیندیں
+k_sc_overs | Overs | ओवर | षटके | الأوفرات | اوورز
+k_sc_total | Total | कुल | एकूण | المجموع | کل
+k_sc_extras | Extras | अतिरिक्त | अवांतर | الإضافات | اضافی
+k_sc_score | Score | स्कोर | धावसंख्या | النتيجة | اسکور
+k_sc_over | Over | ओवर | षटक | الأوفر | اوور
+k_sc_partnerships | Partnerships | साझेदारियाँ | भागीदाऱ्या | الشراكات | شراکتیں
+k_sc_scoreboard | Scoreboard | स्कोरबोर्ड | धावफलक | لوحة النتائج | اسکور بورڈ
+k_sc_analysis | Analysis | विश्लेषण | विश्लेषण | التحليل | تجزیہ
+k_sc_share | Share | शेयर करें | शेअर करा | مشاركة | شیئر کریں
+k_sc_not_out | not out | नाबाद | नाबाद | لم يخرج | ناٹ آؤٹ
+k_sc_did_not_bat | did not bat | बल्लेबाज़ी नहीं की | फलंदाजी केली नाही | لم يضرب | بیٹنگ نہیں کی
+
+# ---- home: history, teams, players, backup
+k_sc_my_matches | My matches | मेरे मैच | माझे सामने | مبارياتي | میرے میچز
+k_sc_archived_matches | Archived matches | आर्काइव किए मैच | संग्रहित सामने | المباريات المؤرشفة | آرکائیو میچز
+k_sc_new_match | New match | नया मैच | नवीन सामना | مباراة جديدة | نیا میچ
+k_sc_history | History | इतिहास | इतिहास | السجل | تاریخچہ
+k_sc_teams | Teams | टीमें | संघ | الفرق | ٹیمیں
+k_sc_players | Players | खिलाड़ी | खेळाडू | اللاعبون | کھلاڑی
+k_sc_show_archived | Show archived | आर्काइव दिखाएं | संग्रहित दाखवा | عرض المؤرشفة | آرکائیو دکھائیں
+k_sc_no_archived | No archived matches. | कोई आर्काइव मैच नहीं। | संग्रहित सामने नाहीत. | لا توجد مباريات مؤرشفة. | کوئی آرکائیو میچ نہیں۔
+k_sc_no_matches | No matches yet. Tap "New match" to start scoring. | अभी कोई मैच नहीं। स्कोरिंग शुरू करने के लिए "नया मैच" दबाएं। | अद्याप सामने नाहीत. स्कोअरिंग सुरू करण्यासाठी "नवीन सामना" दाबा. | لا توجد مباريات بعد. اضغط "مباراة جديدة" لبدء التسجيل. | ابھی کوئی میچ نہیں۔ اسکورنگ شروع کرنے کے لیے "نیا میچ" دبائیں۔
+k_sc_completed | Completed | पूरा | पूर्ण | مكتملة | مکمل
+k_sc_live | Live | लाइव | लाइव्ह | مباشر | لائیو
+k_sc_view | View | देखें | पाहा | عرض | دیکھیں
+k_sc_resume | Resume | जारी रखें | सुरू ठेवा | استئناف | جاری رکھیں
+k_sc_archive | Archive | आर्काइव | संग्रहित करा | أرشفة | آرکائیو
+k_sc_unarchive | Unarchive | आर्काइव से निकालें | संग्रहातून काढा | إلغاء الأرشفة | آرکائیو سے نکالیں
+k_sc_yet_to_bat | Yet to bat | बल्लेबाज़ी बाकी | फलंदाजी बाकी | لم يضرب بعد | بیٹنگ باقی
+k_sc_in_progress | In progress | जारी है | सुरू आहे | جارية | جاری ہے
+k_sc_match_over | Match over | मैच खत्म | सामना संपला | انتهت المباراة | میچ ختم
+k_sc_teams_empty | Teams appear here once a match is over. | मैच खत्म होने पर टीमें यहाँ दिखेंगी। | सामना संपल्यावर संघ येथे दिसतील. | تظهر الفرق هنا بعد انتهاء مباراة. | میچ ختم ہونے پر ٹیمیں یہاں نظر آئیں گی۔
+k_sc_col_m | M | मैच | सामने | م | میچ
+k_sc_col_w | W | जीत | विजय | ف | جیت
+k_sc_col_l | L | हार | पराभव | خ | ہار
+k_sc_col_t | T | टाई | टाय | ت | ٹائی
+k_sc_col_d | D | ड्रॉ | अनिर्णित | ع | ڈرا
+k_sc_col_nr | NR | बेनतीजा | निकाल नाही | بلا نتيجة | بے نتیجہ
+k_sc_col_win_pct | Win % | जीत % | विजय % | نسبة الفوز % | جیت %
+k_sc_see_team | See this team's players | इस टीम के खिलाड़ी देखें | या संघाचे खेळाडू पाहा | عرض لاعبي هذا الفريق | اس ٹیم کے کھلاڑی دیکھیں
+k_sc_search_player | Search player | खिलाड़ी खोजें | खेळाडू शोधा | ابحث عن لاعب | کھلاڑی تلاش کریں
+k_sc_all_teams | All teams | सभी टीमें | सर्व संघ | كل الفرق | تمام ٹیمیں
+k_sc_no_bat_records | No batting records yet. | अभी बल्लेबाज़ी का कोई रिकॉर्ड नहीं। | अद्याप फलंदाजीची नोंद नाही. | لا توجد سجلات ضرب بعد. | ابھی بیٹنگ کا کوئی ریکارڈ نہیں۔
+k_sc_no_bowl_records | No bowling records yet. | अभी गेंदबाज़ी का कोई रिकॉर्ड नहीं। | अद्याप गोलंदाजीची नोंद नाही. | لا توجد سجلات رمي بعد. | ابھی بولنگ کا کوئی ریکارڈ نہیں۔
+k_sc_no_field_records | No fielding records yet. | अभी फील्डिंग का कोई रिकॉर्ड नहीं। | अद्याप क्षेत्ररक्षणाची नोंद नाही. | لا توجد سجلات لعب دفاعي بعد. | ابھی فیلڈنگ کا کوئی ریکارڈ نہیں۔
+k_sc_col_inn | Inn | पारी | डाव | جولات | اننگز
+k_sc_col_no | NO | नाबाद | नाबाद | لم يخرج | ناٹ آؤٹ
+k_sc_col_hs | HS | सर्वाधिक | सर्वोच्च | الأعلى | سب سے زیادہ
+k_sc_col_avg | Avg | औसत | सरासरी | المتوسط | اوسط
+k_sc_col_ducks | Ducks | शून्य | शून्य | الأصفار | صفر
+k_sc_col_mdns | Mdns | मेडन | निर्धाव | بلا ركضات | میڈن
+k_sc_col_wkts | Wkts | विकेट | बळी | الويكيتات | وکٹیں
+k_sc_col_best | Best | सर्वश्रेष्ठ | सर्वोत्तम | الأفضل | بہترین
+k_sc_col_econ | Econ | इकॉनमी | इकॉनॉमी | الاقتصاد | اکانومی
+k_sc_col_dots | Dots | डॉट | निर्धाव चेंडू | كرات بلا ركض | ڈاٹ
+k_sc_catches | Catches | कैच | झेल | الالتقاطات | کیچ
+k_sc_stumpings | Stumpings | स्टंपिंग | यष्टिचीत | الإخراج بالقفاز | اسٹمپنگ
+k_sc_run_outs | Run outs | रन आउट | धावचीत | الإخراج بالركض | رن آؤٹ
+k_sc_stats_note | Worked out from the matches on this phone (archived matches left out). | इस फोन के मैचों से गिना गया (आर्काइव मैच शामिल नहीं)। | या फोनवरील सामन्यांवरून मोजले (संग्रहित सामने वगळून). | محسوبة من المباريات على هذا الهاتف (دون المؤرشفة). | اس فون کے میچوں سے گنا گیا (آرکائیو میچ شامل نہیں)۔
+k_sc_archived_toast | Match archived | मैच आर्काइव हो गया | सामना संग्रहित झाला | تمت أرشفة المباراة | میچ آرکائیو ہو گیا
+k_sc_unarchived_toast | Match back in History | मैच इतिहास में वापस आ गया | सामना इतिहासात परत आला | عادت المباراة إلى السجل | میچ تاریخچے میں واپس آ گیا
+k_sc_delete_q | Delete {name}? | {name} हटाएं? | {name} हटवायचा? | حذف {name}؟ | {name} حذف کریں؟
+k_sc_delete_msg | The match and its scorecard are removed from this phone. This cannot be undone. | मैच और उसका स्कोरकार्ड इस फोन से हट जाएगा। इसे वापस नहीं लाया जा सकता। | सामना व त्याचे स्कोअरकार्ड या फोनवरून हटेल. हे पूर्ववत करता येणार नाही. | ستُحذف المباراة وبطاقة نتائجها من هذا الهاتف. لا يمكن التراجع عن ذلك. | میچ اور اس کا اسکور کارڈ اس فون سے حذف ہو جائے گا۔ یہ واپس نہیں ہو سکتا۔
+k_sc_deleted_toast | Match deleted | मैच हटा दिया गया | सामना हटवला | تم حذف المباراة | میچ حذف ہو گیا
+k_sc_backup | Backup | बैकअप | बॅकअप | نسخ احتياطي | بیک اپ
+k_sc_restore | Restore | वापस लाएं | पुनर्संचयित करा | استعادة | بحال کریں
+k_sc_backup_saved | Backup file saved. Keep it in Drive or WhatsApp to move matches to another phone. | बैकअप फ़ाइल सेव हो गई। मैच दूसरे फोन में ले जाने के लिए इसे Drive या WhatsApp में रखें। | बॅकअप फाइल जतन झाली. सामने दुसऱ्या फोनवर नेण्यासाठी ती Drive किंवा WhatsApp मध्ये ठेवा. | حُفظ ملف النسخ الاحتياطي. احفظه في Drive أو WhatsApp لنقل المباريات إلى هاتف آخر. | بیک اپ فائل محفوظ ہو گئی۔ میچ دوسرے فون میں لے جانے کے لیے اسے Drive یا WhatsApp میں رکھیں۔
+k_sc_restored_n | {n} matches added from the backup | बैकअप से {n} मैच जुड़ गए | बॅकअपमधून {n} सामने जोडले | أُضيفت {n} مباريات من النسخة الاحتياطية | بیک اپ سے {n} میچ شامل ہو گئے
+k_sc_restored_1 | 1 match added from the backup | बैकअप से 1 मैच जुड़ गया | बॅकअपमधून 1 सामना जोडला | أُضيفت مباراة واحدة من النسخة الاحتياطية | بیک اپ سے 1 میچ شامل ہو گیا
+k_sc_restored_none | Every match in that backup is already on this phone | उस बैकअप के सभी मैच पहले से इस फोन में हैं | त्या बॅकअपमधील सर्व सामने आधीच या फोनवर आहेत | كل مباريات تلك النسخة موجودة على هذا الهاتف | اس بیک اپ کے سب میچ پہلے سے اس فون میں ہیں
+k_sc_not_backup | That file is not a scorer backup. | यह फ़ाइल स्कोरर का बैकअप नहीं है। | ही फाइल स्कोअररचा बॅकअप नाही. | هذا الملف ليس نسخة احتياطية للمسجّل. | یہ فائل اسکورر کا بیک اپ نہیں۔
+k_sc_no_room_after | This phone ran out of room after {n} matches. | {n} मैचों के बाद फोन में जगह खत्म हो गई। | {n} सामन्यांनंतर फोनमधील जागा संपली. | نفدت مساحة الهاتف بعد {n} مباريات. | {n} میچوں کے بعد فون میں جگہ ختم ہو گئی۔
+k_sc_no_room | This phone has no room left to save the match. | मैच सेव करने के लिए फोन में जगह नहीं है। | सामना जतन करण्यासाठी फोनमध्ये जागा नाही. | لا توجد مساحة في الهاتف لحفظ المباراة. | میچ محفوظ کرنے کے لیے فون میں جگہ نہیں۔
+k_sc_not_on_phone | This match is not on this phone. | यह मैच इस फोन में नहीं है। | हा सामना या फोनवर नाही. | هذه المباراة ليست على هذا الهاتف. | یہ میچ اس فون میں نہیں۔
+k_sc_back_history | Back to History | इतिहास पर वापस | इतिहासाकडे परत | العودة إلى السجل | تاریخچے پر واپس
+k_sc_foot | Matches are saved on this phone only. Use Backup to keep a copy or move them to another phone. | मैच सिर्फ़ इसी फोन में सेव होते हैं। कॉपी रखने या दूसरे फोन में ले जाने के लिए बैकअप करें। | सामने फक्त याच फोनवर जतन होतात. प्रत ठेवण्यासाठी किंवा दुसऱ्या फोनवर नेण्यासाठी बॅकअप वापरा. | تُحفظ المباريات على هذا الهاتف فقط. استخدم النسخ الاحتياطي للاحتفاظ بنسخة أو نقلها إلى هاتف آخر. | میچ صرف اسی فون میں محفوظ ہوتے ہیں۔ کاپی رکھنے یا دوسرے فون میں لے جانے کے لیے بیک اپ کریں۔
+
+# ---- new match
+k_sc_type_t20 | 20 overs | 20 ओवर | 20 षटके | 20 أوفر | 20 اوورز
+k_sc_type_odi | 50 overs | 50 ओवर | 50 षटके | 50 أوفر | 50 اوورز
+k_sc_type_test | 2 innings each | हर टीम की 2 पारी | प्रत्येकी 2 डाव | جولتان لكل فريق | ہر ٹیم کی 2 اننگز
+k_sc_type_custom | Your overs | अपने ओवर | तुमची षटके | أوفراتك | اپنے اوورز
+k_sc_batting_order | Players in batting order ({n}) | बल्लेबाज़ी क्रम में खिलाड़ी ({n}) | फलंदाजीच्या क्रमाने खेळाडू ({n}) | اللاعبون بترتيب الضرب ({n}) | بیٹنگ ترتیب میں کھلاڑی ({n})
+k_sc_no_players_yet | No players yet. | अभी कोई खिलाड़ी नहीं। | अद्याप खेळाडू नाहीत. | لا يوجد لاعبون بعد. | ابھی کوئی کھلاڑی نہیں۔
+k_sc_move_up | Move {name} up | {name} को ऊपर करें | {name} वर हलवा | نقل {name} للأعلى | {name} کو اوپر کریں
+k_sc_move_down | Move {name} down | {name} को नीचे करें | {name} खाली हलवा | نقل {name} للأسفل | {name} کو نیچے کریں
+k_sc_remove_name | Remove {name} | {name} को हटाएं | {name} काढा | إزالة {name} | {name} کو ہٹائیں
+k_sc_add_earlier | + Add a player from earlier matches... | + पिछले मैचों से खिलाड़ी जोड़ें... | + मागील सामन्यांतून खेळाडू जोडा... | + أضف لاعبًا من مباريات سابقة... | + پچھلے میچوں سے کھلاڑی شامل کریں...
+k_sc_player_name | Player name | खिलाड़ी का नाम | खेळाडूचे नाव | اسم اللاعب | کھلاڑی کا نام
+k_sc_host_team | Host Team | मेज़बान टीम | यजमान संघ | الفريق المضيف | میزبان ٹیم
+k_sc_visitor_team | Visitor Team | मेहमान टीम | पाहुणा संघ | الفريق الضيف | مہمان ٹیم
+k_sc_host_team_name | Host team name | मेज़बान टीम का नाम | यजमान संघाचे नाव | اسم الفريق المضيف | میزبان ٹیم کا نام
+k_sc_visitor_team_name | Visitor team name | मेहमान टीम का नाम | पाहुण्या संघाचे नाव | اسم الفريق الضيف | مہمان ٹیم کا نام
+k_sc_err_names | Give both teams a name. | दोनों टीमों का नाम लिखें। | दोन्ही संघांना नाव द्या. | أدخل اسمي الفريقين. | دونوں ٹیموں کے نام لکھیں۔
+k_sc_err_same | The two teams need different names. | दोनों टीमों के नाम अलग होने चाहिए। | दोन्ही संघांची नावे वेगळी हवीत. | يجب أن يختلف اسما الفريقين. | دونوں ٹیموں کے نام الگ ہونے چاہئیں۔
+k_sc_err_overs | Enter the number of overs. | ओवर की संख्या लिखें। | षटकांची संख्या लिहा. | أدخل عدد الأوفرات. | اوورز کی تعداد لکھیں۔
+k_sc_err_pps | Players per team must be at least 2. | हर टीम में कम से कम 2 खिलाड़ी होने चाहिए। | प्रत्येक संघात किमान 2 खेळाडू हवेत. | يجب ألا يقل عدد لاعبي الفريق عن 2. | ہر ٹیم میں کم از کم 2 کھلاڑی ہونے چاہئیں۔
+k_sc_err_start | Could not start the match: {error} | मैच शुरू नहीं हो पाया: {error} | सामना सुरू होऊ शकला नाही: {error} | تعذّر بدء المباراة: {error} | میچ شروع نہیں ہو سکا: {error}
+k_sc_toss_won_by | Toss won by? | टॉस किसने जीता? | नाणेफेक कोणी जिंकली? | من فاز بالقرعة؟ | ٹاس کس نے جیتا؟
+k_sc_opted_to | Opted to? | क्या चुना? | काय निवडले? | ماذا اختار؟ | کیا چنا؟
+k_sc_bat | Bat | बल्लेबाज़ी | फलंदाजी | الضرب | بیٹنگ
+k_sc_bowl | Bowl | गेंदबाज़ी | गोलंदाजी | الرمي | بولنگ
+k_sc_match_type | Match type? | मैच का प्रकार? | सामन्याचा प्रकार? | نوع المباراة؟ | میچ کی قسم؟
+k_sc_test_note | 2 innings per side, no over limit. Declare, follow-on (lead of {n} runs), innings wins and draws are all handled. | हर टीम की 2 पारी, ओवर की कोई सीमा नहीं। डिक्लेयर, फॉलो-ऑन ({n} रन की बढ़त), पारी से जीत और ड्रॉ सब शामिल हैं। | प्रत्येकी 2 डाव, षटकांची मर्यादा नाही. डाव घोषित, फॉलो-ऑन ({n} धावांची आघाडी), डावाने विजय आणि अनिर्णित सर्व समाविष्ट. | جولتان لكل فريق دون حد للأوفرات. يشمل الإعلان والمتابعة (تقدم {n} ركضة) والفوز بجولة والتعادل. | ہر ٹیم کی 2 اننگز، اوورز کی کوئی حد نہیں۔ ڈکلیئر، فالو آن ({n} رنز کی برتری)، اننگز سے جیت اور ڈرا سب شامل ہیں۔
+k_sc_test_note_nofo | 2 innings per side, no over limit. Declare, innings wins and draws are all handled; no follow-on. | हर टीम की 2 पारी, ओवर की कोई सीमा नहीं। डिक्लेयर, पारी से जीत और ड्रॉ शामिल हैं; फॉलो-ऑन नहीं। | प्रत्येकी 2 डाव, षटकांची मर्यादा नाही. डाव घोषित, डावाने विजय आणि अनिर्णित समाविष्ट; फॉलो-ऑन नाही. | جولتان لكل فريق دون حد للأوفرات. يشمل الإعلان والفوز بجولة والتعادل، دون متابعة. | ہر ٹیم کی 2 اننگز، اوورز کی کوئی حد نہیں۔ ڈکلیئر، اننگز سے جیت اور ڈرا شامل ہیں؛ فالو آن نہیں۔
+k_sc_overs_q | Overs? | ओवर? | षटके? | الأوفرات؟ | اوورز؟
+k_sc_advanced | Advanced settings | एडवांस सेटिंग | प्रगत सेटिंग्ज | إعدادات متقدمة | ایڈوانس سیٹنگز
+k_sc_players_a_side | {n} players a side | हर टीम में {n} खिलाड़ी | प्रत्येक संघात {n} खेळाडू | {n} لاعبين لكل فريق | ہر ٹیم میں {n} کھلاڑی
+k_sc_wide_n | wide {n} | वाइड {n} | वाईड {n} | العرضية {n} | وائیڈ {n}
+k_sc_noball_n | no-ball {n} | नो-बॉल {n} | नो-बॉल {n} | الكرة الممنوعة {n} | نو بال {n}
+k_sc_ov_a_bowler | {n} ov a bowler | हर गेंदबाज़ {n} ओवर | प्रत्येक गोलंदाज {n} षटके | {n} أوفر لكل رامٍ | ہر گیند باز {n} اوور
+k_sc_start_match | Start match | मैच शुरू करें | सामना सुरू करा | ابدأ المباراة | میچ شروع کریں
+k_sc_add_while_scoring | Players are added while scoring: just type their names when asked. | खिलाड़ी स्कोरिंग के दौरान जुड़ते हैं: पूछे जाने पर बस नाम लिखें। | खेळाडू स्कोअरिंग करताना जोडले जातात: विचारल्यावर फक्त नाव लिहा. | يُضاف اللاعبون أثناء التسجيل: اكتب أسماءهم عند الطلب. | کھلاڑی اسکورنگ کے دوران شامل ہوتے ہیں: پوچھے جانے پر بس نام لکھیں۔
+k_sc_rules | Rules | नियम | नियम | القواعد | قواعد
+k_sc_pps | Players per team | हर टीम में खिलाड़ी | प्रत्येक संघातील खेळाडू | عدد لاعبي الفريق | ہر ٹیم میں کھلاڑی
+k_sc_max_overs | Max overs per bowler (blank = no limit) | हर गेंदबाज़ के अधिकतम ओवर (खाली = कोई सीमा नहीं) | प्रत्येक गोलंदाजाची कमाल षटके (रिकामे = मर्यादा नाही) | أقصى أوفرات للرامي (فارغ = بلا حد) | ہر گیند باز کے زیادہ سے زیادہ اوورز (خالی = کوئی حد نہیں)
+k_sc_fo_lead | Follow-on lead | फॉलो-ऑन के लिए बढ़त | फॉलो-ऑनसाठी आघाडी | الفارق المطلوب للمتابعة | فالو آن کے لیے برتری
+k_sc_fo_200 | 200 runs (5-day Test) | 200 रन (5 दिन का टेस्ट) | 200 धावा (5 दिवसांची कसोटी) | 200 ركضة (اختبار 5 أيام) | 200 رنز (5 دن کا ٹیسٹ)
+k_sc_fo_150 | 150 runs (3 / 4-day) | 150 रन (3 / 4 दिन) | 150 धावा (3 / 4 दिवस) | 150 ركضة (3 / 4 أيام) | 150 رنز (3 / 4 دن)
+k_sc_fo_100 | 100 runs (2-day) | 100 रन (2 दिन) | 100 धावा (2 दिवस) | 100 ركضة (يومان) | 100 رنز (2 دن)
+k_sc_no_fo | No follow-on | फॉलो-ऑन नहीं | फॉलो-ऑन नाही | بلا متابعة | فالو آن نہیں
+k_sc_runs_wide | Runs for a wide | वाइड के रन | वाईडच्या धावा | ركضات الكرة العرضية | وائیڈ کے رنز
+k_sc_runs_noball | Runs for a no-ball | नो-बॉल के रन | नो-बॉलच्या धावा | ركضات الكرة الممنوعة | نو بال کے رنز
+k_sc_free_hit | Free hit after no-ball | नो-बॉल के बाद फ्री हिट | नो-बॉलनंतर फ्री हिट | ضربة حرة بعد الكرة الممنوعة | نو بال کے بعد فری ہٹ
+k_sc_match_details | Match details | मैच की जानकारी | सामन्याचा तपशील | تفاصيل المباراة | میچ کی تفصیلات
+k_sc_date | Date | तारीख | तारीख | التاريخ | تاریخ
+k_sc_venue | Venue | मैदान | मैदान | الملعب | میدان
+k_sc_optional | Optional | ज़रूरी नहीं | ऐच्छिक | اختياري | اختیاری
+k_sc_optional_players | Optional: add players before the match (batting order). You can skip this and add players while scoring. | ज़रूरी नहीं: मैच से पहले खिलाड़ी जोड़ें (बल्लेबाज़ी क्रम)। इसे छोड़कर स्कोरिंग के दौरान भी जोड़ सकते हैं। | ऐच्छिक: सामन्याआधी खेळाडू जोडा (फलंदाजीचा क्रम). हे वगळून स्कोअरिंग करताना जोडू शकता. | اختياري: أضف اللاعبين قبل المباراة (ترتيب الضرب). يمكنك تخطي ذلك وإضافتهم أثناء التسجيل. | اختیاری: میچ سے پہلے کھلاڑی شامل کریں (بیٹنگ ترتیب)۔ اسے چھوڑ کر اسکورنگ کے دوران بھی شامل کر سکتے ہیں۔
+
+# ---- scoring screen
+k_sc_change | change | बदलें | बदला | تغيير | بدلیں
+k_sc_striker | Striker | स्ट्राइकर | स्ट्रायकर | الضارب في المواجهة | اسٹرائیکر
+k_sc_non_striker | Non-striker | नॉन-स्ट्राइकर | नॉन-स्ट्रायकर | الضارب في الطرف الآخر | نان اسٹرائیکر
+k_sc_opening_bowler | Opening bowler | पहला गेंदबाज़ | सलामीचा गोलंदाज | الرامي الافتتاحي | پہلا گیند باز
+k_sc_ph_striker | Striker name | स्ट्राइकर का नाम | स्ट्रायकरचे नाव | اسم الضارب في المواجهة | اسٹرائیکر کا نام
+k_sc_ph_non_striker | Non-striker name | नॉन-स्ट्राइकर का नाम | नॉन-स्ट्रायकरचे नाव | اسم الضارب في الطرف الآخر | نان اسٹرائیکر کا نام
+k_sc_ph_opening_bowler | Opening bowler name | पहले गेंदबाज़ का नाम | सलामीच्या गोलंदाजाचे नाव | اسم الرامي الافتتاحي | پہلے گیند باز کا نام
+k_sc_ph_batsman | Type batsman name | बल्लेबाज़ का नाम लिखें | फलंदाजाचे नाव लिहा | اكتب اسم الضارب | بلے باز کا نام لکھیں
+k_sc_ph_bowler | Type bowler name | गेंदबाज़ का नाम लिखें | गोलंदाजाचे नाव लिहा | اكتب اسم الرامي | گیند باز کا نام لکھیں
+k_sc_ph_keeper | Wicketkeeper name | विकेटकीपर का नाम | यष्टिरक्षकाचे नाव | اسم حارس الويكيت | وکٹ کیپر کا نام
+k_sc_ph_fielder | Fielder name | फील्डर का नाम | क्षेत्ररक्षकाचे नाव | اسم اللاعب الدفاعي | فیلڈر کا نام
+k_sc_ph_player | Type player name | खिलाड़ी का नाम लिखें | खेळाडूचे नाव लिहा | اكتب اسم اللاعب | کھلاڑی کا نام لکھیں
+k_sc_openers | {team} innings: openers | {team} की पारी: ओपनर | {team} चा डाव: सलामीवीर | جولة {team}: الافتتاحيون | {team} کی اننگز: اوپنرز
+k_sc_err_same_batters | Striker and non-striker must be different players. | स्ट्राइकर और नॉन-स्ट्राइकर अलग खिलाड़ी होने चाहिए। | स्ट्रायकर आणि नॉन-स्ट्रायकर वेगळे खेळाडू हवेत. | يجب أن يكون الضاربان لاعبين مختلفين. | اسٹرائیکر اور نان اسٹرائیکر الگ کھلاڑی ہونے چاہئیں۔
+k_sc_start_innings | Start innings | पारी शुरू करें | डाव सुरू करा | ابدأ الجولة | اننگز شروع کریں
+k_sc_wide | Wide | वाइड | वाईड | عرضية | وائیڈ
+k_sc_no_ball | No Ball | नो बॉल | नो बॉल | ممنوعة | نو بال
+k_sc_byes | Byes | बाई | बाय | الكرات الفائتة | بائی
+k_sc_leg_byes | Leg Byes | लेग बाई | लेग बाय | الفائتة من الساق | لیگ بائی
+k_sc_wicket | Wicket | विकेट | बळी | ويكيت | وکٹ
+k_sc_err_pick_keeper | Pick the wicketkeeper. | विकेटकीपर चुनें। | यष्टिरक्षक निवडा. | اختر حارس الويكيت. | وکٹ کیپر چنیں۔
+k_sc_err_pick_catcher | Pick the fielder who took the catch. | कैच लेने वाला फील्डर चुनें। | झेल घेणारा क्षेत्ररक्षक निवडा. | اختر اللاعب الذي التقط الكرة. | کیچ لینے والا فیلڈر چنیں۔
+k_sc_rename_title | Change player name | खिलाड़ी का नाम बदलें | खेळाडूचे नाव बदला | تغيير اسم اللاعب | کھلاڑی کا نام بدلیں
+k_sc_rename | Rename | नाम बदलें | नाव बदला | إعادة تسمية | نام بدلیں
+k_sc_already_out | {name} is already out. | {name} पहले ही आउट है। | {name} आधीच बाद आहे. | {name} خرج بالفعل. | {name} پہلے ہی آؤٹ ہے۔
+k_sc_already_batting | {name} is already batting. | {name} पहले से बल्लेबाज़ी कर रहा है। | {name} आधीच फलंदाजी करत आहे. | {name} يضرب بالفعل. | {name} پہلے سے بیٹنگ کر رہا ہے۔
+k_sc_no_overs_left | {name} has no overs left. | {name} के ओवर खत्म हो गए। | {name} ची षटके संपली. | لم يتبقَّ لـ{name} أوفرات. | {name} کے اوورز ختم ہو گئے۔
+k_sc_bowled_last | {name} bowled the last over. | {name} ने पिछला ओवर डाला। | {name} ने मागचे षटक टाकले. | رمى {name} الأوفر السابق. | {name} نے پچھلا اوور کرایا۔
+k_sc_note_bowled_last | bowled the last over | पिछला ओवर डाला | मागचे षटक टाकले | رمى الأوفر السابق | پچھلا اوور کرایا
+k_sc_note_quota | quota finished | कोटा पूरा | कोटा पूर्ण | انتهت حصته | کوٹا پورا
+k_sc_bowler_note | {o} ov · {r} runs · {w} wkts | {o} ओवर · {r} रन · {w} विकेट | {o} षटके · {r} धावा · {w} बळी | {o} أوفر · {r} ركضة · {w} ويكيت | {o} اوور · {r} رنز · {w} وکٹیں
+k_sc_pdf_fail | Could not make the PDF. Open the app once with internet and try again. | PDF नहीं बन पाया। एक बार इंटरनेट के साथ ऐप खोलें और फिर कोशिश करें। | PDF बनू शकली नाही. एकदा इंटरनेटसह अ‍ॅप उघडा आणि पुन्हा प्रयत्न करा. | تعذّر إنشاء PDF. افتح التطبيق مرة مع الإنترنت وحاول مجددًا. | PDF نہیں بن سکا۔ ایک بار انٹرنیٹ کے ساتھ ایپ کھولیں اور دوبارہ کوشش کریں۔
+k_sc_storage_full | Phone storage full: not saved! | फोन की मेमोरी भर गई: सेव नहीं हुआ! | फोनची जागा भरली: जतन झाले नाही! | ذاكرة الهاتف ممتلئة: لم يُحفظ! | فون کی میموری بھر گئی: محفوظ نہیں ہوا!
+k_sc_reason_allout | All out | ऑल आउट | सर्वबाद | خروج الجميع | آل آؤٹ
+k_sc_reason_overs | Overs complete | ओवर पूरे | षटके पूर्ण | اكتملت الأوفرات | اوورز مکمل
+k_sc_reason_declared | Declared | घोषित | घोषित | أُعلنت | ڈکلیئر
+k_sc_reason_target | Target reached | लक्ष्य हासिल | लक्ष्य गाठले | تم بلوغ الهدف | ہدف حاصل
+k_sc_reason_end | Innings closed | पारी समाप्त | डाव संपला | أُغلقت الجولة | اننگز ختم
+k_sc_tap_runs | {what}: now tap the runs | {what}: अब रन दबाएं | {what}: आता धावा दाबा | {what}: اضغط الآن الركضات | {what}: اب رنز دبائیں
+k_sc_tap_runs_w | {what}: now tap the runs completed on this ball | {what}: अब इस गेंद पर पूरे हुए रन दबाएं | {what}: आता या चेंडूवर पूर्ण झालेल्या धावा दाबा | {what}: اضغط الآن الركضات المكتملة في هذه الكرة | {what}: اب اس گیند پر مکمل رنز دبائیں
+k_sc_back_matches | Back to matches | मैचों पर वापस | सामन्यांकडे परत | العودة إلى المباريات | میچوں پر واپس
+k_sc_back_scoring | Back to scoring | स्कोरिंग पर वापस | स्कोअरिंगकडे परत | العودة إلى التسجيل | اسکورنگ پر واپس
+k_sc_inning_1 | {team}, 1st inning | {team}, पहली पारी | {team}, पहिला डाव | {team}، الجولة الأولى | {team}، پہلی اننگز
+k_sc_inning_2 | {team}, 2nd inning | {team}, दूसरी पारी | {team}, दुसरा डाव | {team}، الجولة الثانية | {team}، دوسری اننگز
+k_sc_tap_rename | Tap to change name | नाम बदलने के लिए दबाएं | नाव बदलण्यासाठी दाबा | اضغط لتغيير الاسم | نام بدلنے کے لیے دبائیں
+k_sc_this_over | This over: | इस ओवर में: | या षटकात: | هذا الأوفر: | اس اوور میں:
+k_sc_free_hit_note | Free hit: only run-out type dismissals | फ्री हिट: सिर्फ़ रन आउट जैसे आउट | फ्री हिट: फक्त धावचीतसारखे बाद | ضربة حرة: الإخراج بالركض وما شابهه فقط | فری ہٹ: صرف رن آؤٹ جیسے آؤٹ
+k_sc_extras_for_ball | Extras for this ball | इस गेंद के अतिरिक्त | या चेंडूचे अवांतर | إضافات هذه الكرة | اس گیند کے اضافی
+k_sc_retire | Retire | रिटायर | निवृत्त | انسحاب | ریٹائر
+k_sc_swap | Swap Batsman | बल्लेबाज़ बदलें | फलंदाज बदला | تبديل الضاربين | بلے باز بدلیں
+k_sc_undo | Undo | पीछे लें | पूर्ववत | تراجع | واپس لیں
+k_sc_more_options | More options | और विकल्प | आणखी पर्याय | مزيد من الخيارات | مزید اختیارات
+k_sc_innings_complete | Innings complete | पारी पूरी | डाव पूर्ण | اكتملت الجولة | اننگز مکمل
+k_sc_in_overs | in {n} overs | {n} ओवर में | {n} षटकांत | في {n} أوفر | {n} اوورز میں
+k_sc_can_follow_on | {team} lead by {n} runs. They can enforce the follow-on. | {team} {n} रन से आगे है। वह फॉलो-ऑन दे सकती है। | {team} {n} धावांनी पुढे आहे. ते फॉलो-ऑन देऊ शकतात. | {team} متقدم بفارق {n} ركضة. ويمكنه فرض المتابعة. | {team} {n} رنز سے آگے ہے۔ وہ فالو آن دے سکتی ہے۔
+k_sc_enforce | Enforce follow-on ({team} bat again) | फॉलो-ऑन दें ({team} फिर बल्लेबाज़ी करेगी) | फॉलो-ऑन द्या ({team} पुन्हा फलंदाजी) | فرض المتابعة (يضرب {team} مجددًا) | فالو آن دیں ({team} دوبارہ بیٹنگ کرے گی)
+k_sc_dont_enforce | Don't enforce | फॉलो-ऑन न दें | फॉलो-ऑन देऊ नका | عدم الفرض | فالو آن نہ دیں
+k_sc_start_innings_n | Start innings {n} ({team} bat) | पारी {n} शुरू करें ({team} बल्लेबाज़ी) | डाव {n} सुरू करा ({team} फलंदाजी) | ابدأ الجولة {n} (يضرب {team}) | اننگز {n} شروع کریں ({team} بیٹنگ)
+k_sc_undo_last | Undo last ball | आखिरी गेंद वापस लें | शेवटचा चेंडू पूर्ववत करा | التراجع عن آخر كرة | آخری گیند واپس لیں
+k_sc_download_pdf | Download PDF | PDF डाउनलोड करें | PDF डाउनलोड करा | تنزيل PDF | PDF ڈاؤن لوڈ کریں
+k_sc_cancel_result | Cancel this result | यह नतीजा रद्द करें | हा निकाल रद्द करा | إلغاء هذه النتيجة | یہ نتیجہ منسوخ کریں
+k_sc_new_batsman | New batsman | नया बल्लेबाज़ | नवीन फलंदाज | ضارب جديد | نیا بلے باز
+k_sc_returning | returning | वापस आ रहा है | परत येत आहे | عائد | واپس آ رہا ہے
+k_sc_choose_bowler | Over {n}: choose bowler | ओवर {n}: गेंदबाज़ चुनें | षटक {n}: गोलंदाज निवडा | الأوفر {n}: اختر الرامي | اوور {n}: گیند باز چنیں
+k_sc_no_partnership | No partnership yet. | अभी कोई साझेदारी नहीं। | अद्याप भागीदारी नाही. | لا توجد شراكة بعد. | ابھی کوئی شراکت نہیں۔
+k_sc_wkt | Wkt | विकेट | गडी | ويكيت | وکٹ
+k_sc_batsmen | Batsmen | बल्लेबाज़ | फलंदाज | الضاربان | بلے باز
+k_sc_leg_byes_lc | Leg byes | लेग बाई | लेग बाय | الفائتة من الساق | لیگ بائی
+k_sc_wides | Wides | वाइड | वाईड | العرضيات | وائیڈز
+k_sc_no_balls | No balls | नो बॉल | नो बॉल | الممنوعات | نو بالز
+k_sc_penalty | Penalty | पेनल्टी | दंड | الجزاء | جرمانہ
+k_sc_w_bowled | Bowled | बोल्ड | त्रिफळाचीत | بولد | بولڈ
+k_sc_w_caught | Caught | कैच | झेलबाद | التقاط | کیچ
+k_sc_w_lbw | LBW | एलबीडब्ल्यू | पायचीत | LBW | ایل بی ڈبلیو
+k_sc_w_run_out | Run out | रन आउट | धावचीत | خروج بالركض | رن آؤٹ
+k_sc_w_stumped | Stumped | स्टंप | यष्टिचीत | إخراج بالقفاز | اسٹمپڈ
+k_sc_w_hit_wicket | Hit wicket | हिट विकेट | हिट विकेट | ضرب الويكيت | ہٹ وکٹ
+k_sc_w_obstructing | Obstructing the field | फील्डिंग में बाधा | क्षेत्ररक्षणात अडथळा | عرقلة اللاعبين | فیلڈ میں رکاوٹ
+k_sc_w_handled | Handled the ball | गेंद को हाथ लगाया | चेंडू हाताळला | لمس الكرة باليد | گیند کو ہاتھ لگایا
+k_sc_w_hit_twice | Hit the ball twice | गेंद दो बार मारी | चेंडू दोनदा मारला | ضرب الكرة مرتين | گیند دو بار ماری
+k_sc_who_out | Who is out? | कौन आउट हुआ? | कोण बाद झाले? | من خرج؟ | کون آؤٹ ہوا؟
+k_sc_name_striker | {name} (striker) | {name} (स्ट्राइकर) | {name} (स्ट्रायकर) | {name} (في المواجهة) | {name} (اسٹرائیکر)
+k_sc_name_non_striker | {name} (non-striker) | {name} (नॉन-स्ट्राइकर) | {name} (नॉन-स्ट्रायकर) | {name} (في الطرف الآخر) | {name} (نان اسٹرائیکر)
+k_sc_wicketkeeper | Wicketkeeper | विकेटकीपर | यष्टिरक्षक | حارس الويكيت | وکٹ کیپر
+k_sc_fielder | Fielder | फील्डर | क्षेत्ररक्षक | اللاعب الدفاعي | فیلڈر
+k_sc_fielder_optional | Fielder (optional) | फील्डर (ज़रूरी नहीं) | क्षेत्ररक्षक (ऐच्छिक) | اللاعب الدفاعي (اختياري) | فیلڈر (اختیاری)
+k_sc_note_bowler | bowler | गेंदबाज़ | गोलंदाज | الرامي | گیند باز
+k_sc_runs_before_ro | Runs completed before the run out | रन आउट से पहले पूरे हुए रन | धावचीत होण्यापूर्वी पूर्ण धावा | الركضات المكتملة قبل الخروج | رن آؤٹ سے پہلے مکمل رنز
+k_sc_crossed | Batters had crossed | बल्लेबाज़ क्रॉस कर चुके थे | फलंदाजांनी जागा ओलांडली होती | تبادل الضاربان المواقع | بلے باز کراس کر چکے تھے
+k_sc_confirm_wicket | Confirm wicket | विकेट पक्का करें | बळी निश्चित करा | تأكيد الويكيت | وکٹ کی تصدیق کریں
+k_sc_more | More | और | आणखी | المزيد | مزید
+k_sc_retire_batsman | Retire batsman | बल्लेबाज़ रिटायर करें | फलंदाज निवृत्त करा | انسحاب الضارب | بلے باز ریٹائر کریں
+k_sc_penalty_runs | Penalty runs | पेनल्टी रन | दंडाच्या धावा | ركضات الجزاء | جرمانے کے رنز
+k_sc_retire_a_batter | Retire a batter | किसी बल्लेबाज़ को रिटायर करें | फलंदाज निवृत्त करा | سحب ضارب | کسی بلے باز کو ریٹائر کریں
+k_sc_change_bowler | Change bowler mid-over | ओवर के बीच गेंदबाज़ बदलें | षटकाच्या मध्ये गोलंदाज बदला | تغيير الرامي وسط الأوفر | اوور کے بیچ گیند باز بدلیں
+k_sc_declare_q | Declare the innings? | पारी घोषित करें? | डाव घोषित करायचा? | إعلان الجولة؟ | اننگز ڈکلیئر کریں؟
+k_sc_declare | Declare | घोषित करें | घोषित करा | إعلان | ڈکلیئر کریں
+k_sc_declare_innings | Declare innings | पारी घोषित करें | डाव घोषित करा | إعلان الجولة | اننگز ڈکلیئر کریں
+k_sc_end_innings_q | End this innings now? | यह पारी अभी खत्म करें? | हा डाव आता संपवायचा? | إنهاء هذه الجولة الآن؟ | یہ اننگز ابھی ختم کریں؟
+k_sc_end_draw_msg | The match will be a draw if the target is not reached. | लक्ष्य न मिला तो मैच ड्रॉ होगा। | लक्ष्य न गाठल्यास सामना अनिर्णित होईल. | ستنتهي المباراة بالتعادل إن لم يُبلغ الهدف. | ہدف حاصل نہ ہوا تو میچ ڈرا ہوگا۔
+k_sc_end_rain_msg | For rain or time. The innings closes where it stands. | बारिश या समय के लिए। पारी जहाँ है वहीं खत्म होगी। | पाऊस किंवा वेळेसाठी. डाव आहे तिथेच संपेल. | للمطر أو ضيق الوقت. تنتهي الجولة حيث هي. | بارش یا وقت کے لیے۔ اننگز جہاں ہے وہیں ختم ہوگی۔
+k_sc_end_innings | End innings | पारी खत्म करें | डाव संपवा | إنهاء الجولة | اننگز ختم کریں
+k_sc_end_innings_rain | End innings (time / rain) | पारी खत्म करें (समय / बारिश) | डाव संपवा (वेळ / पाऊस) | إنهاء الجولة (الوقت / المطر) | اننگز ختم کریں (وقت / بارش)
+k_sc_revise_target | Revise target (rain / D-L) | लक्ष्य बदलें (बारिश / D-L) | लक्ष्य बदला (पाऊस / D-L) | تعديل الهدف (المطر / D-L) | ہدف بدلیں (بارش / D-L)
+k_sc_end_match | End match: draw / tie / abandoned / result | मैच खत्म करें: ड्रॉ / टाई / रद्द / नतीजा | सामना संपवा: अनिर्णित / टाय / रद्द / निकाल | إنهاء المباراة: تعادل / تساوٍ / إلغاء / نتيجة | میچ ختم کریں: ڈرا / ٹائی / منسوخ / نتیجہ
+k_sc_penalty_to | Penalty runs to {team} | {team} को पेनल्टी रन | {team} ला दंडाच्या धावा | ركضات جزاء لـ{team} | {team} کو جرمانے کے رنز
+k_sc_add_penalty | Add penalty runs | पेनल्टी रन जोड़ें | दंडाच्या धावा जोडा | إضافة ركضات الجزاء | جرمانے کے رنز شامل کریں
+k_sc_retired_hurt_btn | Retired hurt (can return) | रिटायर्ड हर्ट (लौट सकता है) | दुखापतीमुळे निवृत्त (परत येऊ शकतो) | انسحب مصابًا (يمكنه العودة) | ریٹائرڈ ہرٹ (واپس آ سکتا ہے)
+k_sc_retired_out_btn | Retired out | रिटायर्ड आउट | निवृत्त बाद | انسحب خارجًا | ریٹائرڈ آؤٹ
+k_sc_revised_target | Revised target | नया लक्ष्य | सुधारित लक्ष्य | الهدف المعدّل | نیا ہدف
+k_sc_revised_overs | Revised overs | नए ओवर | सुधारित षटके | الأوفرات المعدّلة | نئے اوورز
+k_sc_result_note | Result note (optional, e.g. "rain stopped play") | नतीजे का नोट (ज़रूरी नहीं, जैसे "बारिश से खेल रुका") | निकालाची नोंद (ऐच्छिक, उदा. "पावसामुळे खेळ थांबला") | ملاحظة النتيجة (اختياري، مثل "أوقف المطر اللعب") | نتیجے کا نوٹ (اختیاری، جیسے "بارش سے کھیل رکا")
+k_sc_draw | Draw | ड्रॉ | अनिर्णित | تعادل | ڈرا
+k_sc_tied | Tied | टाई | टाय | تساوٍ | ٹائی
+k_sc_abandoned | Abandoned / no result | रद्द / कोई नतीजा नहीं | रद्द / निकाल नाही | ملغاة / بلا نتيجة | منسوخ / بے نتیجہ
+
+# ---- scoreboard, share, analysis, player box
+k_sc_yet_to_start | Yet to start | अभी शुरू नहीं | अद्याप सुरू नाही | لم تبدأ بعد | ابھی شروع نہیں
+k_sc_did_not_bat_list | Did not bat: {names} | बल्लेबाज़ी नहीं की: {names} | फलंदाजी केली नाही: {names} | لم يضربوا: {names} | بیٹنگ نہیں کی: {names}
+k_sc_fall_of_wickets | Fall of wickets | विकेट गिरने का क्रम | गडी बाद होण्याचा क्रम | سقوط الويكيتات | وکٹیں گرنے کی ترتیب
+k_sc_scorecard | Scorecard | स्कोरकार्ड | स्कोअरकार्ड | بطاقة النتائج | اسکور کارڈ
+k_sc_share_copied | Scorecard copied. Paste it in WhatsApp or anywhere. | स्कोरकार्ड कॉपी हो गया। WhatsApp या कहीं भी पेस्ट करें। | स्कोअरकार्ड कॉपी झाले. WhatsApp किंवा कुठेही पेस्ट करा. | نُسخت بطاقة النتائج. الصقها في WhatsApp أو أي مكان. | اسکور کارڈ کاپی ہو گیا۔ WhatsApp یا کہیں بھی پیسٹ کریں۔
+k_sc_share_fail | Could not share on this device. | इस डिवाइस पर शेयर नहीं हो पाया। | या डिव्हाइसवर शेअर करता आले नाही. | تعذّرت المشاركة على هذا الجهاز. | اس ڈیوائس پر شیئر نہیں ہو سکا۔
+k_sc_charts_empty | Charts appear once the first ball is bowled. | पहली गेंद होते ही चार्ट दिखेंगे। | पहिला चेंडू टाकल्यावर चार्ट दिसतील. | تظهر الرسوم بعد رمي أول كرة. | پہلی گیند ہوتے ہی چارٹ نظر آئیں گے۔
+k_sc_worm | Worm | वर्म | वर्म | منحنى الركضات | ورم
+k_sc_run_rate | Run rate | रन रेट | धावगती | معدل الركض | رن ریٹ
+k_sc_manhattan | Manhattan | मैनहट्टन | मॅनहॅटन | مانهاتن | مین ہٹن
+k_sc_wicket_at | Wicket at {runs} ({over}) | {runs} पर विकेट ({over}) | {runs} वर गडी बाद ({over}) | ويكيت عند {runs} ({over}) | {runs} پر وکٹ ({over})
+k_sc_wicket_rate | Wicket, run rate {rate} ({over}) | विकेट, रन रेट {rate} ({over}) | गडी बाद, धावगती {rate} ({over}) | ويكيت، معدل الركض {rate} ({over}) | وکٹ، رن ریٹ {rate} ({over})
+k_sc_over_runs | {label}, over {n}: {runs} runs | {label}, ओवर {n}: {runs} रन | {label}, षटक {n}: {runs} धावा | {label}، الأوفر {n}: {runs} ركضة | {label}، اوور {n}: {runs} رنز
+k_sc_red_dots | Red dots: wickets in that over | लाल बिंदु: उस ओवर के विकेट | लाल ठिपके: त्या षटकातील गडी | النقاط الحمراء: الويكيتات في ذلك الأوفر | سرخ نقطے: اس اوور کی وکٹیں
+k_sc_circles | Circles: wickets | गोले: विकेट | वर्तुळे: गडी | الدوائر: الويكيتات | دائرے: وکٹیں
+k_sc_in_this_match | In this match | इस मैच में | या सामन्यात | في هذه المباراة | اس میچ میں
+k_sc_earlier_matches | Earlier matches | पिछले मैच | मागील सामने | مباريات سابقة | پچھلے میچ
+k_sc_add_new | + Add "{name}" | + "{name}" जोड़ें | + "{name}" जोडा | + إضافة "{name}" | + "{name}" شامل کریں
+k_sc_new_player | new player | नया खिलाड़ी | नवीन खेळाडू | لاعب جديد | نیا کھلاڑی
+k_sc_no_match_found | No match | कोई नहीं मिला | काहीही सापडले नाही | لا تطابق | کچھ نہیں ملا
+k_sc_type_to_add | Type a name to add a player | खिलाड़ी जोड़ने के लिए नाम लिखें | खेळाडू जोडण्यासाठी नाव लिहा | اكتب اسمًا لإضافة لاعب | کھلاڑی شامل کرنے کے لیے نام لکھیں

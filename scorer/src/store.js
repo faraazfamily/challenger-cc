@@ -1,3 +1,4 @@
+import { t } from './i18n';
 // Every match lives on this device only (localStorage), like a phone scoring app: no account,
 // no server, works with no network. One key per match keeps each save small, and an index
 // lists them for History.
@@ -42,7 +43,7 @@ export function getMatch(id) {
 export function createMatch(state) {
   const now = new Date().toISOString();
   const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  if (!writeJSON(KEY(id), state)) throw new Error('This phone has no room left to save the match.');
+  if (!writeJSON(KEY(id), state)) throw new Error(t('k_sc_no_room'));
   writeJSON(INDEX, [...index(), { id, archived: false, created_at: now, updated_at: now }]);
   return id;
 }
@@ -106,8 +107,8 @@ export function backupText() {
 // Returns how many were added; throws if the file is not a backup.
 export function restoreText(text) {
   let data;
-  try { data = JSON.parse(text); } catch { throw new Error('That file is not a scorer backup.'); }
-  if (data?.kind !== BACKUP_KIND || !Array.isArray(data.matches)) throw new Error('That file is not a scorer backup.');
+  try { data = JSON.parse(text); } catch { throw new Error(t('k_sc_not_backup')); }
+  if (data?.kind !== BACKUP_KIND || !Array.isArray(data.matches)) throw new Error(t('k_sc_not_backup'));
   const have = new Set(index().map((r) => String(r.id)));
   const rows = [...index()];
   let added = 0;
@@ -116,7 +117,7 @@ export function restoreText(text) {
     if (!ok || have.has(String(r.id))) continue;
     if (!writeJSON(KEY(r.id), r.state)) {
       writeJSON(INDEX, rows); // keep the ones that did fit
-      throw new Error(`This phone ran out of room after ${added} matches.`);
+      throw new Error(t('k_sc_no_room_after', { n: added }));
     }
     rows.push({ id: String(r.id), archived: !!r.archived, created_at: r.created_at || new Date().toISOString(), updated_at: r.updated_at || r.created_at || new Date().toISOString() });
     have.add(String(r.id));

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { progression, inningsLabel } from './engine';
+import { t } from './i18n';
 
 // "Analysis": Worm and Run Rate with both teams on one chart (plus Manhattan).
 // Host team is orange, visitor blue; a team's 2nd innings (Test) is dashed.
@@ -70,19 +71,19 @@ export default function Analysis({ match }) {
     return { ...pr, i, key: i, label: inningsLabel(match, i), color: TEAM_COLORS[inn.team], dashed: nth > 1 };
   }).filter((d) => d.s.opened);
 
-  if (!inns.length) return <div className="card sc-panel">Charts appear once the first ball is bowled.</div>;
+  if (!inns.length) return <div className="card sc-panel">{t('k_sc_charts_empty')}</div>;
 
   const limit = Math.max(...inns.map((d) => d.s.limit || 0));
   const maxX = Math.max(limit, ...inns.map((d) => d.points[d.points.length - 1].x), 1);
   const xTicks = ticks(maxX, 8, true).filter((v) => v <= maxX);
-  const overTitle = (p) => `${Math.floor(p.x)}.${Math.round((p.x % 1) * bpo)} ov`;
+  const overTitle = (p) => t('k_sc_e_ov', { overs: `${Math.floor(p.x)}.${Math.round((p.x % 1) * bpo)}` });
 
   let body;
   if (tab === 'worm') {
     const series = inns.map((d) => ({
       ...d,
       points: d.points.map((p) => ({ x: p.x, y: p.runs })),
-      marks: d.wickets.map((w) => ({ x: w.x, y: w.runs, title: `Wicket at ${w.runs} (${overTitle(w)})` })),
+      marks: d.wickets.map((w) => ({ x: w.x, y: w.runs, title: t('k_sc_wicket_at', { runs: w.runs, over: overTitle(w) }) })),
     }));
     body = <Chart series={series} maxX={maxX} xTicks={xTicks} yTicks={ticks(Math.max(...inns.map((d) => d.s.runs), 10), 5)} />;
   } else if (tab === 'rate') {
@@ -91,7 +92,7 @@ export default function Analysis({ match }) {
       return {
         ...d,
         points,
-        marks: d.wickets.filter((w) => w.x > 0).map((w) => ({ x: w.x, y: lineAt(points, w.x), title: `Wicket, run rate ${(w.runs / w.x).toFixed(2)} (${overTitle(w)})` })),
+        marks: d.wickets.filter((w) => w.x > 0).map((w) => ({ x: w.x, y: lineAt(points, w.x), title: t('k_sc_wicket_rate', { rate: (w.runs / w.x).toFixed(2), over: overTitle(w) }) })),
       };
     });
     const top = Math.max(...series.flatMap((s) => s.points.map((p) => p.y)), 6);
@@ -112,7 +113,7 @@ export default function Analysis({ match }) {
               const wk = d.wickets.filter((w) => w.x > 0 && Math.ceil(w.x - 1e-9) - 1 === o).length;
               return (
                 <g key={`${k}-${o}`}>
-                  <rect x={bx} y={y(r)} width={Math.max(bw - 1, 1)} height={H - B - y(r)} fill={d.color} opacity={d.dashed ? 0.6 : 1} rx="1"><title>{`${d.label}, over ${o + 1}: ${r} runs`}</title></rect>
+                  <rect x={bx} y={y(r)} width={Math.max(bw - 1, 1)} height={H - B - y(r)} fill={d.color} opacity={d.dashed ? 0.6 : 1} rx="1"><title>{t('k_sc_over_runs', { label: d.label, n: o + 1, runs: r })}</title></rect>
                   {Array.from({ length: wk }).map((_, w) => <circle key={w} cx={bx + bw / 2} cy={y(r) - 6 - w * 9} r="3.5" fill="#dc2626" />)}
                 </g>
               );
@@ -126,8 +127,8 @@ export default function Analysis({ match }) {
   return (
     <div className="card sc-analysis">
       <div className="sc-atabs">
-        {[['worm', 'Worm'], ['rate', 'Run rate'], ['bars', 'Manhattan']].map(([k, l]) => (
-          <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
+        {[['worm', 'k_sc_worm'], ['rate', 'k_sc_run_rate'], ['bars', 'k_sc_manhattan']].map(([k, l]) => (
+          <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>
         ))}
       </div>
       <div className="sc-abody">
@@ -136,7 +137,7 @@ export default function Analysis({ match }) {
           {inns.map((d) => (
             <span key={d.key}><i style={{ background: d.color, opacity: d.dashed ? 0.6 : 1 }} />{d.label}</span>
           ))}
-          <span className="sc-small">{tab === 'bars' ? 'Red dots: wickets in that over' : 'Circles: wickets'}</span>
+          <span className="sc-small">{t(tab === 'bars' ? 'k_sc_red_dots' : 'k_sc_circles')}</span>
         </div>
       </div>
     </div>

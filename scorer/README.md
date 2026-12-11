@@ -14,6 +14,12 @@ phone that scores it, and the app opens and scores with no network once visited.
 - **Download PDF / Share.** The PDF uses the usual phone-scorer scorecard layout, so the club
   website's Admin → Upload Scorecard reads it directly.
 
+## Languages
+English, Hindi, Marathi, Arabic and Urdu (Arabic and Urdu right to left), chosen from the "EN" pill.
+The wording lives in the club database (`translations` table, keys `k_sc_...`) and is read from the club
+API, then kept on the phone for offline grounds; English is bundled in `src/en.json`. The scorecard
+PDF is always English so the club website can read it.
+
 ## Run it
 ```bash
 cd scorer

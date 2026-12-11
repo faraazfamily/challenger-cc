@@ -40,25 +40,35 @@ func TestTranslationsComplete(t *testing.T) {
 		}
 	}
 
-	// The website carries the English texts itself, for when the API is slow or offline.
-	const file = "../../frontend/src/en.json"
-	var buf bytes.Buffer
-	enc := json.NewEncoder(&buf)
-	enc.SetEscapeHTML(false)
-	enc.SetIndent("", "  ")
-	if err := enc.Encode(english); err != nil {
-		t.Fatal(err)
-	}
-	if os.Getenv("UPDATE_EN") != "" {
-		if err := os.WriteFile(file, buf.Bytes(), 0o644); err != nil {
+	// Each app carries its English texts itself, for when the API is slow or offline.
+	for _, app := range []struct {
+		file   string
+		scorer bool
+	}{{"../../frontend/src/en.json", false}, {"../../scorer/src/en.json", true}} {
+		part := map[string]string{}
+		for k, v := range english {
+			if strings.HasPrefix(k, "k_sc_") == app.scorer {
+				part[k] = v
+			}
+		}
+		var buf bytes.Buffer
+		enc := json.NewEncoder(&buf)
+		enc.SetEscapeHTML(false)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(part); err != nil {
 			t.Fatal(err)
 		}
-	}
-	got, err := os.ReadFile(file)
-	if err != nil {
-		t.Skip("frontend not here")
-	}
-	if strings.ReplaceAll(string(got), "\r\n", "\n") != buf.String() {
-		t.Error("frontend/src/en.json is out of date: run UPDATE_EN=1 go test ./migrations")
+		if os.Getenv("UPDATE_EN") != "" {
+			if err := os.WriteFile(app.file, buf.Bytes(), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		got, err := os.ReadFile(app.file)
+		if err != nil {
+			t.Skip("apps not here")
+		}
+		if strings.ReplaceAll(string(got), "\r\n", "\n") != buf.String() {
+			t.Errorf("%s is out of date: run UPDATE_EN=1 go test ./migrations", app.file)
+		}
 	}
 }

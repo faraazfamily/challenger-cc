@@ -6,6 +6,7 @@ import { historyItem, teamRecords, playerStats } from './stats';
 import * as store from './store';
 import ScorerSetup from './ScorerSetup';
 import ScorerLive from './ScorerLive';
+import { t, useWords, formatName } from './i18n';
 
 const num = (v, d = 2) => (v === null || v === undefined ? '-' : v.toFixed(d));
 
@@ -13,27 +14,27 @@ function History({ items, archived, setArchived, onOpen, onArchive, onDelete }) 
   return (
     <>
       <div className="sc-hist-bar">
-        <label className="sc-check"><input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> Show archived</label>
+        <label className="sc-check"><input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {t('k_sc_show_archived')}</label>
       </div>
       {items.length === 0 ? (
-        <div className="empty-state">{archived ? 'No archived matches.' : 'No matches yet. Tap "New match" to start scoring.'}</div>
+        <div className="empty-state">{t(archived ? 'k_sc_no_archived' : 'k_sc_no_matches')}</div>
       ) : items.map((h) => (
         <div className="card sc-hist" key={h.id}>
           <button type="button" className="sc-hist-main" onClick={() => onOpen(h)}>
             <div className="sc-hist-top">
               <span className="sc-small">{h.date}{h.venue ? ` · ${h.venue}` : ''}</span>
-              <span className={`sc-badge ${h.done ? 'saved' : 'live'}`}>{h.done ? 'Completed' : 'Live'}</span>
-              <span className="role-tag">{h.format}</span>
+              <span className={`sc-badge ${h.done ? 'saved' : 'live'}`}>{t(h.done ? 'k_sc_completed' : 'k_sc_live')}</span>
+              <span className="role-tag">{formatName(h.format)}</span>
             </div>
-            {h.scores.map((t) => (
-              <div className="sc-hist-team" key={t.name}><span>{t.name}</span><strong>{t.score}</strong></div>
+            {h.scores.map((sc) => (
+              <div className="sc-hist-team" key={sc.name}><span>{sc.name}</span><strong>{sc.score ?? t('k_sc_yet_to_bat')}</strong></div>
             ))}
-            <div className="sc-hist-result">{h.result}</div>
+            <div className="sc-hist-result">{h.result ?? t(h.done ? 'k_sc_match_over' : 'k_sc_in_progress')}</div>
           </button>
           <div className="sc-hist-actions">
-            <button className="btn btn-primary btn-sm" onClick={() => onOpen(h)}>{h.done ? 'View' : 'Resume'}</button>
-            <button className="btn btn-secondary btn-sm" onClick={() => onArchive(h, !archived)}>{archived ? 'Unarchive' : 'Archive'}</button>
-            <button className="btn btn-danger btn-sm" onClick={() => onDelete(h)}>Delete</button>
+            <button className="btn btn-primary btn-sm" onClick={() => onOpen(h)}>{t(h.done ? 'k_sc_view' : 'k_sc_resume')}</button>
+            <button className="btn btn-secondary btn-sm" onClick={() => onArchive(h, !archived)}>{t(archived ? 'k_sc_unarchive' : 'k_sc_archive')}</button>
+            <button className="btn btn-danger btn-sm" onClick={() => onDelete(h)}>{t('k_sc_delete')}</button>
           </div>
         </div>
       ))}
@@ -42,15 +43,15 @@ function History({ items, archived, setArchived, onOpen, onArchive, onDelete }) 
 }
 
 function Teams({ teams, onPick }) {
-  if (!teams.length) return <div className="empty-state">Teams appear here once a match is over.</div>;
+  if (!teams.length) return <div className="empty-state">{t('k_sc_teams_empty')}</div>;
   return (
     <div className="card sc-scroll">
       <table className="sc-sb sc-stats">
-        <thead><tr><th>Team</th><th>M</th><th>W</th><th>L</th><th>T</th><th>D</th><th>NR</th><th>Win %</th></tr></thead>
+        <thead><tr><th>{t('k_sc_team')}</th><th>{t('k_sc_col_m')}</th><th>{t('k_sc_col_w')}</th><th>{t('k_sc_col_l')}</th><th>{t('k_sc_col_t')}</th><th>{t('k_sc_col_d')}</th><th>{t('k_sc_col_nr')}</th><th>{t('k_sc_col_win_pct')}</th></tr></thead>
         <tbody>
-          {teams.map((t) => (
-            <tr key={t.key} className="sc-clickrow" onClick={() => onPick(t)} title="See this team's players">
-              <td><strong>{t.name}</strong></td><td>{t.m}</td><td>{t.w}</td><td>{t.l}</td><td>{t.t}</td><td>{t.d}</td><td>{t.nr}</td><td>{t.pct.toFixed(0)}</td>
+          {teams.map((tm) => (
+            <tr key={tm.key} className="sc-clickrow" onClick={() => onPick(tm)} title={t('k_sc_see_team')}>
+              <td><strong>{tm.name}</strong></td><td>{tm.m}</td><td>{tm.w}</td><td>{tm.l}</td><td>{tm.t}</td><td>{tm.d}</td><td>{tm.nr}</td><td>{tm.pct.toFixed(0)}</td>
             </tr>
           ))}
         </tbody>
@@ -59,7 +60,7 @@ function Teams({ teams, onPick }) {
   );
 }
 
-const STAT_TABS = [['bat', 'Batting'], ['bowl', 'Bowling'], ['field', 'Fielding']];
+const STAT_TABS = [['bat', 'k_sc_batting'], ['bowl', 'k_sc_bowling'], ['field', 'k_sc_fielding']];
 
 function Players({ players, team, setTeam }) {
   const [tab, setTab] = useState('bat');
@@ -78,20 +79,20 @@ function Players({ players, team, setTeam }) {
   return (
     <>
       <div className="sc-atabs sc-stattabs">
-        {STAT_TABS.map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {STAT_TABS.map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>)}
       </div>
       <div className="sc-filters">
-        <input placeholder="Search player" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input placeholder={t('k_sc_search_player')} aria-label={t('k_sc_search_player')} value={q} onChange={(e) => setQ(e.target.value)} />
         <select value={team} onChange={(e) => setTeam(e.target.value)}>
-          <option value="">All teams</option>
-          {teams.map((t) => <option key={t.key} value={t.key}>{t.name}</option>)}
+          <option value="">{t('k_sc_all_teams')}</option>
+          {teams.map((tm) => <option key={tm.key} value={tm.key}>{tm.name}</option>)}
         </select>
       </div>
-      {list.length === 0 ? <div className="empty-state">No {tab === 'bat' ? 'batting' : tab === 'bowl' ? 'bowling' : 'fielding'} records yet.</div> : (
+      {list.length === 0 ? <div className="empty-state">{t(tab === 'bat' ? 'k_sc_no_bat_records' : tab === 'bowl' ? 'k_sc_no_bowl_records' : 'k_sc_no_field_records')}</div> : (
         <div className="card sc-scroll">
           {tab === 'bat' && (
             <table className="sc-sb sc-stats">
-              <thead><tr><th>Player</th><th>M</th><th>Inn</th><th>NO</th><th>Runs</th><th>HS</th><th>Avg</th><th>SR</th><th>30s</th><th>50s</th><th>100s</th><th>4s</th><th>6s</th><th>Ducks</th></tr></thead>
+              <thead><tr><th>{t('k_sc_player')}</th><th>{t('k_sc_col_m')}</th><th>{t('k_sc_col_inn')}</th><th>{t('k_sc_col_no')}</th><th>{t('k_sc_runs')}</th><th>{t('k_sc_col_hs')}</th><th>{t('k_sc_col_avg')}</th><th>SR</th><th>30s</th><th>50s</th><th>100s</th><th>4s</th><th>6s</th><th>{t('k_sc_col_ducks')}</th></tr></thead>
               <tbody>
                 {list.map((p) => { const b = p.bat; return (
                   <tr key={p.key}>{who(p)}<td>{p.matches}</td><td>{b.inns}</td><td>{b.no}</td><td><strong>{b.runs}</strong></td><td>{b.hsText}</td><td>{num(b.avg)}</td><td>{b.sr.toFixed(2)}</td><td>{b.thirties}</td><td>{b.fifties}</td><td>{b.hundreds}</td><td>{b.fours}</td><td>{b.sixes}</td><td>{b.ducks}</td></tr>
@@ -101,7 +102,7 @@ function Players({ players, team, setTeam }) {
           )}
           {tab === 'bowl' && (
             <table className="sc-sb sc-stats">
-              <thead><tr><th>Player</th><th>M</th><th>Inn</th><th>Overs</th><th>Mdns</th><th>Runs</th><th>Wkts</th><th>Best</th><th>Avg</th><th>Econ</th><th>SR</th><th>3W</th><th>5W</th><th>Dots</th><th>Wd</th><th>Nb</th></tr></thead>
+              <thead><tr><th>{t('k_sc_player')}</th><th>{t('k_sc_col_m')}</th><th>{t('k_sc_col_inn')}</th><th>{t('k_sc_overs')}</th><th>{t('k_sc_col_mdns')}</th><th>{t('k_sc_runs')}</th><th>{t('k_sc_col_wkts')}</th><th>{t('k_sc_col_best')}</th><th>{t('k_sc_col_avg')}</th><th>{t('k_sc_col_econ')}</th><th>SR</th><th>3W</th><th>5W</th><th>{t('k_sc_col_dots')}</th><th>Wd</th><th>Nb</th></tr></thead>
               <tbody>
                 {list.map((p) => { const b = p.bowl; return (
                   <tr key={p.key}>{who(p)}<td>{p.matches}</td><td>{b.inns}</td><td>{b.overs}</td><td>{b.maidens}</td><td>{b.runs}</td><td><strong>{b.wk}</strong></td><td>{b.bestText}</td><td>{num(b.avg)}</td><td>{b.econ.toFixed(2)}</td><td>{num(b.sr, 1)}</td><td>{b.three}</td><td>{b.five}</td><td>{b.dots}</td><td>{b.wd}</td><td>{b.nb}</td></tr>
@@ -111,7 +112,7 @@ function Players({ players, team, setTeam }) {
           )}
           {tab === 'field' && (
             <table className="sc-sb sc-stats">
-              <thead><tr><th>Player</th><th>M</th><th>Catches</th><th>Stumpings</th><th>Run outs</th><th>Total</th></tr></thead>
+              <thead><tr><th>{t('k_sc_player')}</th><th>{t('k_sc_col_m')}</th><th>{t('k_sc_catches')}</th><th>{t('k_sc_stumpings')}</th><th>{t('k_sc_run_outs')}</th><th>{t('k_sc_total')}</th></tr></thead>
               <tbody>
                 {list.map((p) => { const f = p.field; return (
                   <tr key={p.key}>{who(p)}<td>{p.matches}</td><td>{f.catches}</td><td>{f.stumpings}</td><td>{f.runOuts}</td><td><strong>{f.total}</strong></td></tr>
@@ -121,15 +122,16 @@ function Players({ players, team, setTeam }) {
           )}
         </div>
       )}
-      <p className="sc-small">Worked out from the matches on this phone (archived matches left out).</p>
+      <p className="sc-small">{t('k_sc_stats_note')}</p>
     </>
   );
 }
 
-const HOME_TABS = [['history', 'History'], ['teams', 'Teams'], ['players', 'Players']];
+const HOME_TABS = [['history', 'k_sc_history'], ['teams', 'k_sc_teams'], ['players', 'k_sc_players']];
 
 export default function Home() {
   const { confirm, toast } = useDialog();
+  const words = useWords(); // history lines are worded in the chosen language: redo them when new words arrive
   // The open screen lives in the URL, so a refresh (or the phone's back button) lands on the
   // same place: sc = home tab, new = setup, match = the match being scored or viewed.
   const [params, setParams] = useQuery();
@@ -153,7 +155,7 @@ export default function Home() {
   const safe = (fn, list) => list.flatMap((r) => { try { return [fn(r)]; } catch { return []; } });
   const rows = useMemo(() => store.listMatches(false), [version]);
   const archivedRows = useMemo(() => (showArchived ? store.listMatches(true) : []), [version, showArchived]);
-  const items = useMemo(() => safe(historyItem, showArchived ? archivedRows : rows), [rows, archivedRows, showArchived]);
+  const items = useMemo(() => safe(historyItem, showArchived ? archivedRows : rows), [rows, archivedRows, showArchived, words]);
   const good = useMemo(() => safe((r) => (historyItem(r), r), rows), [rows]);
   const teams = useMemo(() => teamRecords(good), [good]);
   const players = useMemo(() => playerStats(good), [good]);
@@ -168,14 +170,14 @@ export default function Home() {
   function archive(h, on) {
     store.archiveMatch(h.id, on);
     setVersion((v) => v + 1);
-    toast(on ? 'Match archived' : 'Match back in History', 'success');
+    toast(t(on ? 'k_sc_archived_toast' : 'k_sc_unarchived_toast'), 'success');
   }
 
   async function discard(h) {
-    if (!await confirm({ title: `Delete ${h.title}?`, message: 'The match and its scorecard are removed from this phone. This cannot be undone.', confirmLabel: 'Delete', danger: true })) return;
+    if (!await confirm({ title: t('k_sc_delete_q', { name: h.title }), message: t('k_sc_delete_msg'), confirmLabel: t('k_sc_delete'), danger: true })) return;
     store.deleteMatch(h.id);
     setVersion((v) => v + 1);
-    toast('Match deleted', 'success');
+    toast(t('k_sc_deleted_toast'), 'success');
   }
 
   const exit = () => go({ new: null, adv: null, match: null }, true);
@@ -191,7 +193,7 @@ export default function Home() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    toast('Backup file saved. Keep it in Drive or WhatsApp to move matches to another phone.', 'success', 5000);
+    toast(t('k_sc_backup_saved'), 'success', 5000);
   }
   async function restore(e) {
     const file = e.target.files?.[0];
@@ -200,7 +202,7 @@ export default function Home() {
     try {
       const n = store.restoreText(await file.text());
       setVersion((v) => v + 1);
-      toast(n ? `${n} match${n === 1 ? '' : 'es'} added from the backup` : 'Every match in that backup is already on this phone', 'success');
+      toast(n ? t(n === 1 ? 'k_sc_restored_1' : 'k_sc_restored_n', { n }) : t('k_sc_restored_none'), 'success');
     } catch (err) {
       toast(err.message, 'error', 5000);
     }
@@ -212,8 +214,8 @@ export default function Home() {
       ? <ScorerLive key={matchId} initial={current.state} matchId={matchId} onExit={exit} />
       : (
         <div className="empty-state">
-          <p>This match is not on this phone.</p>
-          <button className="btn btn-secondary" onClick={exit}>Back to History</button>
+          <p>{t('k_sc_not_on_phone')}</p>
+          <button className="btn btn-secondary" onClick={exit}>{t('k_sc_back_history')}</button>
         </div>
       );
   }
@@ -221,11 +223,11 @@ export default function Home() {
   return (
     <div className="sc-home">
       <div className="squad-toolbar">
-        <h3>{showArchived && tab === 'history' ? 'Archived matches' : 'My matches'}</h3>
-        <button className="btn btn-primary btn-icon" onClick={() => go({ new: 1 })}><Plus size={17} aria-hidden="true" /> New match</button>
+        <h3>{t(showArchived && tab === 'history' ? 'k_sc_archived_matches' : 'k_sc_my_matches')}</h3>
+        <button className="btn btn-primary btn-icon" onClick={() => go({ new: 1 })}><Plus size={17} aria-hidden="true" /> {t('k_sc_new_match')}</button>
       </div>
       <div className="sc-atabs sc-hometabs">
-        {HOME_TABS.map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {HOME_TABS.map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>)}
       </div>
       {tab === 'history' && (
         <History items={items} archived={showArchived} setArchived={setShowArchived} onOpen={(h) => go({ match: h.id })} onArchive={archive} onDelete={discard} />
@@ -233,11 +235,11 @@ export default function Home() {
       {tab === 'teams' && <Teams teams={teams} onPick={(t) => { setTeamFilter(t.key); setTab('players'); }} />}
       {tab === 'players' && <Players players={players} team={teamFilter} setTeam={setTeamFilter} />}
       <div className="sc-backup">
-        <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={backup} disabled={!rows.length && !showArchived}><Download size={15} aria-hidden="true" /> Backup</button>
-        <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={() => fileRef.current?.click()}><Upload size={15} aria-hidden="true" /> Restore</button>
+        <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={backup} disabled={!rows.length && !showArchived}><Download size={15} aria-hidden="true" /> {t('k_sc_backup')}</button>
+        <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={() => fileRef.current?.click()}><Upload size={15} aria-hidden="true" /> {t('k_sc_restore')}</button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={restore} />
       </div>
-      <p className="sc-small sc-foot">Matches are saved on this phone only. Use Backup to keep a copy or move them to another phone.</p>
+      <p className="sc-small sc-foot">{t('k_sc_foot')}</p>
     </div>
   );
 }
