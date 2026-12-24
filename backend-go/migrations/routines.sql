@@ -280,6 +280,34 @@ BEGIN
     INSERT INTO scorecards (match_id, pdf_url, raw_text, is_reviewed, content_hash) VALUES (p_match_id, p_pdf_url, p_raw_text, p_is_reviewed, p_content_hash);
 END $$;
 
+-- Scorecards saved by the PDF import (one match each), with the text read from the PDF.
+DROP FUNCTION IF EXISTS fn_scorecards_imported();
+CREATE OR REPLACE FUNCTION fn_scorecards_imported()
+RETURNS TABLE(match_id INT, opponent TEXT, match_date DATE, raw_text TEXT) LANGUAGE sql STABLE AS $$
+    SELECT sc.match_id, m.opponent::text, m.match_date, sc.raw_text
+    FROM scorecards sc JOIN matches m ON m.id = sc.match_id
+    WHERE sc.content_hash IS NOT NULL AND sc.raw_text IS NOT NULL
+    ORDER BY sc.match_id
+$$;
+
+-- Fill in what a re-read of the scorecard found. It never undoes a choice: the ground and the
+-- result line are set only while empty, and a result changes only from No Result to a tie or draw.
+CREATE OR REPLACE PROCEDURE sp_match_reread(p_id INT, p_match_date DATE, p_venue TEXT, p_result TEXT, p_result_note TEXT, INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE matches SET
+        match_date = COALESCE(p_match_date, match_date),
+        venue = COALESCE(NULLIF(venue, ''), p_venue),
+        result = CASE WHEN result = 'No Result' AND p_result IN ('Tied', 'Draw') THEN p_result ELSE result END,
+        result_note = COALESCE(NULLIF(result_note, ''), p_result_note)
+    WHERE id = p_id AND (
+        (p_match_date IS NOT NULL AND match_date IS DISTINCT FROM p_match_date)
+        OR (p_venue IS NOT NULL AND NULLIF(venue, '') IS NULL)
+        OR (result = 'No Result' AND p_result IN ('Tied', 'Draw'))
+        OR (p_result_note IS NOT NULL AND NULLIF(result_note, '') IS NULL));
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+END $$;
+
 CREATE OR REPLACE PROCEDURE sp_scorecard_mark_reviewed(p_match_id INT)
 LANGUAGE plpgsql AS $$
 BEGIN

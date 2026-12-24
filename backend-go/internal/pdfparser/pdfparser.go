@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
+	"unicode"
 
 	"github.com/ledongthuc/pdf"
 )
@@ -15,6 +17,13 @@ type BattingRow struct {
 	BallsFaced int
 	Fours      int
 	Sixes      int
+	Innings    int    // the side's 1st or 2nd innings (always 1 outside two-innings matches)
+	NotOut     bool   // "not out" or "retired hurt"
+	HowOut     string // the dismissal text as printed, "" when the PDF does not give it
+	// Glued text cannot tell "Farhanc Ubaidullah b Salman" (Farhan, caught Ubaidullah) from a
+	// batsman really called "Marc Khan" who was bowled. Name holds the first reading and
+	// GluedName the second; whoever knows the squad picks (see SquadBatsman).
+	GluedName string
 }
 
 type BowlingRow struct {
@@ -23,6 +32,7 @@ type BowlingRow struct {
 	Maidens      int
 	RunsConceded int
 	Wickets      int
+	Innings      int
 }
 
 type Fixture struct {
@@ -33,11 +43,21 @@ type Fixture struct {
 	Winner string
 }
 
+// Meta is what the top of the scorecard says about the match itself.
+type Meta struct {
+	Date       string // "2026-11-16", "" when the PDF has no date
+	Venue      string
+	ResultNote string // the result line, e.g. "Asad won by 20 runs"
+	Tied       bool
+	Drawn      bool
+}
+
 type ParseResult struct {
 	RawText          string
 	SuggestedBatting []BattingRow
 	SuggestedBowling []BowlingRow
 	Fixture          Fixture
+	Meta             Meta
 }
 
 var versusRe = regexp.MustCompile(`([A-Za-z][A-Za-z]*)\s+v/s\s+([A-Za-z][A-Za-z]*)`)
@@ -46,6 +66,10 @@ var chaseWinRe = regexp.MustCompile(`([A-Za-z][A-Za-z]*)\s+need\s+0\s+runs`)
 
 // "Asad won by 12 runs" / "Asad won by 3 wickets": also covers a side that won defending a total.
 var wonByRe = regexp.MustCompile(`([A-Za-z][A-Za-z]*)\s+won\s+by\s`)
+
+// "Asad won" on a line of its own: a result the scorer picked by hand.
+var teamWonRe = regexp.MustCompile(`(?m)([A-Za-z][A-Za-z]*)[ \t]+won[ \t]*\.?[ \t]*$`)
+var dateRe = regexp.MustCompile(`\b(20\d{2}-\d{2}-\d{2})\b`)
 
 // Bowling first: "Name 4.0 0 28 2" or "Name 4 0 28 2 7.00"
 var bowlingLine = regexp.MustCompile(`(?i)^([A-Za-z][A-Za-z .'\-]{1,40}?)\s+(\d{1,2}(?:\.\d)?)\s+(\d{1,2})\s+(\d{1,3})\s+(\d{1,2})(?:\s+\d+(?:\.\d+)?){0,3}\s*$`)
@@ -80,7 +104,11 @@ func Parse(fileBytes []byte, size int64) (*ParseResult, error) {
 		buf.WriteString("\n")
 	}
 
-	rawText := buf.String()
+	return ParseText(buf.String()), nil
+}
+
+// ParseText reads the rows and match details from text already taken out of a scorecard PDF.
+func ParseText(rawText string) *ParseResult {
 	battingRows, bowlingRows := parseLineFormat(rawText)
 	if len(battingRows) == 0 && len(bowlingRows) == 0 {
 		battingRows, bowlingRows = parseGlued(rawText)
@@ -89,10 +117,81 @@ func Parse(fileBytes []byte, size int64) (*ParseResult, error) {
 		battingRows, bowlingRows = parseSpacedLines(rawText)
 	}
 
+	for i := range battingRows {
+		if battingRows[i].Innings < 1 {
+			battingRows[i].Innings = 1
+		}
+	}
+	for i := range bowlingRows {
+		if bowlingRows[i].Innings < 1 {
+			bowlingRows[i].Innings = 1
+		}
+	}
 	return &ParseResult{
 		RawText: rawText, SuggestedBatting: battingRows, SuggestedBowling: bowlingRows,
-		Fixture: ExtractFixture(rawText),
-	}, nil
+		Fixture: ExtractFixture(rawText), Meta: ExtractMeta(rawText),
+	}
+}
+
+// ExtractMeta reads the date, ground and result from the lines above the first batting table.
+// Every part is optional: a PDF that does not print one simply leaves it empty.
+func ExtractMeta(raw string) Meta {
+	var meta Meta
+	head := raw
+	if i := strings.Index(raw, "Batsman"); i >= 0 {
+		head = raw[:i]
+	}
+	if !strings.Contains(head, "\n") {
+		// glued text: no separate lines to take a date, ground or result line from
+		lower := strings.ToLower(head)
+		meta.Tied = strings.Contains(lower, "match tied")
+		meta.Drawn = strings.Contains(lower, "match drawn")
+		return meta
+	}
+	for _, rawLine := range strings.Split(head, "\n") {
+		line := strings.Join(strings.Fields(rawLine), " ")
+		if line == "" {
+			continue
+		}
+		if meta.Date == "" {
+			if loc := dateRe.FindStringIndex(line); loc != nil {
+				if _, err := time.Parse("2006-01-02", line[loc[0]:loc[1]]); err == nil {
+					meta.Date = line[loc[0]:loc[1]]
+					// The ground follows the date after a separator ("2026-11-16 · Eidgah");
+					// text that runs straight on, like a time of day, is not a ground.
+					if rest := strings.TrimSpace(line[loc[1]:]); rest != "" {
+						if first := []rune(rest)[0]; !unicode.IsLetter(first) && !unicode.IsDigit(first) {
+							meta.Venue = cleanVenue(rest)
+						}
+					}
+					continue
+				}
+			}
+		}
+		l := strings.ToLower(line)
+		// The result is a line of its own; a typed note that only mentions a tie is not one.
+		meta.Tied = meta.Tied || l == "match tied"
+		meta.Drawn = meta.Drawn || l == "match drawn"
+		if meta.ResultNote == "" && len(line) <= 120 {
+			if wonByRe.MatchString(line) || teamWonRe.MatchString(line) || l == "match tied" || l == "match drawn" || l == "no result" {
+				meta.ResultNote = line
+			}
+		}
+	}
+	return meta
+}
+
+// cleanVenue drops the separator in front of the ground's name and anything that is not readable text.
+func cleanVenue(s string) string {
+	s = strings.TrimLeftFunc(s, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '(' })
+	s = strings.TrimRightFunc(s, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != ')' })
+	if s == "" || strings.ContainsRune(s, unicode.ReplacementChar) {
+		return ""
+	}
+	if r := []rune(s); len(r) > 150 {
+		s = strings.TrimSpace(string(r[:150]))
+	}
+	return s
 }
 
 // ExtractFixture reads "Ubaidullah v/s Asad" plus each side's total from glued scorecard text.
@@ -102,8 +201,14 @@ func ExtractFixture(raw string) Fixture {
 		fix.SideA, fix.SideB = undouble(m[1]), undouble(m[2])
 	}
 	scores := map[string]string{}
+	// A two-innings match (the scorer prints "2nd innings") shows both of a side's scores.
+	twoInnings := strings.Contains(raw, "\n2nd innings\n")
 	for _, m := range teamScoreRe.FindAllStringSubmatch(raw, -1) {
-		scores[lastCapitalWord(m[1])] = m[2] + " (" + m[3] + ")"
+		team, score := lastCapitalWord(m[1]), m[2]+" ("+m[3]+")"
+		if prev := scores[team]; twoInnings && prev != "" && team != "Total" {
+			score = prev + " & " + score
+		}
+		scores[team] = score
 	}
 	fix.ScoreA = scores[fix.SideA]
 	fix.ScoreB = scores[fix.SideB]
@@ -111,11 +216,20 @@ func ExtractFixture(raw string) Fixture {
 		fix.Winner = undouble(m[1])
 	} else if m := wonByRe.FindStringSubmatch(raw); m != nil {
 		fix.Winner = undouble(m[1])
+	} else if m := teamWonRe.FindStringSubmatch(headOf(raw)); m != nil {
+		fix.Winner = m[1]
 	}
 	return fix
 }
 
-// undouble turns "AsadAsad" into "Asad" when a PDF glues the team name to itself.
+// headOf is the text above the first batting table.
+func headOf(raw string) string {
+	if i := strings.Index(raw, "Batsman"); i >= 0 {
+		return raw[:i]
+	}
+	return raw
+}
+
 func lastCapitalWord(letters string) string {
 	start := 0
 	for i := 0; i < len(letters); i++ {
@@ -129,6 +243,7 @@ func lastCapitalWord(letters string) string {
 	return letters[start:]
 }
 
+// undouble turns "AsadAsad" into "Asad" when a PDF glues the team name to itself.
 func undouble(name string) string {
 	if len(name)%2 == 0 {
 		half := len(name) / 2
@@ -137,6 +252,22 @@ func undouble(name string) string {
 		}
 	}
 	return name
+}
+
+// SquadBatsman picks the reading of a batting row that is on the squad. A glued row can be read
+// two ways (see BattingRow.GluedName); the full name wins when the squad has it.
+func SquadBatsman(row BattingRow, squad []string) (name, how string, ok bool) {
+	if row.GluedName != "" {
+		if s, matched := SquadName(row.GluedName, squad); matched {
+			how = row.HowOut
+			if i := strings.LastIndex(how, " b "); i >= 0 {
+				how = how[i+1:]
+			}
+			return s, how, true
+		}
+	}
+	s, matched := SquadName(row.Name, squad)
+	return s, row.HowOut, matched
 }
 
 // SquadName returns the squad spelling when the scorecard name matches exactly, ignoring case.
@@ -168,6 +299,10 @@ func OurSide(fix Fixture, squad []string) (ours, opponent string, ok bool) {
 // then how they were dismissed, then "R B 4s 6s SR" — and each bowler on
 // a single line ("Name O M R W ER"). Reading that layout directly is far
 // more reliable for this app's PDFs than guessing at glued/spaced text.
+// The scorer's page footer ("Challengers Scorer - page 1 of 2") lands between two rows when a
+// table runs over the page; it is not a batsman.
+var pageFooterRe = regexp.MustCompile(`(?i)-\s*page \d+ of \d+$`)
+
 var battingStatLine = regexp.MustCompile(`^(\d{1,3})\s+(\d{1,3})\s+(\d{1,2})\s+(\d{1,2})\s+\d+\.\d{1,2}$`)
 var bowlingStatLine = regexp.MustCompile(`(?i)^([A-Za-z][A-Za-z .'\-]{1,40}?)\s+(\d{1,2}\.\d)\s+(\d{1,2})\s+(\d{1,3})\s+(\d{1,2})\s+\d+\.\d{1,2}$`)
 
@@ -183,12 +318,22 @@ func parseLineFormat(rawText string) ([]BattingRow, []BowlingRow) {
 	var battingRows []BattingRow
 	var bowlingRows []BowlingRow
 	inBatting, inBowling := false, false
-	pendingName := ""
+	pendingName, pendingHow := "", ""
+	innings := 1 // a two-innings match prints "1st innings" / "2nd innings" above each side's score
 
 	for _, line := range lines {
+		if pageFooterRe.MatchString(line) {
+			continue
+		}
 		switch {
+		case strings.EqualFold(line, "1st innings"):
+			innings, inBatting, inBowling = 1, false, false
+			continue
+		case strings.EqualFold(line, "2nd innings"):
+			innings, inBatting, inBowling = 2, false, false
+			continue
 		case strings.Contains(line, "Batsman") && strings.HasSuffix(line, "SR"):
-			inBatting, inBowling, pendingName = true, false, ""
+			inBatting, inBowling, pendingName, pendingHow = true, false, "", ""
 			continue
 		case strings.Contains(line, "Bowler") && strings.HasSuffix(line, "ER"):
 			inBatting, inBowling = false, true
@@ -205,13 +350,18 @@ func parseLineFormat(rawText string) ([]BattingRow, []BowlingRow) {
 					balls, _ := strconv.Atoi(m[2])
 					fours, _ := strconv.Atoi(m[3])
 					sixes, _ := strconv.Atoi(m[4])
-					battingRows = append(battingRows, BattingRow{Name: pendingName, Runs: runs, BallsFaced: balls, Fours: fours, Sixes: sixes})
+					battingRows = append(battingRows, BattingRow{
+						Name: pendingName, Runs: runs, BallsFaced: balls, Fours: fours, Sixes: sixes,
+						Innings: innings, NotOut: isNotOut(pendingHow), HowOut: pendingHow,
+					})
 				}
-				pendingName = ""
+				pendingName, pendingHow = "", ""
 			} else if pendingName == "" {
-				// First line after a reset is the player's name; the next
-				// line (the dismissal text) is intentionally skipped.
+				// First line after a reset is the player's name.
 				pendingName = cleanName(line)
+			} else if pendingHow == "" {
+				// The line under the name says how the batsman got out, or "not out".
+				pendingHow = line
 			}
 			continue
 		}
@@ -222,11 +372,17 @@ func parseLineFormat(rawText string) ([]BattingRow, []BowlingRow) {
 				maidens, _ := strconv.Atoi(m[3])
 				conceded, _ := strconv.Atoi(m[4])
 				wickets, _ := strconv.Atoi(m[5])
-				bowlingRows = append(bowlingRows, BowlingRow{Name: cleanName(m[1]), Overs: overs, Maidens: maidens, RunsConceded: conceded, Wickets: wickets})
+				bowlingRows = append(bowlingRows, BowlingRow{Name: cleanName(m[1]), Overs: overs, Maidens: maidens, RunsConceded: conceded, Wickets: wickets, Innings: innings})
 			}
 		}
 	}
 	return battingRows, bowlingRows
+}
+
+// A batsman who was not out, or went off hurt, has not lost his wicket.
+func isNotOut(how string) bool {
+	h := strings.ToLower(strings.Join(strings.Fields(how), " "))
+	return h == "not out" || h == "retired hurt"
 }
 
 func parseSpacedLines(rawText string) ([]BattingRow, []BowlingRow) {
@@ -326,9 +482,32 @@ func parseBattingChunk(chunk string) []BattingRow {
 		if !ok || name == "" {
 			continue
 		}
-		rows = append(rows, BattingRow{Name: name, Runs: runs, BallsFaced: balls, Fours: fours, Sixes: sixes})
+		glued := name
+		name, how := unglueDismissal(name, chunk[loc[4]:loc[5]])
+		if glued == name || !gluedCatchRe.MatchString(glued) {
+			glued = ""
+		}
+		rows = append(rows, BattingRow{Name: name, Runs: runs, BallsFaced: balls, Fours: fours, Sixes: sixes, NotOut: isNotOut(how), HowOut: how, GluedName: glued})
 	}
 	return rows
+}
+
+// Glued text runs the batsman's name into how he got out: "Farhanc Ubaidullah b Salman" is
+// Farhan, caught Ubaidullah bowled Salman, but reads as a two-word name bowled by Salman.
+// Likewise "Farhanst Ubaidullah b Salman" (stumped) and "Farhanlbw b Salman".
+var gluedCatchRe = regexp.MustCompile(`^([A-Z][A-Za-z]*[a-z])(c|st) ([A-Z][A-Za-z]+)$`)
+
+func unglueDismissal(name, how string) (string, string) {
+	if !strings.HasPrefix(how, "b ") {
+		return name, how
+	}
+	if m := gluedCatchRe.FindStringSubmatch(name); m != nil {
+		return m[1], m[2] + " " + m[3] + " " + how
+	}
+	if strings.HasSuffix(name, "lbw") && len(name) > 4 {
+		return strings.TrimSuffix(name, "lbw"), "lbw " + how
+	}
+	return name, how
 }
 
 var bowlStartRe = regexp.MustCompile(`([A-Z][A-Za-z]+(?:\s[A-Z][A-Za-z]+)?)\s*(\d{1,2}\.\d)`)

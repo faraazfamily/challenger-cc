@@ -2,6 +2,7 @@ package server
 
 import (
 	"crypto/sha256"
+	"database/sql"
 	"encoding/hex"
 	"io"
 	"net/http"
@@ -186,55 +187,14 @@ func (s *Server) ImportScorecard(c *gin.Context) {
 	if ours == result.Fixture.SideA {
 		ourScore, oppScore = result.Fixture.ScoreA, result.Fixture.ScoreB
 	}
-	matchResult := "No Result"
-	switch result.Fixture.Winner {
-	case ours:
-		matchResult = "Won"
-	case opponent:
-		matchResult = "Lost"
-	}
+	matchResult := resultFor(result, ours, opponent)
 
 	idByName := map[string]int{}
 	for _, p := range squad {
-		if canonical, matched := pdfparser.SquadName(p.Name, squadNames); matched {
-			idByName[strings.ToLower(canonical)] = p.ID
-		}
+		idByName[strings.ToLower(strings.TrimSpace(p.Name))] = p.ID
 	}
-
-	type bat = pdfparser.BattingRow
-	battingSaved := map[int]bat{}
-	var saved []gin.H
-	for _, row := range result.SuggestedBatting {
-		canonical, matched := pdfparser.SquadName(row.Name, squadNames)
-		if !matched {
-			continue
-		}
-		id := idByName[strings.ToLower(canonical)]
-		prev := battingSaved[id]
-		prev.Name = canonical
-		prev.Runs += row.Runs
-		prev.BallsFaced += row.BallsFaced
-		prev.Fours += row.Fours
-		prev.Sixes += row.Sixes
-		battingSaved[id] = prev
-	}
-	type bowl = pdfparser.BowlingRow
-	bowlingSaved := map[int]bowl{}
-	for _, row := range result.SuggestedBowling {
-		canonical, matched := pdfparser.SquadName(row.Name, squadNames)
-		if !matched {
-			continue
-		}
-		id := idByName[strings.ToLower(canonical)]
-		prev := bowlingSaved[id]
-		prev.Name = canonical
-		prev.Overs = addOvers(prev.Overs, row.Overs) // two innings: 3.4 + 2.4 overs is 6.2, not 6.8
-		prev.Maidens += row.Maidens
-		prev.RunsConceded += row.RunsConceded
-		prev.Wickets += row.Wickets
-		bowlingSaved[id] = prev
-	}
-	if len(battingSaved) == 0 && len(bowlingSaved) == 0 {
+	batting, bowling := squadRows(result, squadNames, idByName)
+	if len(batting) == 0 && len(bowling) == 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "None of the names on this scorecard are on the squad."})
 		return
 	}
@@ -252,10 +212,15 @@ func (s *Server) ImportScorecard(c *gin.Context) {
 	}
 	defer tx.Rollback()
 
+	// The date and ground printed on the scorecard; without a date the match is dated today.
+	matchDate := result.Meta.Date
+	if matchDate == "" {
+		matchDate = time.Now().Format("2006-01-02")
+	}
 	var matchID int
 	err = tx.QueryRow(
-		`CALL sp_match_create(NULL, $1, NULL, NULL, $2, $3, $4, NULL, TRUE, NULL)`,
-		opponent, nullify(ourScore), nullify(oppScore), matchResult,
+		`CALL sp_match_create(NULL, $1, $2, $3, $4, $5, $6, $7, TRUE, NULL)`,
+		opponent, matchDate, nullify(result.Meta.Venue), nullify(ourScore), nullify(oppScore), matchResult, nullify(result.Meta.ResultNote),
 	).Scan(&matchID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create match from the PDF"})
@@ -265,37 +230,407 @@ func (s *Server) ImportScorecard(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save scorecard record"})
 		return
 	}
-	for id, row := range battingSaved {
-		if _, err := tx.Exec(`CALL sp_batting_insert($1, $2, 1, $3, $4, $5, $6, true, NULL)`,
-			matchID, id, row.Runs, row.BallsFaced, row.Fours, row.Sixes); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save batting stats"})
-			return
-		}
-		saved = append(saved, gin.H{"name": row.Name, "kind": "batting", "runs": row.Runs, "balls": row.BallsFaced})
-	}
-	for id, row := range bowlingSaved {
-		if _, err := tx.Exec(`CALL sp_bowling_insert($1, $2, 1, $3, $4, $5, $6)`,
-			matchID, id, row.Overs, row.Maidens, row.RunsConceded, row.Wickets); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save bowling stats"})
-			return
-		}
-		saved = append(saved, gin.H{"name": row.Name, "kind": "bowling", "overs": row.Overs, "wickets": row.Wickets})
+	if err := insertStatRows(tx, matchID, batting, bowling); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save match stats"})
+		return
 	}
 	if err := tx.Commit(); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to commit scorecard"})
 		return
 	}
 
+	saved := []gin.H{}
+	for _, row := range batting {
+		saved = append(saved, gin.H{"name": row.Name, "kind": "batting", "runs": row.Runs, "balls": row.Balls, "not_out": !row.IsOut, "innings": row.Innings})
+	}
+	for _, row := range bowling {
+		saved = append(saved, gin.H{"name": row.Name, "kind": "bowling", "overs": row.Overs, "wickets": row.Wickets, "innings": row.Innings})
+	}
 	c.JSON(http.StatusOK, gin.H{
 		"match_id":       matchID,
 		"our_team":       ours,
 		"opponent":       opponent,
 		"result":         matchResult,
+		"result_note":    result.Meta.ResultNote,
 		"our_score":      ourScore,
 		"opponent_score": oppScore,
-		"match_date":     time.Now().Format("2006-01-02"),
+		"match_date":     matchDate,
+		"venue":          result.Meta.Venue,
 		"saved":          saved,
 	})
+}
+
+// resultFor turns what the scorecard says into the club's result for the match.
+func resultFor(result *pdfparser.ParseResult, ours, opponent string) string {
+	switch {
+	case result.Fixture.Winner != "" && result.Fixture.Winner == ours:
+		return "Won"
+	case result.Fixture.Winner != "" && result.Fixture.Winner == opponent:
+		return "Lost"
+	case result.Meta.Tied:
+		return "Tied"
+	case result.Meta.Drawn:
+		return "Draw"
+	}
+	return "No Result"
+}
+
+// One saved line of a player's batting or bowling in one innings.
+type battingStat struct {
+	PlayerID, Innings         int
+	Name                      string
+	Runs, Balls, Fours, Sixes int
+	IsOut                     bool
+	Dismissal                 string
+}
+
+type bowlingStat struct {
+	PlayerID, Innings              int
+	Name                           string
+	Overs                          float64
+	Maidens, RunsConceded, Wickets int
+}
+
+// squadRows keeps the scorecard rows whose name is exactly a squad name: one row per player per
+// innings. If the same name comes up twice in one innings the two rows are added together.
+func squadRows(result *pdfparser.ParseResult, squadNames []string, idByName map[string]int) ([]battingStat, []bowlingStat) {
+	type key struct{ id, innings int }
+	batAt := map[key]int{}
+	var batting []battingStat
+	for _, row := range result.SuggestedBatting {
+		canonical, how, matched := pdfparser.SquadBatsman(row, squadNames)
+		if !matched {
+			continue
+		}
+		id := idByName[strings.ToLower(strings.TrimSpace(canonical))]
+		if row.NotOut && strings.EqualFold(strings.TrimSpace(how), "not out") {
+			how = "Not Out"
+		}
+		k := key{id, row.Innings}
+		i, seen := batAt[k]
+		if !seen {
+			batAt[k] = len(batting)
+			batting = append(batting, battingStat{
+				PlayerID: id, Innings: row.Innings, Name: canonical, Runs: row.Runs, Balls: row.BallsFaced,
+				Fours: row.Fours, Sixes: row.Sixes, IsOut: !row.NotOut, Dismissal: clip(how, 50),
+			})
+			continue
+		}
+		b := &batting[i]
+		b.Runs += row.Runs
+		b.Balls += row.BallsFaced
+		b.Fours += row.Fours
+		b.Sixes += row.Sixes
+		if !row.NotOut && !b.IsOut {
+			b.IsOut, b.Dismissal = true, clip(how, 50)
+		}
+	}
+	bowlAt := map[key]int{}
+	var bowling []bowlingStat
+	for _, row := range result.SuggestedBowling {
+		canonical, matched := pdfparser.SquadName(row.Name, squadNames)
+		if !matched {
+			continue
+		}
+		id := idByName[strings.ToLower(strings.TrimSpace(canonical))]
+		k := key{id, row.Innings}
+		i, seen := bowlAt[k]
+		if !seen {
+			bowlAt[k] = len(bowling)
+			bowling = append(bowling, bowlingStat{
+				PlayerID: id, Innings: row.Innings, Name: canonical, Overs: row.Overs,
+				Maidens: row.Maidens, RunsConceded: row.RunsConceded, Wickets: row.Wickets,
+			})
+			continue
+		}
+		b := &bowling[i]
+		b.Overs = addOvers(b.Overs, row.Overs) // 3.4 + 2.4 overs is 6.2, not 6.8
+		b.Maidens += row.Maidens
+		b.RunsConceded += row.RunsConceded
+		b.Wickets += row.Wickets
+	}
+	return batting, bowling
+}
+
+// clip shortens text to what the column holds.
+func clip(s string, max int) string {
+	s = strings.TrimSpace(s)
+	if r := []rune(s); len(r) > max {
+		return strings.TrimSpace(string(r[:max]))
+	}
+	return s
+}
+
+func insertStatRows(tx *sql.Tx, matchID int, batting []battingStat, bowling []bowlingStat) error {
+	for _, row := range batting {
+		if _, err := tx.Exec(`CALL sp_batting_insert($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+			matchID, row.PlayerID, row.Innings, row.Runs, row.Balls, row.Fours, row.Sixes, row.IsOut, nullify(row.Dismissal)); err != nil {
+			return err
+		}
+	}
+	for _, row := range bowling {
+		if _, err := tx.Exec(`CALL sp_bowling_insert($1, $2, $3, $4, $5, $6, $7)`,
+			matchID, row.PlayerID, row.Innings, row.Overs, row.Maidens, row.RunsConceded, row.Wickets); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// POST /api/scorecards/reread (admin only)
+// Reads the saved text of every imported scorecard again and repairs what older imports left out:
+// the match date and ground, a tie or draw, who was not out, and the innings of a two-innings
+// match. A match whose saved numbers no longer add up to the scorecard (someone changed them, or
+// the squad changed) keeps its stats as they are and is reported back.
+func (s *Server) RereadScorecards(c *gin.Context) {
+	names, err := s.DB.Query(`SELECT * FROM fn_player_names()`)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load players"})
+		return
+	}
+	var squadNames []string
+	idByName := map[string]int{}
+	for names.Next() {
+		var id int
+		var name string
+		if err := names.Scan(&id, &name); err != nil {
+			names.Close()
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to read players"})
+			return
+		}
+		squadNames = append(squadNames, name)
+		idByName[strings.ToLower(strings.TrimSpace(name))] = id
+	}
+	names.Close()
+	if err := names.Err(); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to read players"})
+		return
+	}
+
+	type card struct {
+		matchID   int
+		opponent  string
+		matchDate sql.NullTime
+		rawText   string
+	}
+	rows, err := s.DB.Query(`SELECT * FROM fn_scorecards_imported()`)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load the saved scorecards"})
+		return
+	}
+	var cards []card
+	for rows.Next() {
+		var cd card
+		if err := rows.Scan(&cd.matchID, &cd.opponent, &cd.matchDate, &cd.rawText); err != nil {
+			rows.Close()
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to read the saved scorecards"})
+			return
+		}
+		cards = append(cards, cd)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to read the saved scorecards"})
+		return
+	}
+
+	updated := 0
+	skipped := []gin.H{}
+	for _, cd := range cards {
+		changed, statsKept, date, err := s.rereadOne(cd.matchID, cd.rawText, squadNames, idByName)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to re-read the scorecards"})
+			return
+		}
+		if changed {
+			updated++
+		}
+		if statsKept {
+			var when interface{} = nullableDate(cd.matchDate)
+			if date != "" {
+				when = date
+			}
+			skipped = append(skipped, gin.H{"match_id": cd.matchID, "opponent": cd.opponent, "match_date": when})
+		}
+	}
+	c.JSON(http.StatusOK, gin.H{"checked": len(cards), "updated": updated, "skipped": skipped})
+}
+
+// rereadOne repairs one match from its scorecard text, all or nothing.
+// statsKept is true when the saved stats did not add up to the scorecard and were left alone;
+// date is the match date printed on the scorecard, "" when it has none.
+func (s *Server) rereadOne(matchID int, rawText string, squadNames []string, idByName map[string]int) (changed, statsKept bool, date string, err error) {
+	result := pdfparser.ParseText(rawText)
+	date = result.Meta.Date
+	batting, bowling := squadRows(result, squadNames, idByName)
+
+	tx, err := s.DB.Begin()
+	if err != nil {
+		return false, false, date, err
+	}
+	defer tx.Rollback()
+
+	oldBat, oldBowl, err := savedStatRows(tx, matchID)
+	if err != nil {
+		return false, false, date, err
+	}
+	switch {
+	case sameRows(oldBat, batting) && sameBowlRows(oldBowl, bowling):
+		// already as the scorecard says
+	case sameTotals(oldBat, batting) && sameBowlTotals(oldBowl, bowling):
+		if _, err := tx.Exec(`CALL sp_match_stats_clear($1)`, matchID); err != nil {
+			return false, false, date, err
+		}
+		if err := insertStatRows(tx, matchID, batting, bowling); err != nil {
+			return false, false, date, err
+		}
+		changed = true
+	default:
+		statsKept = true
+	}
+
+	parsedResult := ""
+	if result.Fixture.Winner == "" {
+		if result.Meta.Tied {
+			parsedResult = "Tied"
+		} else if result.Meta.Drawn {
+			parsedResult = "Draw"
+		}
+	}
+	var affected int
+	if err := tx.QueryRow(`CALL sp_match_reread($1, $2, $3, $4, $5, 0)`,
+		matchID, nullify(result.Meta.Date), nullify(result.Meta.Venue), nullify(parsedResult), nullify(result.Meta.ResultNote),
+	).Scan(&affected); err != nil {
+		return false, false, date, err
+	}
+	if affected > 0 {
+		changed = true
+	}
+	if err := tx.Commit(); err != nil {
+		return false, false, date, err
+	}
+	return changed, statsKept, date, nil
+}
+
+func savedStatRows(tx *sql.Tx, matchID int) ([]battingStat, []bowlingStat, error) {
+	var batting []battingStat
+	rows, err := tx.Query(`SELECT * FROM fn_match_batting($1)`, matchID)
+	if err != nil {
+		return nil, nil, err
+	}
+	for rows.Next() {
+		var id int
+		var b battingStat
+		var how sql.NullString
+		if err := rows.Scan(&id, &b.PlayerID, &b.Name, &b.Runs, &b.Balls, &b.Fours, &b.Sixes, &b.IsOut, &how, &b.Innings); err != nil {
+			rows.Close()
+			return nil, nil, err
+		}
+		b.Dismissal = how.String
+		batting = append(batting, b)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, nil, err
+	}
+
+	var bowling []bowlingStat
+	rows, err = tx.Query(`SELECT * FROM fn_match_bowling($1)`, matchID)
+	if err != nil {
+		return nil, nil, err
+	}
+	for rows.Next() {
+		var id int
+		var b bowlingStat
+		if err := rows.Scan(&id, &b.PlayerID, &b.Name, &b.Overs, &b.Maidens, &b.RunsConceded, &b.Wickets, &b.Innings); err != nil {
+			rows.Close()
+			return nil, nil, err
+		}
+		bowling = append(bowling, b)
+	}
+	rows.Close()
+	return batting, bowling, rows.Err()
+}
+
+// sameRows: the saved batting rows are exactly the scorecard's, row for row.
+func sameRows(a, b []battingStat) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	type key struct{ id, innings int }
+	seen := map[key]battingStat{}
+	for _, r := range a {
+		seen[key{r.PlayerID, r.Innings}] = r
+	}
+	for _, r := range b {
+		o, ok := seen[key{r.PlayerID, r.Innings}]
+		if !ok || o.Runs != r.Runs || o.Balls != r.Balls || o.Fours != r.Fours || o.Sixes != r.Sixes || o.IsOut != r.IsOut || o.Dismissal != r.Dismissal {
+			return false
+		}
+	}
+	return true
+}
+
+func sameBowlRows(a, b []bowlingStat) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	type key struct{ id, innings int }
+	seen := map[key]bowlingStat{}
+	for _, r := range a {
+		seen[key{r.PlayerID, r.Innings}] = r
+	}
+	for _, r := range b {
+		o, ok := seen[key{r.PlayerID, r.Innings}]
+		if !ok || oversToBalls(o.Overs) != oversToBalls(r.Overs) || o.Maidens != r.Maidens || o.RunsConceded != r.RunsConceded || o.Wickets != r.Wickets {
+			return false
+		}
+	}
+	return true
+}
+
+// sameTotals: each player's saved batting adds up to what the scorecard gives him. That is how
+// rows saved by an older import look, and what tells them from rows somebody changed.
+func sameTotals(a, b []battingStat) bool {
+	sum := func(rows []battingStat) map[int][4]int {
+		out := map[int][4]int{}
+		for _, r := range rows {
+			t := out[r.PlayerID]
+			out[r.PlayerID] = [4]int{t[0] + r.Runs, t[1] + r.Balls, t[2] + r.Fours, t[3] + r.Sixes}
+		}
+		return out
+	}
+	x, y := sum(a), sum(b)
+	if len(x) != len(y) {
+		return false
+	}
+	for id, v := range x {
+		if w, ok := y[id]; !ok || w != v {
+			return false
+		}
+	}
+	return true
+}
+
+func sameBowlTotals(a, b []bowlingStat) bool {
+	sum := func(rows []bowlingStat) map[int][4]int {
+		out := map[int][4]int{}
+		for _, r := range rows {
+			t := out[r.PlayerID]
+			out[r.PlayerID] = [4]int{t[0] + oversToBalls(r.Overs), t[1] + r.Maidens, t[2] + r.RunsConceded, t[3] + r.Wickets}
+		}
+		return out
+	}
+	x, y := sum(a), sum(b)
+	if len(x) != len(y) {
+		return false
+	}
+	for id, v := range x {
+		if w, ok := y[id]; !ok || w != v {
+			return false
+		}
+	}
+	return true
 }
 
 // GET /api/scorecards/:matchId

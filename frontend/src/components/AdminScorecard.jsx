@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
-import { t, tx } from '../i18n';
+import { t, tx, formatDate } from '../i18n';
 
 export default function AdminScorecard() {
   const [file, setFile] = useState(null);
@@ -12,6 +12,23 @@ export default function AdminScorecard() {
   const [tournaments, setTournaments] = useState([]);
   const [tournamentId, setTournamentId] = useState('');
   const [asked, setAsked] = useState(false);
+  const [rereading, setRereading] = useState(false);
+  const [reread, setReread] = useState(null);
+  const [rereadError, setRereadError] = useState('');
+
+  async function handleReread() {
+    if (rereading) return;
+    setRereadError('');
+    setReread(null);
+    setRereading(true);
+    try {
+      setReread(await api.rereadScorecards());
+    } catch (err) {
+      setRereadError(tx(err.message));
+    } finally {
+      setRereading(false);
+    }
+  }
 
   async function handleUpload(e) {
     e.preventDefault();
@@ -59,7 +76,7 @@ export default function AdminScorecard() {
         opponent_score: result.opponent_score || '',
         result: result.result,
         tournament_id: Number(tournamentId),
-        venue: '',
+        venue: result.venue || '',
       });
       setResult({ ...result, tournament_name: chosen?.name || '' });
       setAsked(true);
@@ -67,6 +84,9 @@ export default function AdminScorecard() {
       setError(tx(err.message));
     }
   }
+
+  // A two-innings match saves a line per innings: say which is which.
+  const twoInnings = (result?.saved || []).some((row) => row.innings > 1);
 
   return (
     <div>
@@ -104,8 +124,10 @@ export default function AdminScorecard() {
       {result && (
         <div className="card" style={{ padding: 20 }}>
           <h3 style={{ marginTop: 0 }}>{result.our_team} {t('k_vs')} {result.opponent}</h3>
-          <p><span className={result.result === 'Won' ? 'badge badge-won' : 'badge badge-lost'}>{tx(result.result)}</span></p>
+          <p><span className={`badge ${result.result === 'Won' ? 'badge-won' : result.result === 'Lost' ? 'badge-lost' : 'badge-upcoming'}`}>{tx(result.result)}</span></p>
           <p>{result.our_score || '—'} {t('k_vs')} {result.opponent_score || '—'}</p>
+          <p style={{ color: '#4b5563' }}>{formatDate(result.match_date)} · {result.venue || t('k_venue_tbd')}</p>
+          {result.result_note && <p style={{ color: '#4b5563' }}>{result.result_note}</p>}
           {!asked && (
             <form onSubmit={linkTournament} className="tournament-ask">
               <p>{t('k_part_of_tournament')}</p>
@@ -124,12 +146,25 @@ export default function AdminScorecard() {
             {(result.saved || []).map((row, i) => (
               <li key={i}>
                 <strong>{row.name}</strong>
-                {row.kind === 'batting' ? ` — ${t('k_saved_bat', row)}` : ` — ${t('k_saved_bowl', row)}`}
+                {row.kind === 'batting' ? ` — ${t('k_saved_bat', row)}${row.not_out ? ' *' : ''}` : ` — ${t('k_saved_bowl', row)}`}
+                {twoInnings && ` · ${t('k_inn')} ${row.innings}`}
               </li>
             ))}
           </ul>
         </div>
       )}
+      <div className="card" style={{ padding: 24, marginTop: 20 }}>
+        <h3 style={{ marginTop: 0 }}>{t('k_reread_title')}</h3>
+        <p style={{ color: '#4b5563', marginTop: 0 }}>{t('k_reread_msg')}</p>
+        <button className="btn btn-secondary" type="button" onClick={handleReread} disabled={rereading}>
+          {t(rereading ? 'k_reread_busy' : 'k_reread_btn')}
+        </button>
+        {rereadError && <div className="error-text" style={{ marginTop: 12 }}>{rereadError}</div>}
+        {reread && <p style={{ marginBottom: 0 }}>{t('k_reread_done', reread)}</p>}
+        {reread?.skipped?.length > 0 && (
+          <p style={{ color: '#4b5563', marginBottom: 0 }}>{t('k_reread_kept', { names: reread.skipped.map((m) => `${m.opponent} (${formatDate(m.match_date)})`).join(', ') })}</p>
+        )}
+      </div>
     </div>
   );
 }

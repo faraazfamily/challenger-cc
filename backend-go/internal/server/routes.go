@@ -58,6 +58,7 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 	r.PUT("/api/matches/:id/stats", auth, s.SaveMatchStats)
 
 	r.POST("/api/scorecards/upload", auth, s.ImportScorecard)
+	r.POST("/api/scorecards/reread", auth, s.RereadScorecards)
 	r.POST("/api/scorecards/:matchId/upload", auth, s.UploadScorecard)
 	r.GET("/api/scorecards/:matchId", s.GetScorecards)
 

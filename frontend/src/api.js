@@ -147,6 +147,8 @@ export const api = {
   // Scorecards
   importScorecard: (formData) =>
     fetch(`${BASE}/api/scorecards/upload`, { method: 'POST', headers: { ...authHeaders() }, body: formData }).then(handle),
+  rereadScorecards: () =>
+    fetch(`${BASE}/api/scorecards/reread`, { method: 'POST', headers: { ...authHeaders() } }).then(handle),
   uploadScorecard: (matchId, formData) =>
     fetch(`${BASE}/api/scorecards/${matchId}/upload`, { method: 'POST', headers: { ...authHeaders() }, body: formData }).then(handle),
 
