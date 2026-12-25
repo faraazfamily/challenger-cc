@@ -144,6 +144,17 @@ export const api = {
   deleteTournament: (id) =>
     fetch(`${BASE}/api/tournaments/${id}`, { method: 'DELETE', headers: { ...authHeaders() } }).then(handle),
 
+  // Tournament points table (pages/Tournaments.jsx, components/AdminPointsTable.jsx)
+  getTournamentTables: () => getCached('/api/tournament-tables'),
+  getTournamentTable: (id) => getCached(`/api/tournaments/${id}/table`),
+  getTournamentTableFresh: (id) => fetch(`${BASE}/api/tournaments/${id}/table`, { cache: 'no-store' }).then(handle),
+  ttWrite: (method, path, payload) =>
+    fetch(`${BASE}/api/${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: payload === undefined ? undefined : JSON.stringify(payload),
+    }).then(handle),
+
   // Matches
   getMatches: () => getCached('/api/matches'),
   getMatch: (id) => getCached(`/api/matches/${id}`),

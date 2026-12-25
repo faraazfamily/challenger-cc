@@ -1,6 +1,7 @@
 import { assetUrl } from './api';
 import { t, tx, formatDate } from './i18n';
 import { drawPower } from './sharePower';
+import { drawTable } from './shareTable';
 
 // Share cards: a 1080 x 1350 picture (the size WhatsApp and Instagram show without cropping)
 // drawn on a canvas in the club's colours, for a player, a match or the record book.
@@ -313,7 +314,7 @@ function drawRecords(k, ctx, { rows, clubName }, crest) {
   k.footer();
 }
 
-const DRAW = { player: drawPlayer, match: drawMatch, records: drawRecords, power: drawPower };
+const DRAW = { player: drawPlayer, match: drawMatch, records: drawRecords, power: drawPower, table: drawTable };
 
 // Every word that will be drawn, so the right font files are loaded for those letters.
 function sampleText(card) {
@@ -321,6 +322,7 @@ function sampleText(card) {
   if (card.player) bits.push(card.player.name, tx(card.player.role), t('k_runs'), t('k_wickets'), t('k_captain'));
   if (card.match) bits.push(card.match.opponent, card.match.result_note, card.match.venue, card.match.tournament_name, tx(card.match.result), t('k_potm'));
   if (card.rows) card.rows.forEach((r) => bits.push(r.label, r.who, r.vs));
+  if (card.table) bits.push(card.title, t('k_tt_team'), t('k_tt_col_pts'), ...card.table.map((r) => r.name));
   return bits.filter(hasText).join(' ').slice(0, 400) || 'A';
 }
 

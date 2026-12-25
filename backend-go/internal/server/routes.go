@@ -69,6 +69,19 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 	r.PUT("/api/tournaments/:id", auth, s.UpdateTournament)
 	r.DELETE("/api/tournaments/:id", auth, s.DeleteTournament)
 
+	// Tournament points table (tournament_table.go): other teams, points rules, other results
+	r.GET("/api/tournament-tables", s.GetTournamentTables)
+	r.GET("/api/tournaments/:id/table", s.GetTournamentTable)
+	r.PUT("/api/tournaments/:id/table-settings", auth, s.SaveTournamentTableSettings)
+	r.POST("/api/tournaments/:id/teams", auth, s.CreateTournamentTeam)
+	r.PUT("/api/tournament-teams/:id", auth, s.RenameTournamentTeam)
+	r.DELETE("/api/tournament-teams/:id", auth, s.DeleteTournamentTeam)
+	r.POST("/api/tournament-teams/:id/aliases", auth, s.CreateTournamentTeamAlias)
+	r.DELETE("/api/tournament-aliases/:id", auth, s.DeleteTournamentTeamAlias)
+	r.POST("/api/tournaments/:id/results", auth, s.CreateTournamentResult)
+	r.PUT("/api/tournament-results/:id", auth, s.UpdateTournamentResult)
+	r.DELETE("/api/tournament-results/:id", auth, s.DeleteTournamentResult)
+
 	r.GET("/api/matches", s.GetMatches)
 	r.GET("/api/matches/:id", s.GetMatch)
 	r.POST("/api/matches", auth, s.CreateMatch)

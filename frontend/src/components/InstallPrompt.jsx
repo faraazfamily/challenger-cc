@@ -51,39 +51,83 @@ function AppGuide({ mode }) {
   );
 }
 
-// The app card on phones, and the steps sheet every Install / Open button opens. The card shows on
-// every phone browser, not only those that fire the install event. "Not now" hides the card for 30
-// days; the same button in the navigation always stays.
+// Phones without the app get a popup that asks to install it (one tap where the browser can
+// install, otherwise the steps for that browser). "Not now" keeps it away for a day. Once the app
+// is on the phone, every visit in the browser shows an "Open in app" bar instead, and one tap
+// goes to the app; closing that bar only lasts for this visit. The navigation keeps its own button.
+const OPEN_HIDE_KEY = 'cc_open_bar_closed';
+const POPUP_DELAY = 1200; // let the page appear first
+const openBarClosed = () => {
+  try { return sessionStorage.getItem(OPEN_HIDE_KEY) === '1'; } catch { return false; }
+};
+
 export default function InstallPrompt() {
   const { canPrompt, guide, runningAsApp, hasApp } = useInstall();
   const [dismissed, setDismissed] = useState(hiddenForNow);
+  const [barClosed, setBarClosed] = useState(openBarClosed);
+  const [ready, setReady] = useState(false);
   const [phone] = useState(isPhone);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), POPUP_DELAY);
+    return () => clearTimeout(timer);
+  }, []);
 
   function dismiss() {
     setDismissed(true);
-    try { localStorage.setItem(HIDE_KEY, String(Date.now() + 30 * 24 * 3600 * 1000)); } catch { /* private mode */ }
+    try { localStorage.setItem(HIDE_KEY, String(Date.now() + 24 * 3600 * 1000)); } catch { /* private mode */ }
   }
 
-  async function act() {
+  function closeBar() {
+    setBarClosed(true);
+    try { sessionStorage.setItem(OPEN_HIDE_KEY, '1'); } catch { /* private mode */ }
+  }
+
+  async function install() {
+    setDismissed(true); // the browser's own prompt or the steps take over; a refusal counts as "not now"
     if (await appAction() === 'dismissed') dismiss();
   }
+
+  const popup = ready && !hasApp && !dismissed && !guide && (phone || canPrompt);
+
+  useEffect(() => {
+    if (!popup) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') dismiss(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [popup]);
 
   if (runningAsApp) return null;
 
   return (
     <>
-      {!dismissed && (phone || canPrompt || hasApp) && (
-        <div className="install-card" role="region" aria-label={t(hasApp ? 'k_open_the_app' : 'k_install_the_app')}>
+      {popup && (
+        <div className="modal-backdrop dlg-backdrop install-pop-backdrop" onClick={dismiss}>
+          <div className="modal-card dlg install-pop" role="dialog" aria-modal="true" aria-labelledby="install-pop-title" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="dlg-x install-pop-x" aria-label={t('k_not_now')} onClick={dismiss}><X size={18} /></button>
+            <img className="install-pop-icon" src="/icon-192.png" alt="" width="76" height="76" />
+            <h3 id="install-pop-title">{t('k_install_the_app')}</h3>
+            <p>{t('k_install_sub')}</p>
+            <button type="button" className="btn btn-primary btn-icon install-pop-go" onClick={install} autoFocus>
+              <Download size={18} aria-hidden="true" />
+              {t('k_install')}
+            </button>
+            <button type="button" className="install-pop-later" onClick={dismiss}>{t('k_not_now')}</button>
+          </div>
+        </div>
+      )}
+      {hasApp && !barClosed && (
+        <div className="install-card" role="region" aria-label={t('k_open_the_app')}>
           <img src="/icon-192.png" alt="" width="44" height="44" />
           <div className="install-text">
-            <strong>{t(hasApp ? 'k_app_installed' : 'k_install_the_app')}</strong>
-            <span>{t(hasApp ? 'k_open_sub' : 'k_install_sub')}</span>
+            <strong>{t('k_app_installed')}</strong>
+            <span>{t('k_open_sub')}</span>
           </div>
-          <button type="button" className="btn btn-primary btn-sm btn-icon" onClick={act}>
-            {hasApp ? <ExternalLink size={15} aria-hidden="true" /> : <Download size={15} aria-hidden="true" />}
-            {t(hasApp ? 'k_open' : 'k_install')}
+          <button type="button" className="btn btn-primary btn-sm btn-icon" onClick={appAction}>
+            <ExternalLink size={15} aria-hidden="true" />
+            {t('k_open')}
           </button>
-          <button type="button" className="install-x" aria-label={t('k_not_now')} onClick={dismiss}><X size={18} /></button>
+          <button type="button" className="install-x" aria-label={t('k_close')} onClick={closeBar}><X size={18} /></button>
         </div>
       )}
       {guide && <AppGuide mode={guide} />}

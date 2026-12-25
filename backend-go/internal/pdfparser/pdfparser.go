@@ -379,10 +379,11 @@ func parseLineFormat(rawText string) ([]BattingRow, []BowlingRow) {
 	return battingRows, bowlingRows
 }
 
-// A batsman who was not out, or went off hurt, has not lost his wicket.
+// A batsman who was not out, went off hurt, or retired at a local run limit ("retired (limit)",
+// a street-cricket rule in the scorer app) has not lost his wicket.
 func isNotOut(how string) bool {
 	h := strings.ToLower(strings.Join(strings.Fields(how), " "))
-	return h == "not out" || h == "retired hurt"
+	return h == "not out" || h == "retired hurt" || h == "retired (limit)"
 }
 
 func parseSpacedLines(rawText string) ([]BattingRow, []BowlingRow) {

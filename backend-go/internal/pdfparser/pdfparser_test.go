@@ -215,3 +215,83 @@ func TestMetaIsNotFooled(t *testing.T) {
 		t.Fatalf("meta = %+v", m)
 	}
 }
+
+// A scorer PDF of a match played with local rules (street / club cricket): the extra
+// "Local rules: ..." lines after the last innings are no batting or bowling row and change
+// nothing else, and a batter who retired at the run limit has not lost his wicket.
+func TestScorerAppLocalRulesLine(t *testing.T) {
+	rules := "Local rules: Last man stands; Retire at 30 runs (may bat again at the end); Wide not bowled again (except last over)\n" +
+		"Local rules: No-ball not bowled again (except last over); No free hit; At most 8 balls an over; First-ball out does not count\n"
+	plain := ParseText(scorerApp)
+	with := ParseText(scorerApp + rules + "Challengers Scorer  -  page 1 of 2\n")
+	if len(with.SuggestedBatting) != len(plain.SuggestedBatting) || len(with.SuggestedBowling) != len(plain.SuggestedBowling) {
+		t.Fatalf("rows changed: %+v / %+v", with.SuggestedBatting, with.SuggestedBowling)
+	}
+	for i := range plain.SuggestedBatting {
+		if with.SuggestedBatting[i] != plain.SuggestedBatting[i] {
+			t.Fatalf("batting[%d] = %+v, want %+v", i, with.SuggestedBatting[i], plain.SuggestedBatting[i])
+		}
+	}
+	for i := range plain.SuggestedBowling {
+		if with.SuggestedBowling[i] != plain.SuggestedBowling[i] {
+			t.Fatalf("bowling[%d] = %+v, want %+v", i, with.SuggestedBowling[i], plain.SuggestedBowling[i])
+		}
+	}
+	if with.Fixture != plain.Fixture || with.Meta != plain.Meta {
+		t.Fatalf("fixture / meta changed: %+v %+v", with.Fixture, with.Meta)
+	}
+
+	// The last innings lost no wicket, so the bowling table is still open when the line comes;
+	// and a rule line right after a batting table must not become a batsman either.
+	open := "Asad v/s Hamid\nCustom · 2 overs · 2026-12-25\nAsad won the toss and opted to Bat first.\nAsad won by 5 runs\nAsad 31-0 (2.0)\nBatsmanRB4s6sSR\n" +
+		"Asad\nretired (limit)\n 30 12 3 2 250.00\nFaraaz\nnot out\n 1 0 0 0 0.00\nExtras (0)b 0, lb 0, wd 0, nb 0, p 0\nTotal 31-0 (2.0)RR 15.50\n" +
+		"BowlerOMRWER\nHamid 1.0 0 20 0 20.00\nShaad 1.0 0 11 0 11.00\n" +
+		"Local rules: Retire at 30 runs; At most 8 balls an over\n"
+	res := ParseText(open)
+	if len(res.SuggestedBatting) != 2 || len(res.SuggestedBowling) != 2 {
+		t.Fatalf("rows = %+v / %+v", res.SuggestedBatting, res.SuggestedBowling)
+	}
+	if b := res.SuggestedBatting[0]; b.Name != "Asad" || b.Runs != 30 || !b.NotOut || b.HowOut != "retired (limit)" {
+		t.Fatalf("retired at the limit = %+v (must be not out)", b)
+	}
+	if res.Fixture.Winner != "Asad" || res.Fixture.ScoreA != "31-0 (2.0)" {
+		t.Fatalf("fixture = %+v", res.Fixture)
+	}
+}
+
+// A scorer PDF of a match where earlier balls were fixed after they were scored: the extra
+// "Corrections: ..." lines after the last innings (and after any "Local rules:" lines) are
+// notes for people. They are no batting or bowling row, whatever numbers and names they hold,
+// and they change nothing else that is read.
+func TestScorerAppCorrectionsLines(t *testing.T) {
+	notes := "Local rules: Last man stands\n" +
+		"Corrections: Asad innings, ball 0.3: 2 changed to 6 at 18:43\n" +
+		"Corrections: Asad innings, ball 1.2: bowler Hamid changed to Shaad, batters swapped at 18:43\n" +
+		"Corrections: Ubaidullah innings, ball 0.2: 1 changed to Wd at 18:44\n" +
+		"Corrections: Ubaidullah innings, ball 0.4: ball removed (was W) at 18:45\n" +
+		"Corrections: Ubaidullah 2nd inns, ball 12.6: ball added (Nb+4) at 09:05\n" +
+		// a long note wrapped onto a second printed line, which again starts with the word
+		"Corrections: Asad innings, ball 1.0: bowler Mohammed Abdul Rahman changed to\n" +
+		"Corrections: Shaad 1.0 0 14 1 14.00\n"
+	plain := ParseText(scorerApp)
+	with := ParseText(scorerApp + notes + "Challengers Scorer  -  page 1 of 2\n")
+	if len(with.SuggestedBatting) != len(plain.SuggestedBatting) || len(with.SuggestedBowling) != len(plain.SuggestedBowling) {
+		t.Fatalf("rows changed: %+v / %+v", with.SuggestedBatting, with.SuggestedBowling)
+	}
+	for i := range plain.SuggestedBatting {
+		if with.SuggestedBatting[i] != plain.SuggestedBatting[i] {
+			t.Fatalf("batting[%d] = %+v, want %+v", i, with.SuggestedBatting[i], plain.SuggestedBatting[i])
+		}
+	}
+	for i := range plain.SuggestedBowling {
+		if with.SuggestedBowling[i] != plain.SuggestedBowling[i] {
+			t.Fatalf("bowling[%d] = %+v, want %+v", i, with.SuggestedBowling[i], plain.SuggestedBowling[i])
+		}
+	}
+	if with.Fixture != plain.Fixture {
+		t.Fatalf("fixture = %+v, want %+v", with.Fixture, plain.Fixture)
+	}
+	if with.Meta != plain.Meta {
+		t.Fatalf("meta = %+v, want %+v", with.Meta, plain.Meta)
+	}
+}

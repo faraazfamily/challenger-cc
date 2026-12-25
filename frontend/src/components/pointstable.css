@@ -1,0 +1,134 @@
+/* Tournament points table: a dark glass card, rows that slide in one after another, the club's
+   own row lit in sky blue with a slow sheen, and a dashed line under the teams that qualify.
+   On a phone the tie / no-result / form columns fold under the team name, so nothing scrolls sideways. */
+
+.tt-card {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 18px; color: #e7eef8;
+  border: 1px solid rgba(59,182,220,0.38);
+  background: radial-gradient(ellipse at 15% -20%, rgba(59,182,220,0.2), transparent 60%), linear-gradient(165deg, rgba(30,42,74,0.96), rgba(14,16,24,0.97));
+  box-shadow: 0 14px 34px rgba(0,0,0,0.3);
+}
+.tt-glow {
+  position: absolute; z-index: -1; inset-block-start: -120px; inset-inline-end: -80px; width: 320px; height: 320px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(103,212,240,0.2), transparent 65%); animation: tt-breathe 7s ease-in-out infinite;
+}
+@keyframes tt-breathe { 0%, 100% { opacity: 0.5; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } }
+
+.tt-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+/* the site's plain tables are white with a navy head: none of that here */
+.tt-table th, .tt-table td {
+  padding: 11px 6px; text-align: center; vertical-align: middle; font-variant-numeric: tabular-nums; white-space: normal;
+  background: transparent; border-bottom: none; text-transform: none; letter-spacing: normal; font-size: inherit; color: inherit;
+}
+.tt-table tr:hover td { background: transparent; }
+.tt-table thead th {
+  padding-block: 10px 8px; font: 700 0.7rem/1.15 var(--font-body); text-transform: uppercase; letter-spacing: 0.5px; color: #9fb3cc;
+  border-bottom: 1px solid rgba(255,255,255,0.12); overflow-wrap: anywhere;
+}
+.tt-table tbody tr { border-bottom: 1px solid rgba(255,255,255,0.07); transition: background 0.2s ease; }
+.tt-table tbody tr:last-child { border-bottom: none; }
+.tt-table tbody tr:hover { background: rgba(255,255,255,0.05); }
+.tt-table .tt-c-pos { width: 44px; padding-inline-start: 12px; }
+.tt-table .tt-c-team { text-align: start; font-weight: 400; }
+.tt-table .tt-c-num { width: 46px; color: #d5e2f0; font-weight: 600; }
+.tt-table .tt-c-pts { width: 58px; }
+.tt-table .tt-c-nrr { width: 84px; }
+.tt-table .tt-c-form { width: 150px; padding-inline-end: 12px; }
+.tt-table [dir="ltr"] { unicode-bidi: isolate; }
+
+.tt-rank {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 9px;
+  font: 800 0.95rem/1 var(--font-display); color: #c9d6e6; background: rgba(255,255,255,0.08);
+}
+.tt-table tr.q .tt-rank { color: #052a18; background: linear-gradient(135deg, #a4efca, #2fbf7a); box-shadow: 0 0 12px rgba(47,191,122,0.35); }
+.tt-table tr.q .tt-c-pos { box-shadow: inset 3px 0 0 #2fbf7a; }
+[dir="rtl"] .tt-table tr.q .tt-c-pos { box-shadow: inset -3px 0 0 #2fbf7a; }
+.tt-table tbody tr.cutline { border-bottom: 2px dashed rgba(47,191,122,0.65); }
+
+.tt-name { display: block; font: 700 1.12rem/1.2 var(--font-display); letter-spacing: 0.3px; color: #fff; overflow-wrap: anywhere; }
+.tt-us {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 2px 8px; border-radius: 999px; max-width: 100%;
+  font: 800 0.62rem/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.5px; color: #071018; background: var(--gold-light); overflow-wrap: anywhere;
+}
+.tt-us svg { flex: none; }
+.tt-sub { display: none; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 5px; }
+.tt-sub small { color: #9fb3cc; font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
+.tt-sub small b { color: #e7eef8; }
+.tt-c-pts strong { font: 800 1.45rem/1 var(--font-display); color: var(--gold-light); }
+.tt-c-nrr span { font-weight: 700; font-size: 0.9rem; color: #c9d6e6; }
+.tt-c-nrr .pos { color: #7be3ad; }
+.tt-c-nrr .neg { color: #ff9d91; }
+
+/* the club's own row */
+.tt-table tbody tr.club { position: relative; background: linear-gradient(90deg, rgba(59,182,220,0.26), rgba(59,182,220,0.1)); }
+.tt-table tbody tr.club:hover { background: linear-gradient(90deg, rgba(59,182,220,0.34), rgba(59,182,220,0.14)); }
+.tt-table tbody tr.club .tt-name { color: var(--gold-light); }
+.tt-table tbody tr.club td, .tt-table tbody tr.club th {
+  background-image: linear-gradient(110deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%); background-size: 300% 100%; background-repeat: no-repeat;
+  background-attachment: local; animation: tt-sheen 5.5s ease-in-out 1.2s infinite;
+}
+@keyframes tt-sheen { 0% { background-position: 150% 0; } 45%, 100% { background-position: -50% 0; } }
+
+/* form dots */
+.tt-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; }
+.tt-form.none { color: #6f8299; }
+.tt-dot {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
+  font: 800 0.62rem/1 var(--font-body); font-style: normal; color: #071018; background: #8fa3bb;
+}
+.tt-dot.w { background: #2fbf7a; }
+.tt-dot.l { background: #ef5a4c; color: #fff; }
+.tt-dot.t { background: #f5b700; }
+.tt-dot.n { background: #8fa3bb; }
+.tt-dot.last { width: 25px; height: 25px; box-shadow: 0 0 0 2px rgba(255,255,255,0.75); }
+
+.tt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 10px 14px; border-top: 1px solid rgba(255,255,255,0.1); color: #9fb3cc; font-size: 0.8rem; font-weight: 600; }
+.tt-legend { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.tt-legend i { flex: none; width: 12px; height: 12px; border-radius: 4px; background: linear-gradient(135deg, #a4efca, #2fbf7a); }
+
+/* home page */
+.tt-home { margin-bottom: 44px; }
+.tt-home-name { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 40px; margin-bottom: 6px; color: #c9d6e6; font-weight: 600; font-size: 0.95rem; }
+.tt-home-name:hover { color: var(--gold-light); }
+.tt-home-name svg { flex: none; color: var(--gold-light); }
+.tt-home-name span { min-width: 0; overflow-wrap: anywhere; }
+
+/* rows come in one after another, then the dots pop */
+html.motion .tt-table tbody tr { animation: tt-row-in 0.5s var(--ease-out) calc(var(--i, 0) * 60ms + 120ms) backwards; }
+html.motion .tt-dot { animation: pop-in 0.4s var(--ease-spring) calc(var(--i, 0) * 60ms + var(--d, 0) * 50ms + 420ms) backwards; }
+html.motion .tt-table tr.q .tt-rank { animation: pop-in 0.5s var(--ease-spring) calc(var(--i, 0) * 60ms + 300ms) backwards; }
+@keyframes tt-row-in { from { opacity: 0; transform: translateX(var(--tt-from, -16px)); } to { opacity: 1; transform: none; } }
+[dir="rtl"] .tt-table tbody tr { --tt-from: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .tt-glow, .tt-table tbody tr.club td, .tt-table tbody tr.club th { animation: none !important; }
+}
+
+@media (max-width: 720px) {
+  .tt-home { margin-bottom: 32px; }
+  .tt-table .tt-wide { display: none; }
+  .tt-sub.tt-narrow { display: flex; }
+  .tt-table th, .tt-table td { padding: 10px 3px; }
+  .tt-table .tt-c-pos { width: 34px; padding-inline-start: 6px; }
+  .tt-table .tt-c-num { width: 30px; font-size: 0.88rem; }
+  .tt-table .tt-c-pts { width: 40px; }
+  .tt-table .tt-c-nrr { width: 60px; padding-inline-end: 6px; }
+  .tt-table thead th { font-size: 0.6rem; letter-spacing: 0; }
+  .tt-name { font-size: 1rem; }
+  .tt-c-pts strong { font-size: 1.25rem; }
+  .tt-c-nrr span { font-size: 0.78rem; }
+  .tt-dot { width: 18px; height: 18px; font-size: 0.55rem; }
+  .tt-dot.last { width: 20px; height: 20px; }
+  .tt-form { gap: 3px; }
+}
+@media (max-width: 360px) {
+  .tt-table .tt-c-pos { width: 30px; padding-inline-start: 4px; }
+  .tt-rank { min-width: 22px; height: 22px; font-size: 0.85rem; }
+  .tt-table .tt-c-num { width: 26px; font-size: 0.82rem; }
+  .tt-table .tt-c-pts { width: 36px; }
+  .tt-table .tt-c-nrr { width: 54px; padding-inline-end: 4px; }
+  .tt-c-nrr span { font-size: 0.72rem; }
+  .tt-name { font-size: 0.95rem; }
+  .tt-dot { width: 14px; height: 14px; font-size: 0.5rem; }
+  .tt-dot.last { width: 16px; height: 16px; box-shadow: 0 0 0 1px rgba(255,255,255,0.75); }
+  .tt-form { gap: 2px; }
+}

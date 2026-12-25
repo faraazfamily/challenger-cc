@@ -249,6 +249,30 @@ func TestParseLiveSnapshot(t *testing.T) {
 		t.Errorf("name changed: %q", snap.Innings[0].Bat[0].Name)
 	}
 
+	// Local rules: left out by a normal match; up to 8 short names; nothing else.
+	if snap.Rules != nil {
+		t.Errorf("a snapshot without rules got some: %q", snap.Rules)
+	}
+	m = liveSample()
+	m["rules"] = []any{"Last man stands", " Retire at 30 runs\n"}
+	snap, problem = parseLiveSnapshot(raw(m))
+	if problem != "" || len(snap.Rules) != 2 || snap.Rules[1] != "Retire at 30 runs" {
+		t.Errorf("rules not read: %q %q", problem, snap.Rules)
+	}
+	if stored, _ := json.Marshal(snap); !strings.Contains(string(stored), `"rules":["Last man stands","Retire at 30 runs"]`) {
+		t.Errorf("rules not stored: %s", stored)
+	}
+	for name, bad := range map[string]any{
+		"nine rules": []any{"a", "b", "c", "d", "e", "f", "g", "h", "i"}, "an empty rule": []any{""}, "a long rule": []any{strings.Repeat("x", 81)},
+		"a number": []any{7}, "not a list": "Last man stands",
+	} {
+		m = liveSample()
+		m["rules"] = bad
+		if _, problem := parseLiveSnapshot(raw(m)); problem != errLiveBad {
+			t.Errorf("rules with %s: got %q, want %q", name, problem, errLiveBad)
+		}
+	}
+
 	// 60 letters of any script fit a name; 61 do not.
 	m = liveSample()
 	m["teams"] = []any{strings.Repeat("क", 60), "B"}

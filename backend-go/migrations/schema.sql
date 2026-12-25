@@ -217,3 +217,48 @@ CREATE TABLE IF NOT EXISTS live_feeds (
     pushed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     ended_at TIMESTAMPTZ
 );
+
+-- ===== Tournament points table (internal/server/pointstable.go, tournament_table.go) =====
+-- The club's own games come from the matches table. These hold what a real table needs on top:
+-- the other teams, the points rules and the games between two other teams. Everything goes with
+-- its tournament.
+CREATE TABLE IF NOT EXISTS tournament_table_settings (
+    tournament_id INT PRIMARY KEY REFERENCES tournaments(id) ON DELETE CASCADE,
+    pts_win INT NOT NULL DEFAULT 2,
+    pts_tie INT NOT NULL DEFAULT 1,
+    pts_nr INT NOT NULL DEFAULT 1,
+    pts_loss INT NOT NULL DEFAULT 0,
+    overs_limit INT,                -- overs per innings, for the all-out rule of net run rate; NULL = not set
+    qualify_n INT                   -- the top N teams qualify; NULL = no line
+);
+-- The other teams (the club itself is never stored: it is always in the table).
+CREATE TABLE IF NOT EXISTS tournament_teams (
+    id SERIAL PRIMARY KEY,
+    tournament_id INT NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_tournament_teams_tournament ON tournament_teams(tournament_id);
+-- "This opponent spelling is that team": another way a team is written in the club's matches.
+CREATE TABLE IF NOT EXISTS tournament_team_aliases (
+    id SERIAL PRIMARY KEY,
+    team_id INT NOT NULL REFERENCES tournament_teams(id) ON DELETE CASCADE,
+    alias TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_tournament_team_aliases_team ON tournament_team_aliases(team_id);
+-- Games between two other teams, typed by the admin. Score lines as the site writes them:
+-- "120-4 (20.0)". result: 'A' / 'B' = that team won, 'Tie', 'NR' = no result.
+-- A team with results cannot be deleted (sp_tt_team_delete refuses); deleting the tournament
+-- takes teams and results together.
+CREATE TABLE IF NOT EXISTS tournament_results (
+    id SERIAL PRIMARY KEY,
+    tournament_id INT NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+    team_a INT NOT NULL REFERENCES tournament_teams(id),
+    team_b INT NOT NULL REFERENCES tournament_teams(id),
+    match_date DATE NOT NULL,
+    score_a TEXT,
+    score_b TEXT,
+    result TEXT NOT NULL CHECK (result IN ('A','B','Tie','NR')),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_tournament_results_tournament ON tournament_results(tournament_id);

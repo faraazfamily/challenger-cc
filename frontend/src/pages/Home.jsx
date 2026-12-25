@@ -6,6 +6,7 @@ import PlayerCard from '../components/PlayerCard';
 import NextMatch from '../components/NextMatch';
 import MilestoneWatch from '../components/MilestoneWatch';
 import LastMatchStar from '../components/MatchStar';
+import { HomePointsTable } from '../components/PointsTable';
 import { NoticeStrip, ClubContact, SponsorStrip } from '../components/ClubStrips';
 import LiveStrip from '../components/LiveStrip';
 import { SkeletonCards, EmptyState } from '../components/Feedback';
@@ -95,6 +96,8 @@ export default function Home() {
             </div>
           </>
         )}
+
+        <HomePointsTable />
 
         <LastMatchStar />
 

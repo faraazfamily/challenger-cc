@@ -1024,3 +1024,191 @@ BEGIN
     DELETE FROM live_feeds WHERE id = p_id;
     GET DIAGNOSTICS p_affected = ROW_COUNT;
 END $$;
+
+-- ===================================================================== tournament points table
+-- (internal/server/tournament_table.go; the arithmetic is in pointstable.go)
+
+-- The tournament with its points rules. No settings row yet = the usual 2 / 1 / 1 / 0.
+CREATE OR REPLACE FUNCTION fn_tt_tournament(p_id INT)
+RETURNS TABLE(id INT, name TEXT, year INT, start_date DATE, end_date DATE,
+              pts_win INT, pts_tie INT, pts_nr INT, pts_loss INT, overs_limit INT, qualify_n INT)
+LANGUAGE sql STABLE AS $$
+    SELECT t.id, t.name::text, t.year, t.start_date, t.end_date,
+           COALESCE(s.pts_win, 2), COALESCE(s.pts_tie, 1), COALESCE(s.pts_nr, 1), COALESCE(s.pts_loss, 0),
+           s.overs_limit, s.qualify_n
+    FROM tournaments t LEFT JOIN tournament_table_settings s ON s.tournament_id = t.id
+    WHERE t.id = p_id
+$$;
+
+-- Tournaments that have a table (at least one other team was added), newest first.
+CREATE OR REPLACE FUNCTION fn_tt_tables()
+RETURNS TABLE(id INT, name TEXT, year INT, start_date DATE, end_date DATE, teams INT) LANGUAGE sql STABLE AS $$
+    SELECT t.id, t.name::text, t.year, t.start_date, t.end_date,
+           (SELECT COUNT(*)::int FROM tournament_teams tt WHERE tt.tournament_id = t.id) + 1
+    FROM tournaments t
+    WHERE EXISTS (SELECT 1 FROM tournament_teams tt WHERE tt.tournament_id = t.id)
+    ORDER BY COALESCE(t.start_date, CASE WHEN t.year BETWEEN 1 AND 9999 THEN make_date(t.year, 1, 1) END) DESC NULLS LAST, t.id DESC
+$$;
+
+CREATE OR REPLACE FUNCTION fn_tt_teams(p_tournament INT)
+RETURNS TABLE(id INT, name TEXT) LANGUAGE sql STABLE AS $$
+    SELECT tt.id, tt.name FROM tournament_teams tt WHERE tt.tournament_id = p_tournament ORDER BY tt.id
+$$;
+
+CREATE OR REPLACE FUNCTION fn_tt_aliases(p_tournament INT)
+RETURNS TABLE(id INT, team_id INT, alias TEXT) LANGUAGE sql STABLE AS $$
+    SELECT a.id, a.team_id, a.alias
+    FROM tournament_team_aliases a JOIN tournament_teams tt ON tt.id = a.team_id
+    WHERE tt.tournament_id = p_tournament ORDER BY a.id
+$$;
+
+CREATE OR REPLACE FUNCTION fn_tt_results(p_tournament INT)
+RETURNS TABLE(id INT, team_a INT, team_b INT, match_date DATE, score_a TEXT, score_b TEXT, result TEXT) LANGUAGE sql STABLE AS $$
+    SELECT r.id, r.team_a, r.team_b, r.match_date, r.score_a, r.score_b, r.result
+    FROM tournament_results r WHERE r.tournament_id = p_tournament ORDER BY r.match_date, r.id
+$$;
+
+-- The club's own matches of the tournament: played ones for the table, fixtures for the list.
+CREATE OR REPLACE FUNCTION fn_tt_matches(p_tournament INT)
+RETURNS TABLE(id INT, opponent TEXT, match_date DATE, venue TEXT, our_score TEXT, opponent_score TEXT,
+              result TEXT, in_records BOOLEAN, match_time TEXT) LANGUAGE sql STABLE AS $$
+    SELECT m.id, m.opponent::text, m.match_date, m.venue::text, m.our_score::text, m.opponent_score::text,
+           COALESCE(m.result, 'Upcoming')::text, COALESCE(m.in_records, TRUE), m.match_time::text
+    FROM matches m WHERE m.tournament_id = p_tournament ORDER BY m.match_date, m.id
+$$;
+
+-- p_affected 0: no such tournament.
+CREATE OR REPLACE PROCEDURE sp_tt_settings_save(p_tournament INT, p_win INT, p_tie INT, p_nr INT, p_loss INT,
+    p_overs INT, p_qualify INT, INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM tournaments WHERE id = p_tournament) THEN
+        p_affected := 0;
+        RETURN;
+    END IF;
+    INSERT INTO tournament_table_settings (tournament_id, pts_win, pts_tie, pts_nr, pts_loss, overs_limit, qualify_n)
+    VALUES (p_tournament, p_win, p_tie, p_nr, p_loss, p_overs, p_qualify)
+    ON CONFLICT (tournament_id) DO UPDATE SET pts_win = EXCLUDED.pts_win, pts_tie = EXCLUDED.pts_tie, pts_nr = EXCLUDED.pts_nr,
+        pts_loss = EXCLUDED.pts_loss, overs_limit = EXCLUDED.overs_limit, qualify_n = EXCLUDED.qualify_n;
+    p_affected := 1;
+END $$;
+
+-- Is this name, in any letter case, already a team or another spelling of one in the tournament?
+-- p_skip_team leaves one team's own name out (for renaming it).
+CREATE OR REPLACE FUNCTION fn_tt_name_taken(p_tournament INT, p_name TEXT, p_skip_team INT)
+RETURNS BOOLEAN LANGUAGE sql STABLE AS $$
+    SELECT EXISTS (SELECT 1 FROM tournament_teams tt
+                   WHERE tt.tournament_id = p_tournament AND tt.id IS DISTINCT FROM p_skip_team AND lower(tt.name) = lower(p_name))
+        OR EXISTS (SELECT 1 FROM tournament_team_aliases a JOIN tournament_teams tt ON tt.id = a.team_id
+                   WHERE tt.tournament_id = p_tournament AND lower(a.alias) = lower(p_name))
+$$;
+
+-- p_id 0: no such tournament; -1: the name is taken; -2: the tournament is full (p_max teams).
+CREATE OR REPLACE PROCEDURE sp_tt_team_create(p_tournament INT, p_name TEXT, p_max INT, INOUT p_id INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM tournaments WHERE id = p_tournament) THEN
+        p_id := 0;
+    ELSIF fn_tt_name_taken(p_tournament, p_name, NULL) THEN
+        p_id := -1;
+    ELSIF (SELECT COUNT(*) FROM tournament_teams WHERE tournament_id = p_tournament) >= p_max THEN
+        p_id := -2;
+    ELSE
+        INSERT INTO tournament_teams (tournament_id, name) VALUES (p_tournament, p_name) RETURNING id INTO p_id;
+    END IF;
+END $$;
+
+-- p_result 1: renamed; 0: no such team; -1: the name is taken.
+CREATE OR REPLACE PROCEDURE sp_tt_team_rename(p_id INT, p_name TEXT, INOUT p_result INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+DECLARE v_tournament INT;
+BEGIN
+    SELECT tournament_id INTO v_tournament FROM tournament_teams WHERE id = p_id;
+    IF v_tournament IS NULL THEN
+        p_result := 0;
+    ELSIF fn_tt_name_taken(v_tournament, p_name, p_id) THEN
+        p_result := -1;
+    ELSE
+        UPDATE tournament_teams SET name = p_name WHERE id = p_id;
+        p_result := 1;
+    END IF;
+END $$;
+
+-- p_result 1: deleted (its other spellings go with it); 0: no such team; -1: it has results.
+CREATE OR REPLACE PROCEDURE sp_tt_team_delete(p_id INT, INOUT p_result INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM tournament_teams WHERE id = p_id) THEN
+        p_result := 0;
+    ELSIF EXISTS (SELECT 1 FROM tournament_results WHERE team_a = p_id OR team_b = p_id) THEN
+        p_result := -1;
+    ELSE
+        DELETE FROM tournament_teams WHERE id = p_id;
+        p_result := 1;
+    END IF;
+END $$;
+
+-- p_id 0: no such team; -1: the spelling is taken.
+CREATE OR REPLACE PROCEDURE sp_tt_alias_create(p_team INT, p_alias TEXT, INOUT p_id INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+DECLARE v_tournament INT;
+BEGIN
+    SELECT tournament_id INTO v_tournament FROM tournament_teams WHERE id = p_team;
+    IF v_tournament IS NULL THEN
+        p_id := 0;
+    ELSIF fn_tt_name_taken(v_tournament, p_alias, NULL) THEN
+        p_id := -1;
+    ELSE
+        INSERT INTO tournament_team_aliases (team_id, alias) VALUES (p_team, p_alias) RETURNING id INTO p_id;
+    END IF;
+END $$;
+
+CREATE OR REPLACE PROCEDURE sp_tt_alias_delete(p_id INT, INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    DELETE FROM tournament_team_aliases WHERE id = p_id;
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+END $$;
+
+-- p_id 0: a team is not of this tournament (or there is no such tournament); -2: full (p_max results).
+CREATE OR REPLACE PROCEDURE sp_tt_result_create(p_tournament INT, p_team_a INT, p_team_b INT, p_match_date DATE,
+    p_score_a TEXT, p_score_b TEXT, p_result TEXT, p_max INT, INOUT p_id INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    IF p_team_a = p_team_b
+       OR (SELECT COUNT(*) FROM tournament_teams WHERE tournament_id = p_tournament AND id IN (p_team_a, p_team_b)) <> 2 THEN
+        p_id := 0;
+    ELSIF (SELECT COUNT(*) FROM tournament_results WHERE tournament_id = p_tournament) >= p_max THEN
+        p_id := -2;
+    ELSE
+        INSERT INTO tournament_results (tournament_id, team_a, team_b, match_date, score_a, score_b, result)
+        VALUES (p_tournament, p_team_a, p_team_b, p_match_date, p_score_a, p_score_b, p_result) RETURNING id INTO p_id;
+    END IF;
+END $$;
+
+-- p_result 1: saved; 0: no such result; -1: a team is not of its tournament.
+CREATE OR REPLACE PROCEDURE sp_tt_result_update(p_id INT, p_team_a INT, p_team_b INT, p_match_date DATE,
+    p_score_a TEXT, p_score_b TEXT, p_result_code TEXT, INOUT p_result INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+DECLARE v_tournament INT;
+BEGIN
+    SELECT tournament_id INTO v_tournament FROM tournament_results WHERE id = p_id;
+    IF v_tournament IS NULL THEN
+        p_result := 0;
+    ELSIF p_team_a = p_team_b
+       OR (SELECT COUNT(*) FROM tournament_teams WHERE tournament_id = v_tournament AND id IN (p_team_a, p_team_b)) <> 2 THEN
+        p_result := -1;
+    ELSE
+        UPDATE tournament_results SET team_a = p_team_a, team_b = p_team_b, match_date = p_match_date,
+               score_a = p_score_a, score_b = p_score_b, result = p_result_code
+        WHERE id = p_id;
+        p_result := 1;
+    END IF;
+END $$;
+
+CREATE OR REPLACE PROCEDURE sp_tt_result_delete(p_id INT, INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    DELETE FROM tournament_results WHERE id = p_id;
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+END $$;

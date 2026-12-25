@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Home, Users, CalendarDays, Trophy, Award, Medal, Swords, ShieldCheck, LogIn, Menu, X, Download, ExternalLink } from 'lucide-react';
+import { Home, Users, CalendarDays, Trophy, Award, Medal, ListOrdered, Swords, ShieldCheck, LogIn, Menu, X, Download, ExternalLink } from 'lucide-react';
 import { isLoggedIn } from '../api';
 import { appAction, useInstall } from '../install';
 import { t } from '../i18n';
@@ -28,6 +28,7 @@ export default function Navbar() {
     ['/leaderboard', t('k_leaderboard'), Trophy],
     ['/records', t('k_records'), Award],
     ['/awards', t('k_aw_nav'), Medal],
+    ['/tournaments', t('k_tt_nav'), ListOrdered],
     ['/compare', t('k_comparison'), Swords],
     isLoggedIn() ? ['/admin', t('k_admin'), ShieldCheck] : ['/login', t('k_admin_login'), LogIn],
   ];

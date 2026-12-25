@@ -58,6 +58,8 @@ const (
 	maxLiveOver    = 40 // balls of the current over (wides and no-balls make it long)
 	maxLiveRecent  = 12
 	maxLiveNumber  = 99999
+	maxLiveRules   = 8  // local rules that are on in the match
+	maxLiveRule    = 80 // "Retire at 30 runs (may bat again at the end)"
 
 	errLiveCode     = "Live scoring is off, or the code is wrong."
 	errLiveTooMany  = "Too many tries. Please wait 10 minutes."
@@ -229,6 +231,9 @@ type liveSnapshot struct {
 	Innings []liveInnings `json:"innings"`
 	Now     *liveNow      `json:"now"`
 	Result  *liveResult   `json:"result"`
+	// Local rules that are on (street / club cricket), as short English names. The scorer leaves
+	// the field out for a match without any, and so does the stored copy.
+	Rules []string `json:"rules,omitempty"`
 }
 
 type liveToss struct {
@@ -453,6 +458,14 @@ func cleanLiveSnapshot(s *liveSnapshot) bool {
 	}
 	if len(s.Innings) < 1 || len(s.Innings) > maxLiveInnings {
 		return false
+	}
+	if len(s.Rules) > maxLiveRules {
+		return false
+	}
+	for i := range s.Rules {
+		if !liveText(&s.Rules[i], maxLiveRule, true) {
+			return false
+		}
 	}
 	for i := range s.Innings {
 		in := &s.Innings[i]

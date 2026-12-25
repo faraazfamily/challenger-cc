@@ -502,3 +502,15 @@ html:has(.install-card) .to-top { bottom: calc(112px + env(safe-area-inset-botto
 [dir="rtl"] .lucide-arrow-right { transform: scaleX(-1); }
 [dir="rtl"] .section-link:hover svg { transform: scaleX(-1) translateX(3px); }
 [dir="rtl"] .switch.on .switch-knob { transform: translateX(-16px); }
+
+/* ---------- install the app popup (phones without the app) ---------- */
+.install-pop { text-align: center; padding: 26px 22px 18px; max-width: 340px; display: flex; flex-direction: column; align-items: center; gap: 8px; position: relative; }
+.install-pop-x { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; }
+.install-pop-icon { border-radius: 18px; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); animation: install-pop-bob 2.6s ease-in-out infinite; }
+.install-pop h3 { margin: 10px 0 0; overflow-wrap: anywhere; }
+.install-pop p { margin: 0 0 8px; opacity: 0.8; font-size: 0.92rem; overflow-wrap: anywhere; }
+.install-pop-go { width: 100%; justify-content: center; min-height: 48px; font-size: 1rem; }
+.install-pop-later { background: none; border: 0; color: inherit; opacity: 0.7; padding: 10px 14px; font: inherit; font-size: 0.88rem; cursor: pointer; }
+.install-pop-later:hover, .install-pop-later:focus-visible { opacity: 1; text-decoration: underline; }
+@keyframes install-pop-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .install-pop-icon { animation: none; } }

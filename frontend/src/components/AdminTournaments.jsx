@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useDialog } from './Dialog';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, ListOrdered } from 'lucide-react';
 import { api } from '../api';
 import { SkeletonRows } from './Feedback';
+import AdminPointsTable from './AdminPointsTable';
 import { t, tx } from '../i18n';
 
 const BLANK = { name: '', year: '', start_date: '', end_date: '' };
@@ -25,6 +26,7 @@ export default function AdminTournaments() {
   const [nameFilter, setNameFilter] = useState('');
   const [yearFilter, setYearFilter] = useState('');
   const [error, setError] = useState('');
+  const [tableFor, setTableFor] = useState(null); // the tournament whose points table is being edited
 
   function load() { api.getTournaments().then(setTournaments).catch(() => setTournaments((list) => list || [])); }
   useEffect(load, []);
@@ -67,6 +69,7 @@ export default function AdminTournaments() {
     if (!await confirm({ title: t('k_delete_tournament_q'), message: t('k_delete_tournament_msg'), confirmLabel: t('k_delete'), danger: true })) return;
     try {
       await api.deleteTournament(id);
+      setTableFor((cur) => (cur?.id === id ? null : cur));
       toast(t('k_tournament_deleted'), 'success');
     } catch (e) {
       toast(tx(e.message), 'error');
@@ -129,6 +132,8 @@ export default function AdminTournaments() {
         </div>
       )}
 
+      {tableFor && <AdminPointsTable key={tableFor.id} tournament={tableFor} onClose={() => setTableFor(null)} />}
+
       {tournaments === null ? <SkeletonRows rows={3} /> : filtered.length === 0 ? (
         <div className="empty-state">{t(tournaments.length === 0 ? 'k_no_tournaments' : 'k_no_tournaments_filter')}</div>
       ) : (
@@ -140,6 +145,7 @@ export default function AdminTournaments() {
               <div style={{ fontSize: '0.88rem', color: '#6b7280', marginBottom: 14 }}>
                 <bdi dir="ltr">{tr.start_date || '—'} → {tr.end_date || '—'}</bdi>
               </div>
+              <button className="btn btn-primary btn-sm btn-icon" style={{ marginBottom: 8 }} onClick={() => { setTableFor(tr); window.scrollTo({ top: document.querySelector('.admin-tabs')?.offsetTop || 0, behavior: 'smooth' }); }}><ListOrdered size={14} aria-hidden="true" /> {t('k_tt_title')}</button><br />
               <button className="btn btn-secondary btn-sm btn-icon" onClick={() => startEdit(tr)}><Pencil size={14} aria-hidden="true" /> {t('k_edit')}</button>{' '}
               <button className="btn btn-danger btn-sm btn-icon" onClick={() => handleDelete(tr.id)}><Trash2 size={14} aria-hidden="true" /> {t('k_delete')}</button>
             </div>
