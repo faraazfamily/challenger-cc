@@ -1,0 +1,102 @@
+/* The admin's own rooms: the login page and the admin panel (shell, tabs, and the small things
+   every tab shares). "Stadium night" tokens from index.css; the tabs' own pieces live next to
+   their components (club.css, fixtures.css, matcheditor.css, adminpointstable.css, availability.css).
+
+   NOTE ON ORDER: in the built bundle the page / component CSS comes BEFORE index.css, motion.css
+   and ui.css (main.jsx imports App first). So a rule here only beats a global rule when it is more
+   specific: that is why everything is prefixed with .login-page / .admin-page / .admin-pane. */
+
+/* ---------- login ---------- */
+.login-page {
+  display: flex; align-items: center; justify-content: center; min-height: min(72vh, 660px); padding-block: 28px;
+  background: radial-gradient(460px 320px at 50% 28%, rgba(59,182,220,0.13), transparent 70%); /* one floodlight on the door */
+}
+.login-page .login-box { width: 100%; max-width: 420px; margin: 0; padding: 34px 30px 30px; border-color: var(--border-accent); border-radius: var(--radius-lg); }
+.login-page .login-box::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent-strong), transparent); }
+.login-page .login-icon { width: 60px; height: 60px; border-radius: 18px; margin: 0 auto 14px; animation: pop-in 0.6s var(--ease-spring) 0.2s backwards; }
+.login-page .login-box h2 { margin: 0 0 22px; text-align: center; font-size: var(--fs-h2); letter-spacing: 0.6px; }
+.login-page form.login-box .form-group input { min-height: 50px; padding-inline: 14px; }
+.login-page .login-box .btn { min-height: 52px; margin-top: 10px; font-size: 1rem; }
+.login-page .login-box .review-note { margin-bottom: 18px; }
+.login-page .login-box .error-text, .admin-page .admin-pane .error-text {
+  padding: 10px 12px; border-radius: var(--radius-sm); background: var(--danger-soft); border: 1px solid rgba(255,107,94,0.45); color: #ffc9c2;
+  overflow-wrap: anywhere; animation: reveal-up 0.3s var(--ease-out) backwards;
+}
+.login-page .login-box .error-text { margin: 0 0 6px; }
+
+/* ---------- admin: the head panel ---------- */
+.admin-page .admin-head {
+  position: relative; overflow: hidden; align-items: center; margin-bottom: 14px; padding: 18px 20px; border-radius: var(--radius-lg); color: var(--text-1);
+  background: radial-gradient(ellipse at 100% 0%, rgba(59,182,220,0.22), transparent 55%), radial-gradient(ellipse at 0% 130%, rgba(72,108,214,0.18), transparent 55%), linear-gradient(160deg, #080b13, #172440);
+  border: 1px solid var(--border-accent); box-shadow: var(--shadow-2); animation: reveal-up 0.5s var(--ease-out) backwards;
+}
+.admin-page .admin-head > div { min-width: 0; }
+.admin-page .admin-head h2 { margin: 0 0 4px; }
+.admin-page .admin-head .admin-hello { margin: 0; overflow-wrap: anywhere; }
+.admin-page .admin-head .btn { flex: none; min-height: 44px; }
+
+/* ---------- admin: the four counters ---------- */
+.admin-page .admin-tile { overflow: hidden; min-width: 0; }
+.admin-page .admin-tile::after { content: ''; position: absolute; inset-inline: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.85; }
+.admin-page .admin-tile-icon {
+  display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; margin-bottom: 8px; border-radius: 12px;
+  background: var(--accent-soft); color: var(--accent-strong); transition: transform 0.25s var(--ease-spring);
+}
+.admin-page .admin-tile:hover .admin-tile-icon { transform: scale(1.1) rotate(-6deg); }
+.admin-page .admin-tile.t-won strong { color: var(--success); }
+.admin-page .admin-tile.t-won .admin-tile-icon { background: var(--success-soft); color: var(--success); }
+.admin-page .admin-tile.t-won::after { background: linear-gradient(90deg, transparent, var(--success), transparent); }
+
+/* ---------- admin: the tabs are one rail; the open tab is the lit one ---------- */
+.admin-page .admin-tabs { gap: 6px; margin-bottom: 22px; padding: 6px; border-radius: 18px; background: var(--surface-1); border: 1px solid var(--border-1); box-shadow: var(--shadow-1); }
+.admin-page .admin-tabs .stat-tab { flex: 1 0 auto; justify-content: center; min-height: 46px; }
+.admin-page .admin-tabs .stat-tab:not(.active) { background: transparent; border-color: transparent; }
+.admin-page .admin-tabs .stat-tab:not(.active):hover { background: var(--hover-tint); border-color: var(--border-1); color: var(--text-1); }
+
+/* ---------- admin: things every tab shares ---------- */
+.admin-page .admin-pane .empty-state { padding: 28px 18px; border: 1px dashed var(--border-2); border-radius: var(--radius); background: rgba(151,180,214,0.05); color: var(--text-3); }
+.admin-pane .admin-form-acts { display: flex; justify-content: flex-end; margin-top: 16px; }
+.admin-pane .admin-form-acts .btn { min-height: 48px; min-width: 160px; }
+.admin-pane .photo-picker .btn { margin-block-end: 6px; margin-inline-end: 6px; }
+.admin-pane .modal-card .form-group label, .admin-pane .card .form-group label { color: var(--text-2); }
+.admin-page .admin-pane .filter-bar > .btn { min-height: 46px; }
+
+/* played matches: the score is the scoreboard number of the row */
+.admin-pane .admin-match-table .am-score { font-variant-numeric: tabular-nums; }
+.admin-pane .admin-match-table .am-opp strong { overflow-wrap: anywhere; }
+.admin-pane .admin-match-table .switch-label { overflow-wrap: anywhere; text-align: start; }
+
+/* tournaments: a card with a sky-blue edge */
+.admin-pane .tournament-card { position: relative; padding-inline-start: 22px; }
+.admin-pane .tournament-card::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; background: linear-gradient(var(--accent-strong), var(--accent)); }
+.admin-pane .tournament-card h3 { font-size: 1.4rem; overflow-wrap: anywhere; }
+.admin-pane .tournament-card .btn { margin-block-end: 4px; }
+
+/* upload scorecard: the "is this part of a tournament?" question and the list of saved lines */
+.admin-pane .tournament-ask { margin: 14px 0; padding: 14px; border-radius: 14px; background: rgba(59,182,220,0.06); border: 1px solid rgba(59,182,220,0.32); animation: reveal-up 0.4s var(--ease-out) backwards; }
+.admin-pane .card .tournament-ask p { margin: 0 0 10px; font-weight: 600; }
+.admin-pane .tournament-ask select { width: 100%; min-height: 46px; padding: 10px 12px; font-size: 1rem; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.admin-pane .tournament-ask select:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }
+.admin-pane .tournament-ask > div { flex-wrap: wrap; }
+.admin-pane .tournament-ask > div .btn { flex: 1 1 150px; }
+.admin-pane .saved-list { margin: 12px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--border-1); }
+.admin-pane .saved-list li { margin: 0; padding: 9px 2px; border-bottom: 1px solid var(--border-1); color: var(--text-2); font-size: 0.92rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.admin-pane .saved-list li:last-child { border-bottom: none; }
+.admin-pane .saved-list li strong { color: var(--text-1); }
+
+@media (max-width: 720px) {
+  .login-page { min-height: 0; padding-block: 18px 8px; align-items: flex-start; }
+  .login-page .login-box { padding: 26px 18px 22px; border-radius: var(--radius); }
+  .admin-page .admin-head { padding: 14px; border-radius: var(--radius); }
+  .admin-page .admin-tabs { margin-inline: -4px; padding: 5px; border-radius: 16px; }
+  /* the cards whose padding is set in the markup are too roomy on a phone */
+  .admin-page .admin-pane .card[style*="padding"] { padding: 16px 14px !important; }
+  .admin-pane .admin-form-acts .btn, .admin-page .admin-pane .filter-bar > .btn { width: 100%; min-height: 50px; }
+  /* match cards: the score is the big line */
+  .admin-page .admin-pane .admin-match-table .am-score { font: 700 1.3rem/1.2 var(--font-display); letter-spacing: 0.3px; color: var(--text-1); }
+  .admin-page .admin-pane .admin-match-table .am-date { color: var(--text-3); }
+  .admin-page .admin-pane .admin-match-table tr { padding: 16px 14px; row-gap: 8px; }
+}
+@media (max-width: 380px) {
+  .admin-page .admin-head .btn { padding-inline: 10px; }
+}

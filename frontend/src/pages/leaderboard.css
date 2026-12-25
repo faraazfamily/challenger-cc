@@ -1,69 +1,210 @@
-/* Leaderboard: period filter, highlighted "that's me" row, single-innings match links,
-   the fair-minimum note and the "How points work" explainer. */
+/* Leaderboard, "stadium night": the awards-night podium (a lit stage with gold / silver / bronze
+   steps), the period filter, the ranking table with the highlighted "that's me" row,
+   single-innings match links, the fair-minimum note and the "How points work" explainer.
+   The base podium rules live in ui.css, which lands AFTER this file in the built stylesheet, so
+   every override here carries one more class (.section / .podium / .lb-table) to win over them. */
 
 .lb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 20px; }
 .section .lb-head h2 { margin-bottom: 0; }
+
+/* ---------- period filter: a dark well with the calendar icon in the accent ---------- */
 .lb-period {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding-inline: 12px 4px; border-radius: 12px;
-  border: 1px solid rgba(59,182,220,0.45); background: #1a2333; color: var(--gold-light); cursor: pointer;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; max-width: 100%; padding-inline: 12px 4px; border-radius: 12px;
+  border: 1px solid var(--border-2); background: var(--field); color: var(--accent-text); cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, background 0.2s ease;
 }
-.lb-period:hover { transform: translateY(-1px); border-color: var(--gold); }
-.lb-period:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(59,182,220,0.22); }
+.lb-period:hover { transform: translateY(-1px); border-color: var(--border-accent); background: var(--field-hover); }
+.lb-period:focus-within { border-color: var(--gold); box-shadow: var(--focus-ring); }
 .lb-period svg { flex: none; }
 .lb-period select {
-  min-width: 0; max-width: min(62vw, 280px); height: 42px; padding-inline: 2px 6px; border: none; outline: none; background: transparent;
-  color: #f4fbff; font: 700 0.9rem var(--font-body); cursor: pointer; text-overflow: ellipsis;
+  min-width: 0; max-width: min(62vw, 280px); height: 44px; padding-inline: 2px 6px; border: none; outline: none; background: transparent;
+  color: var(--text-1); font: 700 0.9rem var(--font-body); cursor: pointer; text-overflow: ellipsis;
 }
-.lb-period :is(option, optgroup) { color: #12141c; background: #fff; font-weight: 500; }
+.lb-period :is(option, optgroup) { color: var(--text-1); background: var(--surface-2); font-weight: 500; }
 
-.lb-table .lb-num { display: inline-block; unicode-bidi: isolate; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* ---------- podium: the stage ---------- */
+.section .podium {
+  position: relative; isolation: isolate; overflow: hidden; gap: 10px; margin: 6px 0 24px; padding: 34px 16px 0; min-height: 352px;
+  border-radius: var(--radius-lg); border: 1px solid var(--border-accent); box-shadow: var(--shadow-2);
+  background:
+    radial-gradient(44% 60% at 50% 0%, rgba(245,183,0,0.2), transparent 72%),
+    radial-gradient(42% 55% at 0% 100%, rgba(59,182,220,0.16), transparent 70%),
+    radial-gradient(42% 55% at 100% 100%, rgba(59,182,220,0.16), transparent 70%),
+    linear-gradient(160deg, #080b13, #172440);
+}
+/* the floor the steps stand on */
+.podium::after {
+  content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(245,183,0,0.55) 50%, transparent);
+}
+/* two floodlight beams that sway a little (one small transform, nothing else moves) */
+.podium-lights {
+  position: absolute; z-index: -1; inset: -20% -10% 0; pointer-events: none; transform-origin: 50% 0;
+  background:
+    conic-gradient(from 148deg at 14% 0%, transparent 0deg, rgba(255,255,255,0.075) 10deg, transparent 24deg),
+    conic-gradient(from 188deg at 86% 0%, transparent 0deg, rgba(255,255,255,0.075) 14deg, transparent 24deg);
+  animation: lb-beam 7s ease-in-out infinite alternate;
+}
+@keyframes lb-beam { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+
+.podium .podium-spot { min-width: 0; padding: 0 4px; gap: 4px; border-radius: 14px 14px 0 0; transition: transform 0.25s var(--ease-out); -webkit-tap-highlight-color: transparent; }
+.podium .podium-spot:hover { transform: translateY(-4px); }
+.podium .podium-spot:active { transform: scale(0.98); }
+.podium .podium-spot:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.podium-photo { position: relative; isolation: isolate; flex: none; display: flex; border-radius: 50%; }
+.podium .podium-avatar, .podium .podium-avatar.player-photo-placeholder { width: 68px; height: 68px; border-width: 3px; background-color: var(--bg-0); object-position: 50% 20%; }
+.podium .p1 .podium-avatar, .podium .p1 .podium-avatar.player-photo-placeholder { width: 92px; height: 92px; border-color: var(--medal-gold); box-shadow: 0 0 0 4px rgba(245,183,0,0.16), 0 0 30px rgba(245,183,0,0.45); }
+.podium .p2 .podium-avatar, .podium .p2 .podium-avatar.player-photo-placeholder { border-color: var(--medal-silver); box-shadow: 0 0 0 4px rgba(197,206,219,0.12), 0 0 20px rgba(197,206,219,0.22); }
+.podium .p3 .podium-avatar, .podium .p3 .podium-avatar.player-photo-placeholder { border-color: var(--medal-bronze); box-shadow: 0 0 0 4px rgba(209,139,82,0.14), 0 0 20px rgba(209,139,82,0.26); }
+/* the champion's photo sits in a slowly turning ring of gold */
+.p1 .podium-photo::before {
+  content: ''; position: absolute; z-index: -1; inset: -6px; border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--medal-gold-light), var(--medal-gold), rgba(245,183,0,0.05), var(--medal-gold-light));
+  animation: lb-turn 8s linear infinite;
+}
+@keyframes lb-turn { to { transform: rotate(360deg); } }
+.podium-crown {
+  position: absolute; z-index: 2; top: -24px; left: 50%; margin-left: -11px; color: var(--medal-gold-light); fill: rgba(245,183,0,0.4);
+  animation: pop-in 0.6s var(--ease-spring) 0.75s backwards, floaty 3.2s ease-in-out 1.4s infinite;
+}
+/* the place number hangs on the photo like a medal */
+.podium .podium-spot .lb-rank {
+  position: absolute; z-index: 2; top: auto; left: auto; margin: 0; inset-block-end: -5px; inset-inline-end: -5px;
+  width: 26px; height: 26px; border: 2px solid var(--bg-0); font-size: 0.82rem;
+  animation: pop-in 0.5s var(--ease-spring) calc(0.55s + var(--k) * 0.12s) backwards;
+}
+.podium .p1 .lb-rank { width: 30px; height: 30px; font-size: 0.95rem; }
+
+.podium .podium-spot strong {
+  margin-top: 8px; max-width: 100%; font: 700 1.25rem/1.15 var(--font-display); letter-spacing: 0.3px; color: var(--text-1);
+  white-space: normal; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+}
+.podium .p1 strong { font-size: 1.45rem; }
+.podium .podium-value { font: 800 clamp(1.3rem, 6.2vw, 2.3rem)/1 var(--font-display); letter-spacing: 0.5px; color: var(--medal-silver-light); text-shadow: none; }
+.podium .p1 .podium-value { font-size: clamp(1.45rem, 7.4vw, 2.9rem); color: var(--medal-gold-light); text-shadow: none; }
+.podium .p3 .podium-value { color: var(--medal-bronze-light); }
+/* the numbers are cast in their metal where the browser can clip a gradient to text */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .podium .podium-value { -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-block: 0.04em; background-image: linear-gradient(180deg, #fff, var(--medal-silver-light) 40%, var(--medal-silver)); }
+  .podium .p1 .podium-value { background-image: linear-gradient(180deg, #fff8dc, var(--medal-gold-light) 45%, var(--medal-gold)); }
+  .podium .p3 .podium-value { background-image: linear-gradient(180deg, #fff3e6, var(--medal-bronze-light) 45%, var(--medal-bronze)); }
+}
+.podium .podium-label { margin-bottom: 10px; font-size: 0.72rem; font-weight: 700; color: var(--text-3); overflow-wrap: anywhere; }
+
+/* the steps: lit from above, the place cast into the front */
+.podium .podium-block { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 12px 12px 0 0; box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), inset 0 -30px 30px -20px rgba(0,0,0,0.45); }
+.podium .p1 .podium-block { height: 104px; background: linear-gradient(180deg, rgba(245,183,0,0.5), rgba(245,183,0,0.07)); border-color: rgba(245,183,0,0.6); }
+.podium .p2 .podium-block { height: 76px; background: linear-gradient(180deg, rgba(197,206,219,0.36), rgba(197,206,219,0.05)); border-color: rgba(197,206,219,0.45); }
+.podium .p3 .podium-block { height: 56px; background: linear-gradient(180deg, rgba(209,139,82,0.42), rgba(209,139,82,0.06)); border-color: rgba(209,139,82,0.5); }
+.podium .podium-block::before { font: 800 2.6rem/1 var(--font-display); color: rgba(255,255,255,0.2); }
+.podium .p1 .podium-block::before { content: '1'; font-size: 3.6rem; color: rgba(255,224,138,0.34); }
+.podium .p2 .podium-block::before { content: '2'; }
+.podium .p3 .podium-block::before { content: '3'; font-size: 2.1rem; }
+/* a shine that crosses the winner's step every few seconds */
+.podium .p1 .podium-block::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-130%);
+  background: linear-gradient(110deg, transparent 36%, rgba(255,240,190,0.32) 50%, transparent 64%);
+  animation: lb-shine 5.5s ease-in-out 1.6s infinite;
+}
+@keyframes lb-shine { 0% { transform: translateX(-130%); } 38%, 100% { transform: translateX(130%); } }
+
+/* while loading: the empty stage, the same size, so nothing jumps when the podium lands */
+.section .podium-skel {
+  height: 352px; margin: 6px 0 24px; border-radius: var(--radius-lg); border: 1px solid var(--border-1);
+  background: radial-gradient(44% 60% at 50% 0%, rgba(151,180,214,0.1), transparent 72%), linear-gradient(160deg, #080b13, #172440);
+}
+
+/* ---------- the ranking table ---------- */
+.lb-table th:first-child, .lb-table td:first-child { width: 56px; text-align: center; }
+.lb-card .lb-table td { padding-block: 12px; color: var(--text-2); }
+.lb-table tbody tr:nth-child(even) td { background: rgba(151,180,214,0.035); }
+.lb-table .lb-row:hover td { background: var(--hover-tint); }
+.lb-table .lb-row td a { color: var(--text-1); }
+.lb-table .lb-row:hover td a:not(.lb-match) { color: var(--accent-strong); }
+.lb-table .lb-row td a:focus-visible { outline: none; }
+.lb-table .lb-row:focus-within td { background: var(--hover-tint); }
+.lb-table .lb-row td a:not(.lb-match):focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 8px; }
+.lb-table .lb-num { display: inline-block; unicode-bidi: isolate; font: 800 1.35rem/1.1 var(--font-display); letter-spacing: 0.4px; font-variant-numeric: tabular-nums; color: var(--accent-text); }
+.lb-table .lb-top .lb-num { color: var(--medal-gold-light); }
+.lb-table .lb-top td { color: var(--text-1); }
 /* a single-innings row has two links: the name opens the player (whole row), this one the match */
 .lb-table .lb-row td a.lb-match {
-  position: relative; z-index: 1; display: inline-flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 40px;
-  color: var(--gold-ink); font-weight: 600; line-height: 1.25;
+  position: relative; z-index: 1; display: inline-flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 44px;
+  color: var(--accent-text); font-weight: 600; line-height: 1.25;
 }
 .lb-table .lb-row td a.lb-match::after { content: none; }
+.lb-table .lb-row td a.lb-match:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 .lb-match span { overflow-wrap: anywhere; }
 .lb-match:hover span { text-decoration: underline; }
-.lb-match small { color: #6b7280; font-weight: 500; font-size: 0.75rem; }
+.lb-match small { color: var(--text-3); font-weight: 500; font-size: 0.75rem; }
 
-/* the player the page was opened for (?player=) */
-.lb-table .lb-row.lb-me td { background: #fff4c9; font-weight: 700; }
-.lb-table .lb-row.lb-me:hover td { background: #ffeeb0; }
-.lb-table .lb-row.lb-me td:first-child { border-inline-start: 4px solid #f5b700; }
+/* the player the page was opened for (?player=): the club's own row, lit in sky blue */
+.lb-table .lb-row.lb-me td { background: rgba(59,182,220,0.16); color: var(--text-1); font-weight: 700; border-block: 1px solid var(--border-accent); }
+.lb-table .lb-row.lb-me:hover td { background: rgba(59,182,220,0.22); }
+.lb-table .lb-row.lb-me td:first-child { border-inline-start: 4px solid var(--accent); }
+.lb-table .lb-row.lb-me td a:not(.lb-match) { color: var(--accent-text); }
 html.motion .lb-table .lb-row.lb-me.in td { animation: lb-me-glow 1.4s ease-in-out 0.7s 2; }
-@keyframes lb-me-glow { 50% { background: #ffdf7a; } }
+@keyframes lb-me-glow { 50% { background: rgba(103,212,240,0.36); } }
 
-.lb-note { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; color: #9fb3cc; font-size: 0.85rem; line-height: 1.5; }
-.lb-note svg { flex: none; margin-top: 3px; color: var(--gold-light); }
+.lb-note { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; color: var(--text-3); font-size: 0.85rem; line-height: 1.5; }
+.lb-note svg { flex: none; margin-top: 3px; color: var(--accent-text); }
 
+/* ---------- "How points work": a tinted well ---------- */
 .lb-how {
-  margin-top: 16px; border-radius: 14px; border: 1px solid rgba(59,182,220,0.3); color: #d7e4f1;
-  background: radial-gradient(ellipse at 0% 0%, rgba(59,182,220,0.14), transparent 55%), linear-gradient(160deg, rgba(30,42,74,0.9), rgba(18,20,28,0.9));
+  margin-top: 16px; border-radius: 14px; border: 1px solid rgba(59,182,220,0.4); color: var(--text-2);
+  background: radial-gradient(ellipse at 0% 0%, rgba(59,182,220,0.14), transparent 55%), var(--surface-1);
+  box-shadow: var(--shadow-1);
   animation: reveal-up 0.5s var(--ease-out) 0.15s backwards;
 }
+[dir="rtl"] .lb-how { background: radial-gradient(ellipse at 100% 0%, rgba(59,182,220,0.14), transparent 55%), var(--surface-1); }
 .lb-how summary {
   display: flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 16px; cursor: pointer; list-style: none;
-  font-weight: 700; color: var(--gold-light); border-radius: 14px; transition: background 0.2s ease;
+  font-weight: 700; color: var(--accent-text); border-radius: 14px; transition: background 0.2s ease, color 0.2s ease; -webkit-tap-highlight-color: transparent;
 }
+.lb-how summary svg { flex: none; }
 .lb-how summary::-webkit-details-marker { display: none; }
-.lb-how summary:hover { background: rgba(59,182,220,0.1); }
-.lb-how summary:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.lb-how summary:hover { background: var(--hover-tint); color: var(--text-1); }
+.lb-how summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .lb-how summary::after {
-  content: ''; width: 8px; height: 8px; margin-inline-start: auto; border: solid currentColor; border-width: 0 2px 2px 0;
+  content: ''; flex: none; width: 8px; height: 8px; margin-inline-start: auto; border: solid currentColor; border-width: 0 2px 2px 0;
   transform: rotate(45deg); transition: transform 0.25s var(--ease-out);
 }
 .lb-how[open] summary::after { transform: rotate(-135deg); }
 .lb-how ul { display: grid; gap: 6px; margin: 0; padding-block: 2px 4px; padding-inline: 36px 16px; font-size: 0.9rem; line-height: 1.5; }
 .lb-how[open] li { animation: reveal-up 0.35s var(--ease-out) calc(var(--i, 0) * 60ms) backwards; }
-.lb-how li::marker { color: var(--gold-light); }
-.lb-how p { margin: 8px 16px 14px; color: #9fb3cc; font-size: 0.82rem; line-height: 1.5; }
+.lb-how li::marker { color: var(--accent-text); }
+.lb-how p { margin: 8px 16px 14px; padding-top: 10px; border-top: 1px solid var(--border-1); color: var(--text-3); font-size: 0.82rem; line-height: 1.5; }
 
+@media (max-width: 720px) {
+  .section .podium { gap: 6px; padding: 30px 8px 0; min-height: 270px; border-radius: var(--radius); }
+  .section .podium-skel { height: 270px; border-radius: var(--radius); }
+  .podium .podium-avatar, .podium .podium-avatar.player-photo-placeholder { width: 52px; height: 52px; }
+  .podium .p1 .podium-avatar, .podium .p1 .podium-avatar.player-photo-placeholder { width: 68px; height: 68px; }
+  .podium .podium-spot { padding: 0 2px; }
+  .podium .podium-spot strong { margin-top: 6px; font-size: 1rem; }
+  .podium .p1 strong { font-size: 1.1rem; }
+  .podium .podium-label { margin-bottom: 8px; font-size: 0.68rem; }
+  .podium .p1 .podium-block { height: 78px; }
+  .podium .p2 .podium-block { height: 56px; }
+  .podium .p3 .podium-block { height: 40px; }
+  .podium .p1 .podium-block::before { font-size: 2.8rem; }
+  .podium .podium-block::before { font-size: 2.1rem; }
+  .podium .p3 .podium-block::before { font-size: 1.7rem; }
+  .podium-crown { top: -22px; }
+  .lb-table .lb-num { font-size: 1.2rem; }
+}
 @media (max-width: 480px) {
   .lb-table th, .lb-table td { padding: 10px 8px; }
   .lb-table th { font-size: 0.74rem; letter-spacing: 0.2px; }
+  .lb-table th:first-child, .lb-table td:first-child { width: 44px; }
   .lb-table .lb-row td a.lb-match { white-space: normal; max-width: 104px; font-size: 0.85rem; }
   .lb-period { width: 100%; }
   .lb-period select { flex: 1; max-width: none; }
+}
+/* the endless decorations stop; the podium still rises once (motion.css shortens it) */
+@media (prefers-reduced-motion: reduce) {
+  .podium-lights, .p1 .podium-photo::before, .podium-crown { animation: none !important; }
+  .podium .p1 .podium-block::after { display: none; }
 }

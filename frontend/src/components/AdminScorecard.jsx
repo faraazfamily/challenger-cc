@@ -119,7 +119,7 @@ export default function AdminScorecard() {
     <div>
       <div className="card" style={{ padding: 24, marginBottom: 20 }}>
         <h3>{t('k_scorecard_pdf')}</h3>
-        <p style={{ color: '#4b5563', marginTop: 0 }}>
+        <p style={{ color: 'var(--text-2)', marginTop: 0 }}>
           {t('k_scorecard_msg')}
         </p>
         <form onSubmit={handleUpload}>
@@ -168,9 +168,9 @@ export default function AdminScorecard() {
           <h3 style={{ marginTop: 0 }}>{result.our_team} {t('k_vs')} {result.opponent}</h3>
           <p><span className={`badge ${result.result === 'Won' ? 'badge-won' : result.result === 'Lost' ? 'badge-lost' : 'badge-upcoming'}`}>{tx(result.result)}</span></p>
           <p>{result.our_score || '—'} {t('k_vs')} {result.opponent_score || '—'}</p>
-          <p style={{ color: '#4b5563' }}>{formatDate(result.match_date)} · {result.venue || t('k_venue_tbd')}</p>
-          {result.result_note && <p style={{ color: '#4b5563' }}>{result.result_note}</p>}
-          {result.linked_fixture && <p style={{ color: '#4b5563' }}>{t('k_fx_filled')}</p>}
+          <p style={{ color: 'var(--text-2)' }}>{formatDate(result.match_date)} · {result.venue || t('k_venue_tbd')}</p>
+          {result.result_note && <p style={{ color: 'var(--text-2)' }}>{result.result_note}</p>}
+          {result.linked_fixture && <p style={{ color: 'var(--text-2)' }}>{t('k_fx_filled')}</p>}
           {unmatched.length > 0 && !result.checked ? (
             <div className="fix-note">
               <p>{t('k_me_unsaved_count', { count: unmatched.length })}</p>
@@ -209,14 +209,14 @@ export default function AdminScorecard() {
       )}
       <div className="card" style={{ padding: 24, marginTop: 20 }}>
         <h3 style={{ marginTop: 0 }}>{t('k_reread_title')}</h3>
-        <p style={{ color: '#4b5563', marginTop: 0 }}>{t('k_reread_msg')}</p>
+        <p style={{ color: 'var(--text-2)', marginTop: 0 }}>{t('k_reread_msg')}</p>
         <button className="btn btn-secondary" type="button" onClick={handleReread} disabled={rereading}>
           {t(rereading ? 'k_reread_busy' : 'k_reread_btn')}
         </button>
         {rereadError && <div className="error-text" style={{ marginTop: 12 }}>{rereadError}</div>}
         {reread && <p style={{ marginBottom: 0 }}>{t('k_reread_done', reread)}</p>}
         {reread?.skipped?.length > 0 && (
-          <p style={{ color: '#4b5563', marginBottom: 0 }}>{t('k_reread_kept', { names: reread.skipped.map((m) => `${m.opponent} (${formatDate(m.match_date)})`).join(', ') })}</p>
+          <p style={{ color: 'var(--text-2)', marginBottom: 0 }}>{t('k_reread_kept', { names: reread.skipped.map((m) => `${m.opponent} (${formatDate(m.match_date)})`).join(', ') })}</p>
         )}
       </div>
     </div>

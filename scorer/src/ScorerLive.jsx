@@ -4,7 +4,10 @@ import * as E from './engine';
 import { saveMatch, knownPlayers, getMatch } from './store';
 import ScorecardView, { shareScorecard } from './ScorecardView';
 import Analysis from './Analysis';
-import { ArrowLeft, LineChart, TableProperties, FileDown, Share2, Send, Image as ImageIcon, Repeat } from 'lucide-react';
+import {
+  ArrowLeft, LineChart, TableProperties, FileDown, Share2, Send, Image as ImageIcon, Repeat,
+  ChevronRight, CirclePlus, UserMinus, RefreshCw, Flag, CloudRain, Target, Umbrella, Trophy, Wrench, Smartphone, Radio, PanelTop, PartyPopper, Crosshair,
+} from 'lucide-react';
 import PlayerInput from './PlayerInput';
 import { t } from './i18n';
 import { SendPdfDialog, HandoverDialog, UploadLink } from './SendDialogs';
@@ -28,13 +31,16 @@ import { cleanRules } from './localrules';
 import { FixSheet } from './FixBall';
 import { inningsBalls, undoFix, fixStamp } from './editball';
 import './matchday.css';
+import './scoring.css';
 
-function Modal({ title, onClose, children }) {
+// `score`: the innings score in small, so a sheet never hides it (decoration of what the screen behind shows).
+function Modal({ title, score, onClose, children }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-card sc-modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h3>{title}</h3>
+          {score && <bdi dir="ltr" className="sk-mini">{score}</bdi>}
           {onClose && <button type="button" className="btn btn-secondary btn-sm" onClick={onClose}>{t('k_sc_close')}</button>}
         </div>
         {children}
@@ -60,7 +66,7 @@ function Slot({ label, placeholder, pick, setPick, options, squad, players }) {
   );
 }
 
-function Openers({ sum, batSquad, bowlSquad, onStart, onBack }) {
+function Openers({ sum, score, batSquad, bowlSquad, onStart, onBack }) {
   const bp = sum.battingPlayers;
   const fp = sum.fieldingPlayers;
   const [striker, setStriker] = useState(null);
@@ -71,13 +77,13 @@ function Openers({ sum, batSquad, bowlSquad, onStart, onBack }) {
   const ok = striker && non && bowler && sk !== nk;
   const notPicked = (...keys) => bp.filter((p) => !keys.includes(p.name.toLowerCase())).map((p) => ({ pid: p.pid, name: p.name }));
   return (
-    <Modal title={t('k_sc_openers', { team: sum.teamName })}>
+    <Modal title={t('k_sc_openers', { team: sum.teamName })} score={score}>
       <Slot label={t('k_sc_striker')} placeholder={t('k_sc_ph_striker')} pick={striker} setPick={setStriker} options={notPicked(nk)} squad={batSquad.filter((n) => n.toLowerCase() !== nk)} players={bp} />
       <Slot label={t('k_sc_non_striker')} placeholder={t('k_sc_ph_non_striker')} pick={non} setPick={setNon} options={notPicked(sk)} squad={batSquad.filter((n) => n.toLowerCase() !== sk)} players={bp} />
       <Slot label={t('k_sc_opening_bowler')} placeholder={t('k_sc_ph_opening_bowler')} pick={bowler} setPick={setBowler} options={fp.map((p) => ({ pid: p.pid, name: p.name }))} squad={bowlSquad} players={fp} />
       {striker && non && sk === nk && <div className="error-text">{t('k_sc_err_same_batters')}</div>}
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button className="btn btn-primary" disabled={!ok} onClick={() => onStart(striker, non, bowler)}>{t('k_sc_start_innings')}</button>
+      <div className="sk-actions">
+        <button className="btn btn-primary sk-go" disabled={!ok} onClick={() => onStart(striker, non, bowler)}>{t('k_sc_start_innings')}</button>
         <button className="btn btn-secondary" onClick={onBack}>{t('k_sc_back')}</button>
       </div>
     </Modal>
@@ -321,6 +327,9 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
 
   // Limited overs: the match's innings (the chase is the 2nd). Test: this side's own 1st or 2nd innings.
   const innNo = cfg.inningsPerSide === 2 ? match.innings.slice(0, last + 1).filter((x) => x.team === sum.team).length : last + 1;
+  const mini = `${sum.runs}-${sum.wickets} (${sum.overs})`; // the same figures as the score card, for the head of a sheet
+  // More menu row: an icon in front, the same words, a chevron where the row opens another step
+  const row = (Icon, text, go) => <><span className="sk-row-name"><Icon size={18} aria-hidden="true" /><span>{text}</span></span>{go && <ChevronRight size={18} className="sk-chev" aria-hidden="true" />}</>;
   const viewTitle = { card: t('k_sc_scoreboard'), analysis: t('k_sc_analysis') }[view] || E.matchTitle(match);
 
   return (
@@ -419,33 +428,36 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
       )}
 
       {view === 'score' && sum.complete && step.kind !== 'done' && (
-        <div className="card sc-break">
+        <div className="card sc-break sk-break">
           <h3>{t('k_sc_innings_complete')}{reasonText ? `: ${reasonText}` : ''}</h3>
-          <p><strong>{sum.teamName} {sum.runs}/{sum.wickets}</strong> {t('k_sc_in_overs', { n: sum.overs })}</p>
-          {E.situation(match) && <p>{E.situation(match)}</p>}
+          <p className="sk-break-score"><strong>{sum.teamName} {sum.runs}/{sum.wickets}</strong> {t('k_sc_in_overs', { n: sum.overs })}</p>
+          {E.situation(match) && <p className="sk-sit">{E.situation(match)}</p>}
           {step.kind === 'followon' && (
             <>
               <p>{t('k_sc_can_follow_on', { team: tn(match.battingFirst), n: step.lead })}</p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button className="btn btn-primary" onClick={() => commit(E.startNext(match, true))}>{t('k_sc_enforce', { team: tn(1 - match.battingFirst) })}</button>
+              <div className="sk-actions">
+                <button className="btn btn-primary sk-go" onClick={() => commit(E.startNext(match, true))}>{t('k_sc_enforce', { team: tn(1 - match.battingFirst) })}</button>
                 <button className="btn btn-secondary" onClick={() => commit(E.startNext(match, false))}>{t('k_sc_dont_enforce')}</button>
               </div>
             </>
           )}
-          {step.kind === 'next' && (
-            <button className="btn btn-primary" onClick={() => commit(E.startNext(match))}>
-              {t('k_sc_start_innings_n', { n: step.index + 1, team: tn(E.battingTeamOf(match, step.index)) })}
-            </button>
-          )}
-          <button className="btn btn-secondary" style={{ marginInlineStart: 8 }} onClick={undo}>{t('k_sc_undo_last')}</button>
+          <div className="sk-actions">
+            {step.kind === 'next' && (
+              <button className="btn btn-primary sk-go" onClick={() => commit(E.startNext(match))}>
+                {t('k_sc_start_innings_n', { n: step.index + 1, team: tn(E.battingTeamOf(match, step.index)) })}
+              </button>
+            )}
+            <button className="btn btn-secondary" onClick={undo}>{t('k_sc_undo_last')}</button>
+          </div>
         </div>
       )}
 
       {view === 'score' && step.kind === 'done' && (
-        <div className="card sc-break sc-done">
+        <div className="card sc-break sc-done sk-done">
+          {step.result.type === 'win' && <span className="sk-trophy" aria-hidden="true"><Trophy size={24} /></span>}
           <h3>{step.result.text}</h3>
           <p className="sc-final">
-            {[0, 1].map((side) => <span key={side}><strong>{tn(side)}</strong> {E.scoreString(match, side) || t('k_sc_did_not_bat')}</span>)}
+            {[0, 1].map((side) => <span key={side} className={step.result.type === 'win' && step.result.winner === side ? 'sk-won' : undefined}><strong>{tn(side)}</strong> {E.scoreString(match, side) || t('k_sc_did_not_bat')}</span>)}
           </p>
           <div className="sc-done-actions">
             <button className="btn btn-primary btn-icon" onClick={downloadPdf}><FileDown size={17} aria-hidden="true" /> {t('k_sc_download_pdf')}</button>
@@ -466,30 +478,30 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
 
       {/* ---- required pickers ---- */}
       {view === 'score' && step.kind === 'play' && sum.needs === 'open' && (
-        <Openers sum={sum} batSquad={earlierFor(sum.team)} bowlSquad={earlierFor(fieldTeam)} onBack={() => (last > 0 ? undo() : onExit())}
+        <Openers sum={sum} score={mini} batSquad={earlierFor(sum.team)} bowlSquad={earlierFor(fieldTeam)} onBack={() => (last > 0 ? undo() : onExit())}
           onStart={(s, n, b) => pushWith([[sum.team, s], [sum.team, n], [fieldTeam, b]], (striker, nonStriker, bowler) => ({ t: 'open', striker, nonStriker, bowler }))} />
       )}
       {view === 'score' && step.kind === 'play' && sum.needs === 'batter' && (
-        <Modal title={t('k_sc_new_batsman')}>
+        <Modal title={t('k_sc_new_batsman')} score={mini}>
           <PlayerInput alwaysOpen squad={earlierFor(sum.team)} placeholder={t('k_sc_ph_batsman')}
             options={sum.available.map((p) => ({ pid: p.pid, name: p.name, note: sum.batters.some((b) => b.pid === p.pid) ? t('k_sc_returning') : '' }))}
             onPick={pickBatter} />
           {error && <div className="error-text">{error}</div>}
-          <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={undo}>{t('k_sc_undo_last')}</button>
+          <button className="btn btn-secondary sk-wide" style={{ marginTop: 12 }} onClick={undo}>{t('k_sc_undo_last')}</button>
         </Modal>
       )}
       {view === 'score' && step.kind === 'play' && sum.needs === 'bowler' && (
-        <Modal title={t('k_sc_choose_bowler', { n: Math.floor(sum.legal / (cfg.ballsPerOver || 6)) + 1 })}>
+        <Modal title={t('k_sc_choose_bowler', { n: Math.floor(sum.legal / (cfg.ballsPerOver || 6)) + 1 })} score={mini}>
           <PlayerInput alwaysOpen squad={earlierFor(fieldTeam)} placeholder={t('k_sc_ph_bowler')} options={bowlerChoices(null)}
             onPick={pickBowler} />
           {error && <div className="error-text">{error}</div>}
-          <button className="btn btn-secondary" style={{ marginTop: 12 }} onClick={undo}>{t('k_sc_undo_last')}</button>
+          <button className="btn btn-secondary sk-wide" style={{ marginTop: 12 }} onClick={undo}>{t('k_sc_undo_last')}</button>
         </Modal>
       )}
 
       {/* ---- partnerships, extras ---- */}
       {modal === 'parts' && (
-        <Modal title={t('k_sc_partnerships')} onClose={closeModal}>
+        <Modal title={t('k_sc_partnerships')} score={mini} onClose={closeModal}>
           {parts.length === 0 ? <p className="sc-small">{t('k_sc_no_partnership')}</p> : (
             <table className="sc-mtable">
               <thead><tr><th>{t('k_sc_wkt')}</th><th>{t('k_sc_batsmen')}</th><th>{t('k_sc_runs')}</th><th>{t('k_sc_balls')}</th></tr></thead>
@@ -503,7 +515,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
         </Modal>
       )}
       {modal === 'extras' && (
-        <Modal title={t('k_sc_extras')} onClose={closeModal}>
+        <Modal title={t('k_sc_extras')} score={mini} onClose={closeModal}>
           <table className="sc-mtable">
             <tbody>
               {[[t('k_sc_byes'), sum.extras.b], [t('k_sc_leg_byes_lc'), sum.extras.lb], [t('k_sc_wides'), sum.extras.wd], [t('k_sc_no_balls'), sum.extras.nb], [t('k_sc_penalty'), sum.extras.pen]].map(([l, v]) => (
@@ -517,7 +529,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
 
       {/* ---- local rules that are on in this match ---- */}
       {modal === 'rules' && (
-        <Modal title={t('k_sc_lr_title')} onClose={closeModal}>
+        <Modal title={t('k_sc_lr_title')} score={mini} onClose={closeModal}>
           <RulesList config={cfg} />
           {sum.alone && striker && <div className="sx-note lr-alone">{t('k_sc_lr_alone', { name: striker.name })}</div>}
         </Modal>
@@ -525,7 +537,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
 
       {/* ---- wicket ---- */}
       {modal === 'wicket' && wk && (
-        <Modal title={t('k_sc_wicket')} onClose={closeModal}>
+        <Modal title={t('k_sc_wicket')} score={mini} onClose={closeModal}>
           <div className="sc-types">
             {allowed.map((w) => (
               <button key={w.key} type="button" className={`stat-tab ${wk.type === w.key ? 'active' : ''}`} onClick={() => setWk({ ...wk, type: w.key, out: sum.striker })}>{t(`k_sc_w_${w.key.replace(' ', '_')}`)}</button>
@@ -551,41 +563,41 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
             <label className="sc-check"><input type="checkbox" checked={wk.crossed} onChange={(e) => setWk({ ...wk, crossed: e.target.checked })} /> {t('k_sc_crossed')}</label>
           )}
           {error && <div className="error-text">{error}</div>}
-          <button className="btn btn-primary" style={{ marginTop: 12 }} onClick={confirmWicket}>{t('k_sc_confirm_wicket')}</button>
+          <button className="btn btn-primary sk-go sk-wide" style={{ marginTop: 12 }} onClick={confirmWicket}>{t('k_sc_confirm_wicket')}</button>
         </Modal>
       )}
 
       {/* ---- more ---- */}
       {modal === 'more' && (
-        <Modal title={t({ retire: 'k_sc_retire_batsman', rain: 'k_sc_rain_reduce' }[more.view] || 'k_sc_more')} onClose={closeModal}>
+        <Modal title={t({ retire: 'k_sc_retire_batsman', rain: 'k_sc_rain_reduce' }[more.view] || 'k_sc_more')} score={mini} onClose={closeModal}>
           {more.view === 'menu' && (
-            <div className="sc-list">
-              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'pen' })}>{t('k_sc_penalty_runs')}</button>
-              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'retire' })}>{t('k_sc_retire_a_batter')}</button>
-              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'bowler' })}>{t('k_sc_change_bowler')}</button>
+            <div className="sc-list sk-menu">
+              <button className="sc-pick sk-row" onClick={() => setMore({ ...more, view: 'pen' })}>{row(CirclePlus, t('k_sc_penalty_runs'), true)}</button>
+              <button className="sc-pick sk-row" onClick={() => setMore({ ...more, view: 'retire' })}>{row(UserMinus, t('k_sc_retire_a_batter'), true)}</button>
+              <button className="sc-pick sk-row" onClick={() => setMore({ ...more, view: 'bowler' })}>{row(RefreshCw, t('k_sc_change_bowler'), true)}</button>
               {cfg.inningsPerSide === 2 && last < 3 && (
-                <button className="sc-pick" onClick={async () => { if (await confirm({ title: t('k_sc_declare_q'), confirmLabel: t('k_sc_declare') })) { push({ t: 'declare' }); closeModal(); } }}>{t('k_sc_declare_innings')}</button>
+                <button className="sc-pick sk-row" onClick={async () => { if (await confirm({ title: t('k_sc_declare_q'), confirmLabel: t('k_sc_declare') })) { push({ t: 'declare' }); closeModal(); } }}>{row(Flag, t('k_sc_declare_innings'))}</button>
               )}
-              <button className="sc-pick" onClick={async () => { if (await confirm({ title: t('k_sc_end_innings_q'), message: t(last === E.totalInnings(match) - 1 && cfg.inningsPerSide === 2 ? 'k_sc_end_draw_msg' : 'k_sc_end_rain_msg'), confirmLabel: t('k_sc_end_innings'), danger: true })) { push({ t: 'end' }); closeModal(); } }}>{t('k_sc_end_innings_rain')}</button>
-              {sum.target !== null && cfg.overs && <button className="sc-pick" onClick={() => setMore({ ...more, view: 'revise' })}>{t('k_sc_revise_target')}</button>}
-              {firstRain && <button className="sc-pick" onClick={() => setMore({ ...more, view: 'rain' })}>{t('k_sc_rain_reduce')}</button>}
-              <button className="sc-pick" onClick={() => setMore({ ...more, view: 'endmatch' })}>{t('k_sc_end_match')}</button>
-              <button className="sc-pick" onClick={() => { closeModal(); setCardPane('balls'); setView('card'); }}>{t('k_sc_fx_more')}</button>
+              <button className="sc-pick sk-row sk-warn" onClick={async () => { if (await confirm({ title: t('k_sc_end_innings_q'), message: t(last === E.totalInnings(match) - 1 && cfg.inningsPerSide === 2 ? 'k_sc_end_draw_msg' : 'k_sc_end_rain_msg'), confirmLabel: t('k_sc_end_innings'), danger: true })) { push({ t: 'end' }); closeModal(); } }}>{row(CloudRain, t('k_sc_end_innings_rain'))}</button>
+              {sum.target !== null && cfg.overs && <button className="sc-pick sk-row" onClick={() => setMore({ ...more, view: 'revise' })}>{row(Target, t('k_sc_revise_target'), true)}</button>}
+              {firstRain && <button className="sc-pick sk-row" onClick={() => setMore({ ...more, view: 'rain' })}>{row(Umbrella, t('k_sc_rain_reduce'), true)}</button>}
+              <button className="sc-pick sk-row sk-warn" onClick={() => setMore({ ...more, view: 'endmatch' })}>{row(Trophy, t('k_sc_end_match'), true)}</button>
+              <button className="sc-pick sk-row" onClick={() => { closeModal(); setCardPane('balls'); setView('card'); }}>{row(Wrench, t('k_sc_fx_more'), true)}</button>
               <div className="sx-more-sep" />
-              <button className="sc-pick" onClick={() => { shareScore(); closeModal(); }}>{t('k_sc_share_score')}</button>
-              <button className="sc-pick" onClick={() => { closeModal(); setSend('pdf'); }}>{t('k_sc_send_pdf')}</button>
-              <button className="sc-pick" onClick={() => { closeModal(); setSend('hand'); }}>{t('k_sc_handover')}</button>
-              <button className="sc-pick" onClick={() => { closeModal(); setSend('live'); }}>{t(onAir.on ? 'k_sc_live_manage' : 'k_sc_live_go')}</button>
-              <button className="sc-pick" role="switch" aria-checked={stripOn} onClick={() => { setStripWanted(!stripOn); setStripOn(!stripOn); if (stripOn) setStrip(null); }}>
-                {t('k_sc_strip_setting')} <span className={`sx-switch ${stripOn ? 'on' : ''}`}>{t(stripOn ? 'k_sc_on' : 'k_sc_off')}</span>
+              <button className="sc-pick sk-row" onClick={() => { shareScore(); closeModal(); }}>{row(Share2, t('k_sc_share_score'))}</button>
+              <button className="sc-pick sk-row" onClick={() => { closeModal(); setSend('pdf'); }}>{row(Send, t('k_sc_send_pdf'), true)}</button>
+              <button className="sc-pick sk-row" onClick={() => { closeModal(); setSend('hand'); }}>{row(Smartphone, t('k_sc_handover'), true)}</button>
+              <button className="sc-pick sk-row" onClick={() => { closeModal(); setSend('live'); }}>{row(Radio, t(onAir.on ? 'k_sc_live_manage' : 'k_sc_live_go'), true)}</button>
+              <button className="sc-pick sk-row" role="switch" aria-checked={stripOn} onClick={() => { setStripWanted(!stripOn); setStripOn(!stripOn); if (stripOn) setStrip(null); }}>
+                {row(PanelTop, t('k_sc_strip_setting'))} <span className={`sx-switch ${stripOn ? 'on' : ''}`}>{t(stripOn ? 'k_sc_on' : 'k_sc_off')}</span>
               </button>
-              <button className="sc-pick" role="switch" aria-checked={alertsOn} onClick={() => { setAlertsWanted(!alertsOn); setAlertsOn(!alertsOn); if (alertsOn) setCheerNow(null); }}>
-                {t('k_sc_ms_setting')} <span className={`sx-switch ${alertsOn ? 'on' : ''}`}>{t(alertsOn ? 'k_sc_on' : 'k_sc_off')}</span>
+              <button className="sc-pick sk-row" role="switch" aria-checked={alertsOn} onClick={() => { setAlertsWanted(!alertsOn); setAlertsOn(!alertsOn); if (alertsOn) setCheerNow(null); }}>
+                {row(PartyPopper, t('k_sc_ms_setting'))} <span className={`sx-switch ${alertsOn ? 'on' : ''}`}>{t(alertsOn ? 'k_sc_on' : 'k_sc_off')}</span>
               </button>
               <VoiceRow />
               <WinBarRow config={cfg} />
-              <button className="sc-pick" role="switch" aria-checked={wagonOn} onClick={() => { setWagonWanted(!wagonOn); setWagonOn(!wagonOn); }}>
-                {t('k_sc_ww_setting')} <span className={`sx-switch ${wagonOn ? 'on' : ''}`}>{t(wagonOn ? 'k_sc_on' : 'k_sc_off')}</span>
+              <button className="sc-pick sk-row" role="switch" aria-checked={wagonOn} onClick={() => { setWagonWanted(!wagonOn); setWagonOn(!wagonOn); }}>
+                {row(Crosshair, t('k_sc_ww_setting'))} <span className={`sx-switch ${wagonOn ? 'on' : ''}`}>{t(wagonOn ? 'k_sc_on' : 'k_sc_off')}</span>
               </button>
             </div>
           )}
@@ -593,7 +605,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
             <>
               <div className="form-group"><label>{t('k_sc_penalty_to', { team: sum.teamName })}</label>
                 <input type="number" min="1" value={more.pen} onChange={(e) => setMore({ ...more, pen: e.target.value })} /></div>
-              <button className="btn btn-primary" onClick={() => { push({ t: 'pen', runs: Math.max(1, Number(more.pen) || 5) }); closeModal(); }}>{t('k_sc_add_penalty')}</button>
+              <button className="btn btn-primary sk-go sk-wide" onClick={() => { push({ t: 'pen', runs: Math.max(1, Number(more.pen) || 5) }); closeModal(); }}>{t('k_sc_add_penalty')}</button>
             </>
           )}
           {more.view === 'retire' && (
@@ -630,7 +642,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
               )}
               {rainOvers && rainOvers !== sum.limit && cfg.maxBowlerOvers ? <p className="sc-small md-rain-line">{t('k_sc_rain_quota', { n: E.scaledBowlerOvers(cfg, rainOvers) })}</p> : null}
               {!rainOvers && <div className="error-text md-rain-line">{t('k_sc_rain_err', { min: rainMin, max: cfg.overs })}</div>}
-              <button className="btn btn-primary sx-tap" disabled={!rainOvers} onClick={() => { commit(E.reviseTarget(match, more.rt, rainOvers)); closeModal(); }}>{t('k_sc_apply')}</button>
+              <button className="btn btn-primary sx-tap sk-go sk-wide" disabled={!rainOvers} onClick={() => { commit(E.reviseTarget(match, more.rt, rainOvers)); closeModal(); }}>{t('k_sc_apply')}</button>
             </>
           )}
           {more.view === 'rain' && (
@@ -646,7 +658,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
                 </div>
               ) : <div className="error-text md-rain-line">{t('k_sc_rain_err', { min: rainMin, max: cfg.overs })}</div>}
               {rainOvers && rainOvers < cfg.overs ? <p className="sc-small md-rain-line">{t('k_sc_rain_back', { n: cfg.overs })}</p> : null}
-              <button className="btn btn-primary sx-tap" disabled={!rainOvers || rainOvers === sum.limit} onClick={applyRain}>{t('k_sc_apply')}</button>
+              <button className="btn btn-primary sx-tap sk-go sk-wide" disabled={!rainOvers || rainOvers === sum.limit} onClick={applyRain}>{t('k_sc_apply')}</button>
             </>
           )}
           {more.view === 'endmatch' && (

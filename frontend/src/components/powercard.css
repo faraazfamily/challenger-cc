@@ -1,5 +1,6 @@
 /* Power cards: a trading card per player. The tier (bronze / silver / gold / special) sets three
-   metal colours; everything on the card is drawn from them. */
+   metal colours; everything on the card is drawn from them. On the profile the card is the hero
+   object: it stands in its own floodlit panel ("Stadium night" hero recipe). */
 
 .pcard, .pc-rating {
   --m1: #c5d0dd; --m2: #7b8a9c; --m3: #3d4756; --ink: #10151d;
@@ -11,21 +12,36 @@
 
 /* ---------- the section on the profile */
 .pc-section { margin-bottom: 36px; }
-.pc-layout { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; align-items: start; }
-.pc-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.pc-main { margin: 0; padding: 5px 12px; border-radius: 999px; background: rgba(59,182,220,0.14); border: 1px solid rgba(59,182,220,0.35); color: var(--gold-light); font-weight: 700; font-size: 0.85rem; overflow-wrap: anywhere; }
-.pc-note { margin: 0; color: #9fb3cc; font-size: 0.9rem; line-height: 1.55; overflow-wrap: anywhere; }
+.pc-layout {
+  position: relative; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); align-items: start;
+  padding: clamp(18px, 3vw, 30px); border-radius: var(--radius-lg); border: 1px solid var(--border-accent); box-shadow: var(--shadow-2); color: var(--text-1);
+  /* the spotlight falls where the card stands */
+  background:
+    radial-gradient(ellipse 46% 80% at 17% 46%, rgba(59,182,220,0.22), transparent 70%),
+    radial-gradient(ellipse at 100% 0%, rgba(72,108,214,0.18), transparent 52%),
+    linear-gradient(160deg, #080b13 0%, #172440 100%);
+}
+[dir="rtl"] .pc-layout {
+  background:
+    radial-gradient(ellipse 46% 80% at 83% 46%, rgba(59,182,220,0.22), transparent 70%),
+    radial-gradient(ellipse at 0% 0%, rgba(72,108,214,0.18), transparent 52%),
+    linear-gradient(200deg, #080b13 0%, #172440 100%);
+}
+.pc-side { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding-block: 4px; }
+.pc-main { margin: 0; min-height: 30px; display: inline-flex; align-items: center; padding: 5px 13px; border-radius: var(--radius-pill); background: var(--accent-soft); border: 1px solid rgba(59,182,220,0.4); color: var(--accent-text); font-weight: 700; font-size: 0.86rem; overflow-wrap: anywhere; }
+.pc-note { margin: 0; color: var(--text-2); font-size: 0.92rem; line-height: 1.6; overflow-wrap: anywhere; }
 
 /* ---------- the card */
 .pcard-wrap { perspective: 900px; min-width: 0; width: 100%; max-width: 340px; margin-inline: auto; }
 .pcard {
   position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 8px; min-width: 0;
-  padding: 18px 16px 12px; border-radius: 22px; color: #f4f8fc; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  padding: 18px 16px 12px; border-radius: var(--radius-lg); color: var(--text-1); touch-action: pan-y; user-select: none; -webkit-user-select: none;
   border: 2px solid transparent;
   background:
     linear-gradient(165deg, rgba(30,42,74,0.97), rgba(13,15,22,0.98)) padding-box,
     linear-gradient(140deg, var(--m1), var(--m2) 35%, var(--m3) 65%, var(--m1)) border-box;
-  box-shadow: 0 18px 40px rgba(0,0,0,0.45), 0 0 34px color-mix(in srgb, var(--m2) 28%, transparent);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5), 0 0 34px rgba(123,138,156,0.28);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.5), 0 0 34px color-mix(in srgb, var(--m2) 28%, transparent);
   transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
   transition: transform 0.5s var(--ease-out), box-shadow 0.3s ease;
   will-change: transform;
@@ -69,7 +85,7 @@
   filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--m2) 40%, transparent));
 }
 .pcard-ovr strong.none { font-size: 3.4rem; }
-.pcard-ovr > span { font-weight: 700; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.8px; color: #b4c4d8; overflow-wrap: anywhere; }
+.pcard-ovr > span { font-weight: 700; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-2); overflow-wrap: anywhere; }
 .pcard-ovr em {
   display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 3px 10px; border-radius: 999px; font-style: normal; font-weight: 800; font-size: 0.72rem;
   text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink); background: linear-gradient(135deg, var(--m1), var(--m2)); overflow-wrap: anywhere;
@@ -81,7 +97,7 @@
 @keyframes pcard-spin { to { transform: rotate(360deg); } }
 .pcard-photo, .pcard-photo.player-photo-placeholder {
   position: relative; display: flex; width: 100%; height: 100%; margin: 0; border-radius: 50%; object-fit: cover; object-position: 50% 20%;
-  border: 3px solid #10141d; background: #12141c; font-size: 2.2rem;
+  border: 3px solid var(--bg-1); background: var(--field); font-size: 2.2rem;
 }
 .pcard-jersey {
   position: absolute; inset-inline-end: -4px; bottom: 0; min-width: 34px; height: 30px; padding: 0 7px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
@@ -90,13 +106,13 @@
 
 .section .pcard h3.pcard-name { margin: 6px 0 0; padding: 0; border: none; font: 800 1.75rem/1.15 var(--font-display); letter-spacing: 0.4px; color: #fff; overflow-wrap: anywhere; }
 .pcard-role { margin: 0; font-weight: 600; font-size: 0.82rem; color: var(--m1); overflow-wrap: anywhere; }
-.pcard-none { margin: 10px 0 6px; padding: 14px; border-radius: 12px; border: 1px dashed rgba(255,255,255,0.2); color: #b4c4d8; font-size: 0.9rem; line-height: 1.5; text-align: center; }
+.pcard-none { margin: 10px 0 6px; padding: 14px; border-radius: 12px; border: 1px dashed var(--border-2); color: var(--text-2); font-size: 0.9rem; line-height: 1.5; text-align: center; }
 
 .pcard-subs { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 8px 0 4px; padding: 12px 0 0; border-top: 1px solid rgba(255,255,255,0.1); }
 .pcard-subs li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 6px; }
-.pcard-sub-label { min-width: 0; font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; color: #a9bbd1; overflow-wrap: anywhere; }
+.pcard-sub-label { min-width: 0; font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-3); overflow-wrap: anywhere; }
 .pcard-subs b { unicode-bidi: isolate; font: 800 1.25rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: #fff; }
-.pcard-subs li.off b { color: #6f8299; }
+.pcard-subs li.off b { color: var(--text-3); }
 .pcard-bar { grid-column: 1 / -1; display: block; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
 .pcard-bar i {
   display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--m2), var(--m1));
@@ -106,7 +122,7 @@
 [dir="rtl"] .pcard-bar i { background: linear-gradient(270deg, var(--m2), var(--m1)); }
 .pcard.seen .pcard-bar i { width: var(--v, 0%); }
 
-.pcard-foot { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); color: #8fa3bb; font-weight: 600; font-size: 0.74rem; letter-spacing: 0.4px; }
+.pcard-foot { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); color: var(--text-3); font-weight: 600; font-size: 0.74rem; letter-spacing: 0.4px; }
 .pcard-foot img { flex: none; }
 .pcard-foot span { min-width: 0; overflow-wrap: anywhere; }
 
@@ -118,18 +134,19 @@ html.motion .pcard.seen .pcard-ovr em { animation: pop-in 0.5s var(--ease-spring
 
 /* ---------- "How ratings work" */
 .pc-how {
-  width: 100%; border-radius: 14px; border: 1px solid rgba(59,182,220,0.3); color: #d7e4f1;
-  background: radial-gradient(ellipse at 0% 0%, rgba(59,182,220,0.14), transparent 55%), linear-gradient(160deg, rgba(30,42,74,0.9), rgba(18,20,28,0.9));
+  width: 100%; border-radius: 14px; border: 1px solid var(--border-2); color: var(--text-2);
+  background: rgba(9, 13, 22, 0.6); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); transition: border-color 0.2s ease;
 }
+.pc-how:hover, .pc-how[open] { border-color: var(--border-accent); }
 .pc-how summary {
   display: flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 16px; cursor: pointer; list-style: none;
-  font-weight: 700; color: var(--gold-light); border-radius: 14px; transition: background 0.2s ease;
+  font-weight: 700; color: var(--accent-text); border-radius: 13px; transition: background 0.2s ease; -webkit-tap-highlight-color: transparent;
 }
 .pc-how summary span { min-width: 0; overflow-wrap: anywhere; }
 .pc-how summary svg { flex: none; }
 .pc-how summary::-webkit-details-marker { display: none; }
-.pc-how summary:hover { background: rgba(59,182,220,0.1); }
-.pc-how summary:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.pc-how summary:hover { background: var(--hover-tint); }
+.pc-how summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .pc-how summary::after {
   content: ''; flex: none; width: 8px; height: 8px; margin-inline-start: auto; border: solid currentColor; border-width: 0 2px 2px 0;
   transform: rotate(45deg); transition: transform 0.25s var(--ease-out);
@@ -137,15 +154,16 @@ html.motion .pcard.seen .pcard-ovr em { animation: pop-in 0.5s var(--ease-spring
 .pc-how[open] summary::after { transform: rotate(-135deg); }
 .pc-how ul { display: grid; gap: 6px; margin: 0; padding-block: 2px 4px; padding-inline: 36px 16px; font-size: 0.9rem; line-height: 1.5; }
 .pc-how[open] li { animation: reveal-up 0.35s var(--ease-out) calc(var(--i, 0) * 60ms) backwards; }
-.pc-how li::marker { color: var(--gold-light); }
-.pc-how p { margin: 8px 16px 12px; color: #b4c4d8; font-size: 0.86rem; line-height: 1.55; overflow-wrap: anywhere; }
+.pc-how li { overflow-wrap: anywhere; }
+.pc-how li::marker { color: var(--accent-strong); }
+.pc-how p { margin: 8px 16px 12px; color: var(--text-2); font-size: 0.88rem; line-height: 1.55; overflow-wrap: anywhere; }
 
 /* ---------- the small rating on a squad card */
 .player-card { position: relative; }
 .pc-rating {
   position: absolute; top: 10px; inset-inline-start: 10px; z-index: 2; min-width: 36px; height: 36px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 11px 11px 11px 4px; color: var(--ink); background: linear-gradient(140deg, var(--m1), var(--m2)); border: 1px solid color-mix(in srgb, var(--m3) 55%, transparent);
-  box-shadow: 0 4px 10px rgba(10,20,40,0.25); transition: transform 0.25s var(--ease-spring);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 4px 12px rgba(0,0,0,0.45); transition: transform 0.25s var(--ease-spring);
 }
 [dir="rtl"] .pc-rating { border-radius: 11px 11px 4px 11px; }
 .pc-rating b { font: 800 1.15rem/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: 0.3px; }
@@ -154,7 +172,11 @@ html.motion .pcard.seen .pcard-ovr em { animation: pop-in 0.5s var(--ease-spring
 html.motion .player-card.in .pc-rating { animation: pop-in 0.5s var(--ease-spring) calc(var(--rd, 0ms) + 1.3s) backwards; }
 
 @media (max-width: 760px) {
-  .pc-layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .pc-layout {
+    grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px 12px 14px; border-radius: var(--radius);
+    background: radial-gradient(ellipse 96% 44% at 50% 24%, rgba(59,182,220,0.22), transparent 70%), linear-gradient(170deg, #080b13 0%, #172440 100%);
+  }
+  [dir="rtl"] .pc-layout { background: radial-gradient(ellipse 96% 44% at 50% 24%, rgba(59,182,220,0.22), transparent 70%), linear-gradient(190deg, #080b13 0%, #172440 100%); }
   .pc-side { align-items: stretch; }
   .pc-side .share-btn { align-self: center; }
   .pc-main { align-self: center; text-align: center; }

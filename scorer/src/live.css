@@ -1,38 +1,51 @@
-/* Live score link: the "LIVE" mark in the top bar and the Go live sheet. Same tokens as the
-   rest of the scorer; nothing here touches the KDM scoring buttons. */
+/* Live score link: the "LIVE" mark in the top bar and the Go live sheet. "Stadium night" tokens
+   from base.css (dark surfaces, sky-blue accent, red only for "on air"); nothing here touches the
+   KDM scoring buttons. The mark keeps its size (30px pill): only its colours changed. */
 .lv-dot {
   flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 0 9px;
-  border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; background: rgba(229,57,53,0.16); color: #fff;
+  border: 1px solid rgba(255, 77, 74, 0.6); border-radius: 999px; background: var(--live-soft); color: #fff;
   font: 800 0.68rem/1 var(--font-body); letter-spacing: 0.6px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  position: relative; transition: transform 0.12s ease, background-color 0.15s ease;
   animation: lv-in 0.35s var(--ease-spring, ease) backwards;
 }
-.lv-dot i { width: 8px; height: 8px; border-radius: 50%; background: #ff4d4a; box-shadow: 0 0 0 0 rgba(255,77,74,0.7); animation: lv-ping 1.6s ease-out infinite; }
-.lv-dot.retry { background: rgba(255,193,7,0.16); border-color: rgba(255,193,7,0.5); }
-.lv-dot.retry i { background: #ffc107; box-shadow: none; animation: lv-blink 1s steps(2, start) infinite; }
+.lv-dot::after { content: ''; position: absolute; inset: -7px -3px; } /* a 44px place to tap, a 30px mark to look at */
+.lv-dot i { width: 8px; height: 8px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 0 rgba(255,77,74,0.7); animation: lv-ping 1.6s ease-out infinite; }
+.lv-dot.retry { background: var(--warning-soft); border-color: rgba(245, 184, 61, 0.65); color: var(--warning-text); }
+.lv-dot.retry i { background: var(--warning); box-shadow: none; animation: lv-blink 1s steps(2, start) infinite; }
+.lv-dot:hover { background: rgba(255, 77, 74, 0.26); }
+.lv-dot.retry:hover { background: rgba(245, 184, 61, 0.24); }
 .lv-dot:active { transform: scale(0.96); }
-.lv-dot:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+.lv-dot:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @keyframes lv-ping { to { box-shadow: 0 0 0 8px rgba(255,77,74,0); } }
 @keyframes lv-blink { to { opacity: 0.25; } }
 @keyframes lv-in { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
 
+/* "On air" line at the top of the sheet: a red tint (amber while it waits for the network) */
 .lv-state {
-  display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 10px 12px; border-radius: 12px;
-  background: #fdecea; color: #8a1c14; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere;
+  display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; padding: 12px 14px; border-radius: var(--r-md);
+  background: var(--live-soft); color: #ffe3e1; border: 1px solid rgba(255, 77, 74, 0.5); border-inline-start: 4px solid var(--live);
+  font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; animation: rise 0.35s var(--ease-out) backwards;
 }
 .lv-state > span:last-child { min-width: 0; }
-.lv-state.retry { background: #fff6dc; color: #6b4f00; }
-.lv-pulse { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #e53935; animation: lv-ping 1.6s ease-out infinite; box-shadow: 0 0 0 0 rgba(229,57,53,0.6); }
-.lv-state.retry .lv-pulse { background: #e0a800; box-shadow: none; animation: lv-blink 1s steps(2, start) infinite; }
+.lv-state.retry { background: var(--warning-soft); color: var(--warning-text); border-color: rgba(245, 184, 61, 0.5); border-inline-start-color: var(--warning); }
+.lv-pulse { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--live); animation: lv-ping 1.6s ease-out infinite; box-shadow: 0 0 0 0 rgba(255,77,74,0.6); }
+.lv-state.retry .lv-pulse { background: var(--warning); box-shadow: none; animation: lv-blink 1s steps(2, start) infinite; }
+/* the link itself: a well, always left-to-right */
 .lv-link {
-  display: block; padding: 10px 12px; border: 1px dashed #9fd6e8; border-radius: 10px; background: #f2fbfe; color: var(--gold-ink);
-  font-weight: 700; font-size: 0.92rem; text-align: left; overflow-wrap: anywhere; word-break: break-all;
+  display: flex; align-items: center; min-height: var(--tap); padding: 10px 12px; border: 1px dashed var(--line-accent); border-radius: 10px; background: var(--field); color: var(--gold-light);
+  font-weight: 700; font-size: 0.92rem; line-height: 1.4; text-align: left; overflow-wrap: anywhere; word-break: break-all;
+  text-decoration: underline; text-decoration-color: rgba(103, 212, 240, 0.4); text-underline-offset: 3px; transition: border-color 0.15s ease, color 0.15s ease;
 }
+.lv-link:hover { border-color: var(--gold); color: #fff; }
+.lv-link:active { background: var(--surface-2); }
+.lv-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .lv-gap { margin: 0 0 12px; line-height: 1.45; overflow-wrap: anywhere; }
 .sc-small.lv-gap { margin: 12px 0; }
-.sc-linkbtn.lv-change { color: var(--gold-ink); }
+.sc-linkbtn.lv-change { color: var(--gold-light); }
 .btn.lv-stop { width: 100%; justify-content: center; }
 .sx-sheet form .btn { width: 100%; justify-content: center; }
 .sx-sheet form input { width: 100%; min-height: 44px; font-size: 1rem; }
+.sx-sheet form input#lv-code { font-weight: 700; letter-spacing: 0.5px; font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
   .lv-dot, .lv-dot i, .lv-pulse { animation: none !important; }

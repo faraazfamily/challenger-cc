@@ -10,6 +10,7 @@ import AdminScorecard from '../components/AdminScorecard';
 import AdminAccount from '../components/AdminAccount';
 import AdminClub from '../components/AdminClub';
 import { t } from '../i18n';
+import './admin.css';
 
 const TABS = ['Players', 'Matches', 'Tournaments', 'Upload Scorecard', 'Club', 'Account'];
 const ICONS = { Players: Users, Matches: CalendarDays, Tournaments: Trophy, 'Upload Scorecard': FileUp, Club: Building2, Account: KeyRound };
@@ -48,7 +49,7 @@ function Summary({ setTab }) {
   return (
     <div className="admin-summary">
       {tiles.map(([tab, key, label], i) => (
-        <button key={key} type="button" className="admin-tile"
+        <button key={key} type="button" className={`admin-tile t-${key}`}
           style={{ '--i': i }} onClick={() => setTab(tab)}>
           <span className="admin-tile-icon" aria-hidden="true"><TabIcon name={tab} size={20} /></span>
           <strong>{n[key] == null ? '–' : <CountUp value={n[key]} />}</strong>
@@ -85,7 +86,7 @@ export default function Admin() {
   }
 
   return (
-    <div className="container section">
+    <div className="container section admin-page">
       <div className="admin-head">
         <div>
           <h2>{t('k_admin_panel')}</h2>

@@ -1,0 +1,105 @@
+/* Home (History / Teams / Players, backup) and New match setup: the first screens a scorer sees.
+   "Stadium night" tokens and motion from base.css; logical properties only, so Arabic and Urdu
+   flip by themselves. base.css quietens all motion for prefers-reduced-motion. This file loads
+   before base.css and scorer.css, so every rule here names two classes to win over a shared one. */
+
+/* ================= Home ================= */
+.sc-home .squad-toolbar { margin-bottom: 16px; }
+.sc-home .squad-toolbar h3 { font-size: clamp(1.7rem, 6.4vw, 2.2rem); font-weight: 800; }
+/* "New match": the one action nobody should have to look for */
+.squad-toolbar .btn.hm-new { min-height: 50px; padding: 12px 22px; border-radius: 12px; font-size: 1.02rem; font-weight: 800; overflow: hidden; }
+.squad-toolbar .btn.hm-new svg { flex: none; }
+.btn.hm-new::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.5) 50%, transparent 70%); animation: hm-sheen 4.8s ease-in-out 1.2s infinite;
+}
+@keyframes hm-sheen { 0% { transform: translateX(-120%); } 24%, 100% { transform: translateX(120%); } }
+@media (max-width: 480px) {
+  .sc-home .squad-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+  .squad-toolbar .btn.hm-new { width: 100%; min-height: 54px; font-size: 1.08rem; }
+}
+.sc-home .sc-hometabs button { min-height: 48px; }
+
+/* history cards: an edge of light, big tabular scores, the result on its own line */
+.card.sc-hist { position: relative; transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s var(--ease-out); }
+.card.sc-hist::before {
+  content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; pointer-events: none;
+  background: linear-gradient(180deg, var(--gold-light), var(--gold)); opacity: 0.75;
+}
+.card.sc-hist:has(.sc-badge.live)::before { background: var(--live); opacity: 1; }
+@media (hover: hover) { .card.sc-hist:hover { transform: translateY(-2px); box-shadow: var(--glow-soft), var(--shadow-1); } }
+.sc-hist .sc-hist-main { padding-inline-start: 18px; }
+.sc-hist .sc-hist-team { align-items: center; padding: 4px 0; }
+.sc-hist .sc-hist-team strong { font-size: 1.5rem; font-weight: 800; letter-spacing: 0.2px; }
+.sc-hist .sc-hist-result { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line-strong); }
+.sc-hist .sc-hist-actions { padding-inline-start: 18px; }
+
+/* nothing here yet: a ball waiting to be bowled */
+.sc-home .empty-state { padding: 34px 20px 38px; color: var(--text-2); font-size: 0.98rem; }
+.sc-home .empty-state::before {
+  content: ''; display: block; width: 46px; height: 46px; margin: 0 auto 14px; border-radius: 50%; border: 1px solid var(--line-accent);
+  background-color: var(--surface-2);
+  background-image: linear-gradient(var(--gold-light), var(--gold-light)), linear-gradient(var(--gold-light), var(--gold-light)), radial-gradient(circle at 34% 28%, rgba(103, 212, 240, 0.4), transparent 62%);
+  background-size: 1px 100%, 1px 100%, 100% 100%; background-position: 44% 0, 56% 0, 0 0; background-repeat: no-repeat;
+  box-shadow: var(--glow); transform: rotate(24deg); animation: hm-ball 0.6s var(--ease-spring) 0.1s backwards;
+}
+@keyframes hm-ball { from { opacity: 0; transform: translateY(-14px) rotate(-60deg) scale(0.7); } }
+
+/* teams / players tables: the name column reads first */
+.sc-home .sc-stats td:first-child strong { font-weight: 700; overflow-wrap: anywhere; }
+.sc-home .sc-stats td { padding-block: 11px; }
+.sc-home .sc-clickrow td:first-child strong { color: var(--gold-light); }
+
+/* backup, restore, install: one quiet panel at the foot of the page */
+.hm-safe { margin-top: 22px; padding: 14px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: rgba(23, 28, 42, 0.55); }
+.hm-safe .sc-backup { margin-top: 0; }
+.hm-safe .sx-backup .btn { flex: 0 1 auto; min-width: 0; white-space: normal; }
+@media (max-width: 480px) { .hm-safe .sx-backup .btn { flex: 1 1 130px; } }
+.sc-home .sc-foot { margin-top: 16px; }
+
+/* ================= New match ================= */
+.sc-quick .sc-title { font-size: clamp(1.8rem, 7vw, 2.2rem); font-weight: 800; margin-bottom: 14px; }
+.sc-quick .sc-qlabel { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.sc-quick .sc-qlabel::before { content: ''; flex: none; width: 14px; height: 2px; border-radius: 2px; background: var(--gold); }
+.sc-quick .sc-panel > h3 { margin: 2px 0 12px; overflow-wrap: anywhere; }
+.sc-quick-wide .sc-panel:not(.lr-card) { padding: 16px; }
+.sc-quick .sc-advhead h3 { font-size: 1.6rem; }
+
+/* toss and "opted to": two big tiles instead of two small dots (the dot stays, so the choice
+   is still plain on a browser without :has) */
+.sc-quick .sc-radios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sc-quick .sc-radio {
+  min-height: 50px; padding: 8px 12px; border-radius: var(--r-md); border: 2px solid var(--line-strong); background: var(--surface-2); line-height: 1.25;
+  -webkit-tap-highlight-color: transparent; transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+}
+@media (hover: hover) { .sc-quick .sc-radio:hover { border-color: var(--line-accent); } }
+.sc-quick .sc-radio:active { transform: scale(0.98); }
+.sc-quick .sc-radio:has(input:checked) { border-color: var(--gold); background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); box-shadow: var(--glow); color: #fff; }
+.sc-quick .sc-radio:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sc-quick .sc-panel:has(> .sc-radios) { padding: 0; border-color: transparent; background: none; box-shadow: none; overflow: visible; }
+.sc-quick .sc-panel:has(> .sc-radios) .sc-radio { background-color: var(--surface-1); }
+
+/* overs: the one number on the first screen */
+.sc-quick .sc-panel input.su-overs[type=number] { min-height: 54px; font: 700 1.7rem/1.1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+.sc-quick .sc-panel input.su-overs[type=number]::placeholder { font-weight: 600; }
+
+/* Start match carries the screen; Cancel is there but quiet */
+.sc-quick .sc-qactions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr); margin-top: 4px; }
+.sc-quick .sc-qactions.sc-advdone { grid-template-columns: 1fr; margin-top: 16px; }
+.sc-quick .sc-qactions .btn { min-height: 54px; min-width: 0; white-space: normal; border-radius: 12px; }
+.sc-quick .sc-qactions .btn-primary { font-size: 1.08rem; font-weight: 800; }
+.sc-quick > .error-text { padding: 10px 12px; border-radius: 10px; background: var(--danger-soft); border: 1px solid rgba(255, 99, 88, 0.45); line-height: 1.45; animation: rise 0.3s var(--ease-out) backwards; }
+
+/* batting order (Advanced settings): numbered rows, thumb-sized arrows, a quiet remove */
+.sc-quick .sc-order { list-style: none; padding-inline-start: 0; counter-reset: su-bat; }
+.sc-quick .sc-order li { counter-increment: su-bat; justify-content: flex-start; gap: 10px; padding: 7px 0; animation: rise 0.3s var(--ease-out) backwards; }
+.sc-quick .sc-order li:last-child { border-bottom-color: transparent; }
+.sc-quick .sc-order li::before {
+  content: counter(su-bat); flex: none; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-3); color: var(--gold-light); font: 700 0.8rem/1 var(--font-body); font-variant-numeric: tabular-nums;
+}
+.sc-quick .sc-order li > span:first-of-type { flex: 1; min-width: 0; font-weight: 600; }
+.sc-order .sc-order-btns .btn { min-width: 38px; padding-inline: 8px; }
+.sc-order-btns .btn.btn-danger { background: var(--danger-soft); color: var(--danger-text); border-color: rgba(255, 99, 88, 0.45); box-shadow: none; }
+.sc-order-btns .btn.btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; border-color: var(--danger); filter: none; }
+.sc-quick .sc-inline .btn { flex: none; max-width: 45%; }

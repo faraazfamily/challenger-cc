@@ -1,0 +1,64 @@
+/* Player profile: the page-level pieces. The stage itself is in motion.css (.stage), which
+   loads AFTER this file, so the refinements here carry the .stage / .career-card prefix.
+   Further down the page: powercard.css (the card), playerlog.css (highlights, form, match
+   list) and badges.css (medals). */
+
+/* ---------- the stage: a lit edge along the floor, bigger scoreboard numbers ---------- */
+.stage::after {
+  content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent-strong) 50%, var(--accent) 70%, transparent); opacity: 0.75;
+}
+.stage .stage-stats div { position: relative; overflow: hidden; min-width: 0; background: rgba(255, 255, 255, 0.06); border-color: rgba(59, 182, 220, 0.32); }
+.stage .stage-stats div::before { content: ''; position: absolute; inset-inline: 22%; top: 0; height: 2px; border-radius: 2px; background: var(--accent); opacity: 0.8; }
+.stage .stage-stats strong { text-shadow: 0 0 22px rgba(103, 212, 240, 0.35); overflow-wrap: anywhere; }
+.stage .stage-bio { overflow-wrap: anywhere; }
+/* batting / bowling / fielding notes: a label column and a value column */
+.stage .stage-styles { gap: 6px; margin-top: 2px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.stage .stage-styles:empty { display: none; }
+.stage .stage-styles div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); column-gap: 10px; align-items: baseline; color: var(--text-1); overflow-wrap: anywhere; }
+.stage .stage-styles span { min-width: 0; color: var(--text-3); font-weight: 600; overflow-wrap: anywhere; }
+.stage .stage-replay { min-height: 44px; padding: 8px 18px; border-radius: var(--radius-pill); border-color: var(--border-accent); color: var(--accent-text); -webkit-tap-highlight-color: transparent; }
+.stage .stage-replay:hover { background: var(--accent-soft); border-color: var(--accent-strong); color: var(--accent-strong); }
+@media (min-width: 1100px) {
+  .stage .stage-stats strong { font-size: 2.4rem; }
+  .stage .stage-stats div { padding: 14px 8px 12px; }
+}
+
+/* ---------- under the stage: share, see rank, compare ---------- */
+.share-row .pp-action {
+  min-height: 44px; margin: 0; padding: 6px 14px; border-radius: var(--radius-pill); white-space: normal; overflow-wrap: anywhere; max-width: 100%;
+  color: var(--text-1); background: var(--surface-2); border: 1px solid var(--border-2);
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.share-row .pp-action svg { flex: none; }
+.share-row .pp-action svg:first-child { color: var(--accent-strong); }
+.share-row .pp-action:hover { background: var(--surface-3); border-color: var(--border-accent); color: #fff; }
+.share-row .pp-action:active { transform: scale(0.97); }
+@media (max-width: 720px) {
+  .share-row.pp-actions { gap: 8px; }
+  .share-row.pp-actions > * { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ---------- career batting / bowling: one scoreboard row of big numbers ---------- */
+.section .career-card { position: relative; margin-bottom: 32px; padding: 0; }
+.section .career-card::before {
+  content: ''; position: absolute; inset-inline: 0; top: 0; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.7;
+}
+.career-card .career-table tr:hover td { background: transparent; } /* numbers, not a list: no row hover */
+.career-card .career-table td.key { color: var(--accent-strong); }
+@media (min-width: 721px) {
+  .career-card .career-table { table-layout: fixed; }
+  .career-card .career-table th { padding: 18px 8px 2px; text-align: center; white-space: normal; background: transparent; border-bottom: none; overflow-wrap: anywhere; }
+  .career-card .career-table td { padding: 2px 8px 18px; text-align: center; font: 800 2.1rem/1.15 var(--font-display); letter-spacing: 0.5px; overflow-wrap: anywhere; }
+  .career-card .career-table :is(th, td) + :is(th, td) { border-inline-start: 1px solid var(--border-1); }
+}
+@media (max-width: 720px) {
+  .section .career-card { margin-bottom: 26px; overflow: hidden; }
+  .career-card .career-table tbody td { padding: 14px 6px 12px; font-weight: 800; font-size: 1.55rem; border-bottom: 1px solid var(--border-1); overflow-wrap: anywhere; }
+  .career-card .career-table td::after { color: var(--text-3); overflow-wrap: anywhere; }
+  /* seven numbers in three columns: the last one takes the whole row */
+  .career-card .career-table tbody td:last-child:nth-child(3n + 1) { grid-column: 1 / -1; border-inline-end: none; }
+  .career-card .career-table tbody td:nth-child(3n + 1):nth-last-child(-n + 3),
+  .career-card .career-table tbody td:nth-child(3n + 1):nth-last-child(-n + 3) ~ td { border-bottom: none; }
+}

@@ -12,6 +12,7 @@ import LiveStrip from '../components/LiveStrip';
 import { SkeletonCards, EmptyState } from '../components/Feedback';
 import { CountUp } from '../motion';
 import { t, tx, formatDate } from '../i18n';
+import './home.css';
 
 const resultClass = (r) => (r === 'Won' ? 'won' : r === 'Lost' ? 'lost' : 'other');
 
@@ -39,12 +40,18 @@ export default function Home() {
   ];
 
   return (
-    <div>
+    <div className="home">
       <LiveStrip />
       <NoticeStrip />
-      <div className="hero">
+      <div className="hero home-hero">
+        {/* decoration only: two floodlight rigs with their beams, and the lit ground the tiles stand on */}
+        <span className="hh-beams" aria-hidden="true" />
+        <span className="hh-lamp l" aria-hidden="true" />
+        <span className="hh-lamp r" aria-hidden="true" />
+        <span className="hh-pitch" aria-hidden="true" />
         <div className="container">
           <div className="hero-crest">
+            <span className="hh-ring" aria-hidden="true" />
             <span className="hero-halo" aria-hidden="true" />
             <img className="hero-logo" src="/crest.webp" width="148" height="148" alt="The Challengers crest" fetchpriority="high" />
             <span className="hero-shine" aria-hidden="true" />
@@ -53,6 +60,7 @@ export default function Home() {
           <p className="hero-tagline">{tx(team?.tagline || 'Play Hard. Play Fair. Challenge Everything.')}</p>
           <div className="hero-actions">
             <Link to="/players" className="btn btn-primary">{t('k_meet_squad')} <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link to="/matches" className="btn btn-ghost"><CalendarDays size={17} aria-hidden="true" /> {t('k_matches')}</Link>
             <Link to="/leaderboard" className="btn btn-ghost"><Trophy size={17} aria-hidden="true" /> {t('k_leaderboard')}</Link>
           </div>
         </div>
@@ -79,7 +87,7 @@ export default function Home() {
             </div>
             <div className="result-grid">
               {recent.map((m) => (
-                <Link key={m.id} to={`/matches/${m.id}`} className={`card result-card ${resultClass(m.result)}`} data-reveal>
+                <Link key={m.id} to={`/matches/${m.id}`} className={`card result-card sheen ${resultClass(m.result)}`} data-reveal>
                   <div className="result-top">
                     <span className={`badge ${m.result === 'Won' ? 'badge-won' : m.result === 'Lost' ? 'badge-lost' : 'badge-upcoming'}`}>{tx(m.result)}</span>
                     <span className="result-date"><CalendarDays size={13} aria-hidden="true" />{formatDate(m.match_date)}</span>
@@ -125,6 +133,18 @@ export default function Home() {
         )}
 
         <SponsorStrip />
+
+        {/* the closing panel: the club's line once more and the three ways on */}
+        <section className="home-finale" data-reveal aria-label={team?.name || 'The Challengers'}>
+          <span className="hf-sweep" aria-hidden="true" />
+          <img className="hf-crest" src="/crest-sm.webp" alt="" width="76" height="76" loading="lazy" decoding="async" />
+          <p className="hf-line">{tx(team?.tagline || 'Play Hard. Play Fair. Challenge Everything.')}</p>
+          <div className="hf-actions">
+            <Link to="/players" className="btn btn-primary">{t('k_full_squad')} <ArrowRight size={17} aria-hidden="true" /></Link>
+            <Link to="/matches" className="btn btn-ghost"><CalendarDays size={17} aria-hidden="true" /> {t('k_all_matches')}</Link>
+            <Link to="/leaderboard" className="btn btn-ghost"><Trophy size={17} aria-hidden="true" /> {t('k_leaderboard')}</Link>
+          </div>
+        </section>
       </div>
     </div>
   );

@@ -1,13 +1,15 @@
-/* Tournament points table: a dark glass card, rows that slide in one after another, the club's
+/* Tournament points table: a night-glass scoreboard panel, rows that slide in one after another, the club's
    own row lit in sky blue with a slow sheen, and a dashed line under the teams that qualify.
    On a phone the tie / no-result / form columns fold under the team name, so nothing scrolls sideways. */
 
 .tt-card {
-  position: relative; isolation: isolate; overflow: hidden; border-radius: 18px; color: #e7eef8;
-  border: 1px solid rgba(59,182,220,0.38);
-  background: radial-gradient(ellipse at 15% -20%, rgba(59,182,220,0.2), transparent 60%), linear-gradient(165deg, rgba(30,42,74,0.96), rgba(14,16,24,0.97));
-  box-shadow: 0 14px 34px rgba(0,0,0,0.3);
+  position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-lg); color: var(--text-1);
+  border: 1px solid var(--border-accent);
+  background: radial-gradient(ellipse at 15% -20%, rgba(59,182,220,0.22), transparent 60%), radial-gradient(ellipse at 100% 120%, rgba(72,108,214,0.14), transparent 55%), linear-gradient(165deg, #172440, #0a0e17);
+  box-shadow: var(--shadow-2);
 }
+/* a lit line along the top edge, like the stat tiles */
+.tt-card::before { content: ''; position: absolute; inset-inline: 0; top: 0; height: 2px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--accent-strong), transparent); opacity: 0.8; }
 .tt-glow {
   position: absolute; z-index: -1; inset-block-start: -120px; inset-inline-end: -80px; width: 320px; height: 320px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(103,212,240,0.2), transparent 65%); animation: tt-breathe 7s ease-in-out infinite;
@@ -15,54 +17,58 @@
 @keyframes tt-breathe { 0%, 100% { opacity: 0.5; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } }
 
 .tt-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-/* the site's plain tables are white with a navy head: none of that here */
+/* the site's plain tables have a header band and row hover of their own: none of that here */
 .tt-table th, .tt-table td {
   padding: 11px 6px; text-align: center; vertical-align: middle; font-variant-numeric: tabular-nums; white-space: normal;
   background: transparent; border-bottom: none; text-transform: none; letter-spacing: normal; font-size: inherit; color: inherit;
 }
 .tt-table tr:hover td { background: transparent; }
 .tt-table thead th {
-  padding-block: 10px 8px; font: 700 0.7rem/1.15 var(--font-body); text-transform: uppercase; letter-spacing: 0.5px; color: #9fb3cc;
-  border-bottom: 1px solid rgba(255,255,255,0.12); overflow-wrap: anywhere;
+  padding-block: 13px 10px; font: 700 0.7rem/1.15 var(--font-body); text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-3);
+  background: rgba(5,7,12,0.35); border-bottom: 1px solid var(--border-2); overflow-wrap: anywhere;
 }
-.tt-table tbody tr { border-bottom: 1px solid rgba(255,255,255,0.07); transition: background 0.2s ease; }
+.tt-table tbody tr { border-bottom: 1px solid var(--border-1); transition: background 0.2s ease; }
 .tt-table tbody tr:last-child { border-bottom: none; }
-.tt-table tbody tr:hover { background: rgba(255,255,255,0.05); }
+.tt-table tbody tr:hover { background: var(--hover-tint); }
 .tt-table .tt-c-pos { width: 44px; padding-inline-start: 12px; }
 .tt-table .tt-c-team { text-align: start; font-weight: 400; }
-.tt-table .tt-c-num { width: 46px; color: #d5e2f0; font-weight: 600; }
-.tt-table .tt-c-pts { width: 58px; }
+.tt-table .tt-c-num { width: 46px; color: var(--text-2); font-weight: 600; }
+.tt-table .tt-c-pts { width: 64px; }
 .tt-table .tt-c-nrr { width: 84px; }
 .tt-table .tt-c-form { width: 150px; padding-inline-end: 12px; }
 .tt-table [dir="ltr"] { unicode-bidi: isolate; }
 
 .tt-rank {
   display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 4px; border-radius: 9px;
-  font: 800 0.95rem/1 var(--font-display); color: #c9d6e6; background: rgba(255,255,255,0.08);
+  font: 800 0.95rem/1 var(--font-display); color: var(--text-2); background: rgba(151,180,214,0.14);
 }
-.tt-table tr.q .tt-rank { color: #052a18; background: linear-gradient(135deg, #a4efca, #2fbf7a); box-shadow: 0 0 12px rgba(47,191,122,0.35); }
-.tt-table tr.q .tt-c-pos { box-shadow: inset 3px 0 0 #2fbf7a; }
-[dir="rtl"] .tt-table tr.q .tt-c-pos { box-shadow: inset -3px 0 0 #2fbf7a; }
-.tt-table tbody tr.cutline { border-bottom: 2px dashed rgba(47,191,122,0.65); }
+.tt-table tr.q .tt-rank { color: #052a18; background: linear-gradient(135deg, #a4efca, var(--success)); box-shadow: 0 0 12px rgba(52,211,153,0.4); }
+.tt-table tr.q .tt-c-pos { box-shadow: inset 3px 0 0 var(--success); }
+[dir="rtl"] .tt-table tr.q .tt-c-pos { box-shadow: inset -3px 0 0 var(--success); }
+.tt-table tbody tr.cutline { border-bottom: 2px dashed rgba(52,211,153,0.65); }
 
-.tt-name { display: block; font: 700 1.12rem/1.2 var(--font-display); letter-spacing: 0.3px; color: #fff; overflow-wrap: anywhere; }
+.tt-name { display: block; font: 700 1.12rem/1.2 var(--font-display); letter-spacing: 0.3px; color: var(--text-1); overflow-wrap: anywhere; }
 .tt-us {
   display: inline-flex; align-items: center; gap: 4px; margin-top: 3px; padding: 2px 8px; border-radius: 999px; max-width: 100%;
-  font: 800 0.62rem/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.5px; color: #071018; background: var(--gold-light); overflow-wrap: anywhere;
+  font: 800 0.62rem/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-on-accent); background: var(--accent-grad); overflow-wrap: anywhere;
 }
 .tt-us svg { flex: none; }
 .tt-sub { display: none; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 5px; }
-.tt-sub small { color: #9fb3cc; font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
-.tt-sub small b { color: #e7eef8; }
-.tt-c-pts strong { font: 800 1.45rem/1 var(--font-display); color: var(--gold-light); }
-.tt-c-nrr span { font-weight: 700; font-size: 0.9rem; color: #c9d6e6; }
-.tt-c-nrr .pos { color: #7be3ad; }
-.tt-c-nrr .neg { color: #ff9d91; }
+.tt-sub small { color: var(--text-3); font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
+.tt-sub small b { color: var(--text-1); }
+.tt-c-pts strong { font: 800 1.6rem/1 var(--font-display); color: var(--accent-strong); text-shadow: 0 0 18px rgba(103,212,240,0.35); }
+.tt-c-nrr span { font-weight: 700; font-size: 0.9rem; color: var(--text-2); }
+.tt-c-nrr .pos { color: var(--success); }
+.tt-c-nrr .neg { color: var(--danger); }
 
 /* the club's own row */
-.tt-table tbody tr.club { position: relative; background: linear-gradient(90deg, rgba(59,182,220,0.26), rgba(59,182,220,0.1)); }
-.tt-table tbody tr.club:hover { background: linear-gradient(90deg, rgba(59,182,220,0.34), rgba(59,182,220,0.14)); }
-.tt-table tbody tr.club .tt-name { color: var(--gold-light); }
+.tt-table tbody tr.club { position: relative; background: linear-gradient(90deg, rgba(59,182,220,0.28), rgba(59,182,220,0.1)); outline: 1px solid var(--border-accent); outline-offset: -1px; }
+[dir="rtl"] .tt-table tbody tr.club { background: linear-gradient(270deg, rgba(59,182,220,0.28), rgba(59,182,220,0.1)); }
+.tt-table tbody tr.club:hover { background: linear-gradient(90deg, rgba(59,182,220,0.36), rgba(59,182,220,0.14)); }
+.tt-table tbody tr.club .tt-name { color: #fff; text-shadow: 0 0 18px rgba(103,212,240,0.55); }
+.tt-table tbody tr.club .tt-c-pts strong { color: #fff; text-shadow: 0 0 20px rgba(103,212,240,0.75); }
+.tt-table tbody tr.club:not(.q) .tt-c-pos { box-shadow: inset 3px 0 0 var(--accent-strong); }
+[dir="rtl"] .tt-table tbody tr.club:not(.q) .tt-c-pos { box-shadow: inset -3px 0 0 var(--accent-strong); }
 .tt-table tbody tr.club td, .tt-table tbody tr.club th {
   background-image: linear-gradient(110deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%); background-size: 300% 100%; background-repeat: no-repeat;
   background-attachment: local; animation: tt-sheen 5.5s ease-in-out 1.2s infinite;
@@ -71,26 +77,26 @@
 
 /* form dots */
 .tt-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; }
-.tt-form.none { color: #6f8299; }
+.tt-form.none { color: var(--text-3); }
 .tt-dot {
   flex: none; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
-  font: 800 0.62rem/1 var(--font-body); font-style: normal; color: #071018; background: #8fa3bb;
+  font: 800 0.62rem/1 var(--font-body); font-style: normal; color: var(--text-on-accent); background: var(--text-3);
 }
-.tt-dot.w { background: #2fbf7a; }
-.tt-dot.l { background: #ef5a4c; color: #fff; }
-.tt-dot.t { background: #f5b700; }
-.tt-dot.n { background: #8fa3bb; }
-.tt-dot.last { width: 25px; height: 25px; box-shadow: 0 0 0 2px rgba(255,255,255,0.75); }
+.tt-dot.w { background: var(--success); }
+.tt-dot.l { background: var(--danger-strong); color: #fff; }
+.tt-dot.t { background: var(--medal-gold); }
+.tt-dot.n { background: var(--text-3); }
+.tt-dot.last { width: 25px; height: 25px; box-shadow: 0 0 0 2px rgba(255,255,255,0.8); }
 
-.tt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 10px 14px; border-top: 1px solid rgba(255,255,255,0.1); color: #9fb3cc; font-size: 0.8rem; font-weight: 600; }
+.tt-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 11px 16px; border-top: 1px solid var(--border-2); background: rgba(5,7,12,0.3); color: var(--text-3); font-size: 0.8rem; font-weight: 600; }
 .tt-legend { display: inline-flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
-.tt-legend i { flex: none; width: 12px; height: 12px; border-radius: 4px; background: linear-gradient(135deg, #a4efca, #2fbf7a); }
+.tt-legend i { flex: none; width: 12px; height: 12px; border-radius: 4px; background: linear-gradient(135deg, #a4efca, var(--success)); }
 
 /* home page */
 .tt-home { margin-bottom: 44px; }
-.tt-home-name { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 40px; margin-bottom: 6px; color: #c9d6e6; font-weight: 600; font-size: 0.95rem; }
-.tt-home-name:hover { color: var(--gold-light); }
-.tt-home-name svg { flex: none; color: var(--gold-light); }
+.tt-home-name { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 44px; margin-bottom: 8px; padding: 6px 14px; border-radius: var(--radius-pill); border: 1px solid var(--border-2); background: var(--surface-2); color: var(--text-2); font-weight: 600; font-size: 0.95rem; transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease; }
+.tt-home-name:hover { color: var(--text-1); border-color: var(--border-accent); background: var(--surface-3); }
+.tt-home-name svg { flex: none; color: var(--accent-strong); }
 .tt-home-name span { min-width: 0; overflow-wrap: anywhere; }
 
 /* rows come in one after another, then the dots pop */
@@ -110,11 +116,13 @@ html.motion .tt-table tr.q .tt-rank { animation: pop-in 0.5s var(--ease-spring) 
   .tt-table th, .tt-table td { padding: 10px 3px; }
   .tt-table .tt-c-pos { width: 34px; padding-inline-start: 6px; }
   .tt-table .tt-c-num { width: 30px; font-size: 0.88rem; }
-  .tt-table .tt-c-pts { width: 40px; }
+  .tt-table .tt-c-pts { width: 42px; }
   .tt-table .tt-c-nrr { width: 60px; padding-inline-end: 6px; }
   .tt-table thead th { font-size: 0.6rem; letter-spacing: 0; }
   .tt-name { font-size: 1rem; }
-  .tt-c-pts strong { font-size: 1.25rem; }
+  .tt-c-pts strong { font-size: 1.35rem; }
+  .tt-card { border-radius: var(--radius); }
+  .tt-foot { padding: 10px 12px; }
   .tt-c-nrr span { font-size: 0.78rem; }
   .tt-dot { width: 18px; height: 18px; font-size: 0.55rem; }
   .tt-dot.last { width: 20px; height: 20px; }
@@ -132,3 +140,7 @@ html.motion .tt-table tr.q .tt-rank { animation: pop-in 0.5s var(--ease-spring) 
   .tt-dot.last { width: 16px; height: 16px; box-shadow: 0 0 0 1px rgba(255,255,255,0.75); }
   .tt-form { gap: 2px; }
 }
+
+/* other scripts: room for marks above and below */
+:root:not(:lang(en)) :is(.tt-name, .tt-us) { line-height: 1.4; }
+:root:not(:lang(en)) .tt-c-pts strong { line-height: 1.15; }

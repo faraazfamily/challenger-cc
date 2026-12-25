@@ -1,70 +1,89 @@
-/* Club records: a wall of trophy cards. Dark glass on the navy page, gold figures. */
+/* Club records, "stadium night": a wall of trophy plaques. Night-glass panels with a gold edge
+   (sky blue for the team's own records), the figure cast in metal, a faint emblem behind it. */
 
-.rec-intro { margin: -8px 0 22px; max-width: 640px; color: #c9d3e8; line-height: 1.6; }
-.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+.rec-intro { margin: -8px 0 22px; max-width: 640px; color: var(--text-2); line-height: 1.6; }
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--gap-grid); }
 
 .rec-card {
-  position: relative; overflow: hidden; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 8px; border-radius: 18px;
-  border: 1px solid rgba(245,183,0,0.35); color: #e7eef8;
-  background: radial-gradient(ellipse at 100% 0%, rgba(245,183,0,0.16), transparent 55%), linear-gradient(160deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95));
-  box-shadow: 0 14px 34px rgba(0,0,0,0.28); transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, border-color 0.25s ease;
+  /* the plaque's metal: gold for a player's record, the jersey blue for a team record */
+  --metal: var(--medal-gold); --metal-light: var(--medal-gold-light); --metal-ink: #4a3500;
+  --metal-edge: rgba(245,183,0,0.38); --metal-edge-hi: rgba(245,183,0,0.8); --metal-glow: rgba(245,183,0,0.17); --metal-wash: rgba(245,183,0,0.16);
+  position: relative; isolation: isolate; overflow: hidden; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: var(--pad-card) var(--pad-card) 8px;
+  border-radius: var(--radius); border: 1px solid var(--metal-edge); color: var(--text-2);
+  background: radial-gradient(ellipse at 100% 0%, var(--metal-wash), transparent 55%), linear-gradient(160deg, #101827, #0a0e17 70%);
+  box-shadow: var(--shadow-1); transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, border-color 0.25s ease;
 }
-.rec-card.team { border-color: rgba(59,182,220,0.4); background: radial-gradient(ellipse at 100% 0%, rgba(59,182,220,0.18), transparent 55%), linear-gradient(160deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95)); }
-.rec-card:hover { transform: translateY(-5px); border-color: rgba(245,183,0,0.75); box-shadow: 0 20px 40px rgba(0,0,0,0.38), 0 0 26px rgba(245,183,0,0.14); }
-.rec-card.team:hover { border-color: var(--gold-light); box-shadow: 0 20px 40px rgba(0,0,0,0.38), 0 0 26px rgba(59,182,220,0.18); }
+.rec-card.team {
+  --metal: var(--accent); --metal-light: var(--accent-strong); --metal-ink: var(--text-on-accent);
+  --metal-edge: var(--border-accent); --metal-edge-hi: var(--accent-strong); --metal-glow: rgba(59,182,220,0.2); --metal-wash: rgba(59,182,220,0.18);
+}
+.rec-card:hover { transform: translateY(-4px); border-color: var(--metal-edge-hi); box-shadow: var(--shadow-2), 0 0 30px var(--metal-glow); }
+.rec-card:focus-within { border-color: var(--metal-edge-hi); }
 /* a slow shine crossing each card, one after another */
 .rec-card::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
+  content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none;
   background: linear-gradient(110deg, transparent 38%, rgba(255,224,138,0.12) 50%, transparent 62%) 160% 0 / 250% 100% no-repeat;
   animation: rec-shine 6s ease-in-out calc(1.2s + var(--i) * 350ms) infinite;
 }
 @keyframes rec-shine { 0% { background-position: 160% 0; } 40%, 100% { background-position: -60% 0; } }
+/* the lit top edge of the plaque */
+.rec-card::after {
+  content: ''; position: absolute; inset-inline: 14%; top: 0; height: 2px; border-radius: 0 0 2px 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--metal-light), transparent);
+}
+/* the record's emblem, very faint, behind the figure */
+.rec-ghost { position: absolute; z-index: -1; top: 26px; inset-inline-end: -26px; color: var(--metal); opacity: 0.09; pointer-events: none; transition: transform 0.5s var(--ease-out), opacity 0.3s ease; }
+.rec-card:hover .rec-ghost { transform: rotate(-8deg) scale(1.06); opacity: 0.14; }
+[dir="rtl"] .rec-card:hover .rec-ghost { transform: rotate(8deg) scale(1.06); }
 
 .rec-top { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .rec-icon {
-  flex: none; width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
-  color: #4a3500; background: linear-gradient(135deg, #ffe08a, #f5b700); box-shadow: 0 0 14px rgba(245,183,0,0.35); transition: transform 0.3s var(--ease-spring);
+  flex: none; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  color: var(--metal-ink); background: linear-gradient(135deg, #ffe08a, var(--medal-gold)); box-shadow: 0 0 16px rgba(245,183,0,0.35), inset 0 1px 0 rgba(255,255,255,0.5); transition: transform 0.3s var(--ease-spring);
 }
-.rec-card.team .rec-icon { color: #06222c; background: linear-gradient(135deg, var(--gold-light), var(--gold)); box-shadow: 0 0 14px rgba(59,182,220,0.35); }
+.rec-card.team .rec-icon { background: var(--accent-grad); box-shadow: 0 0 16px rgba(59,182,220,0.35), inset 0 1px 0 rgba(255,255,255,0.5); }
 .rec-card:hover .rec-icon { transform: scale(1.12) rotate(-8deg); }
-.section .rec-card h3 { min-width: 0; margin: 0; padding: 0; border: none; font: 700 0.8rem/1.35 var(--font-body); text-transform: uppercase; letter-spacing: 0.7px; color: #ffd766; overflow-wrap: anywhere; }
-.section .rec-card.team h3 { color: var(--gold-light); }
+.section .rec-card h3 { min-width: 0; margin: 0; padding: 0; border: none; font: 700 0.8rem/1.35 var(--font-body); text-transform: uppercase; letter-spacing: 0.7px; color: var(--medal-gold-light); overflow-wrap: anywhere; }
+.section .rec-card.team h3 { color: var(--accent-text); }
 
-.rec-figure { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-height: 58px; }
+.rec-figure { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-height: 62px; }
 .rec-figure strong {
-  unicode-bidi: isolate; font: 800 3.4rem/1 var(--font-display); letter-spacing: 0.5px; font-variant-numeric: tabular-nums;
-  background: linear-gradient(180deg, #fff3c4, #f5b700); -webkit-background-clip: text; background-clip: text; color: transparent;
+  unicode-bidi: isolate; font: 800 3.7rem/1 var(--font-display); letter-spacing: 0.5px; font-variant-numeric: tabular-nums; color: var(--medal-gold-light);
 }
-.rec-figure strong.long { font-size: 2.3rem; line-height: 1.3; }
-.rec-card.team .rec-figure strong { background-image: linear-gradient(180deg, #e3f8ff, var(--gold)); }
-.rec-figure span { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.6px; color: #9fb3cc; }
+.rec-card.team .rec-figure strong { color: var(--accent-strong); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .rec-figure strong { background: linear-gradient(180deg, #fff8dc, var(--medal-gold-light) 45%, var(--medal-gold)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .rec-card.team .rec-figure strong { background-image: linear-gradient(180deg, #fff, var(--accent-strong) 50%, var(--accent)); }
+}
+.rec-figure strong.long { font-size: 2.4rem; line-height: 1.3; }
+.rec-figure span { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-3); }
 
 .rec-lines { position: relative; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
-.rec-lines li { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.09); color: #b9c8db; font-size: 0.78rem; }
-.rec-lines b { unicode-bidi: isolate; color: #fff; font-variant-numeric: tabular-nums; }
-.rec-lines .rec-min { background: none; border-style: dashed; color: #8fa3bb; }
+.rec-lines li { padding: 4px 10px; border-radius: var(--radius-pill); background: rgba(151,180,214,0.12); border: 1px solid var(--border-1); color: var(--text-2); font-size: 0.78rem; line-height: 1.35; overflow-wrap: anywhere; }
+.rec-lines b { unicode-bidi: isolate; color: var(--text-1); font-variant-numeric: tabular-nums; }
+.rec-lines .rec-min { background: none; border-style: dashed; border-color: var(--border-2); color: var(--text-3); }
 
-.rec-who { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; margin-top: auto; padding: 4px; border-radius: 12px; color: #fff; transition: background 0.2s ease; }
-a.rec-who:hover { background: rgba(255,255,255,0.07); }
-.rec-avatar, .rec-avatar.player-photo-placeholder { flex: none; display: flex; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #f5b700; font-size: 0.9rem; transition: transform 0.25s var(--ease-spring); }
+.rec-who { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; margin-top: auto; margin-inline: -4px; padding: 4px; border-radius: 12px; color: var(--text-1); transition: background 0.2s ease; }
+a.rec-who:hover { background: var(--hover-tint); }
+a.rec-who:focus-visible, .rec-match:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.rec-avatar, .rec-avatar.player-photo-placeholder { flex: none; display: flex; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--medal-gold); font-size: 0.9rem; transition: transform 0.25s var(--ease-spring); }
 .rec-avatar.crest { border: none; border-radius: 0; object-fit: contain; }
 a.rec-who:hover .rec-avatar { transform: scale(1.08); }
-.rec-who strong { min-width: 0; font: 700 1.3rem/1.15 var(--font-display); letter-spacing: 0.3px; overflow-wrap: anywhere; }
+.rec-who strong { min-width: 0; font: 700 1.35rem/1.15 var(--font-display); letter-spacing: 0.3px; overflow-wrap: anywhere; }
 
 .rec-match {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; margin-inline: -8px; padding: 6px 12px;
-  border-top: 1px solid rgba(255,255,255,0.08); color: var(--gold-light); font-weight: 600; font-size: 0.9rem; transition: color 0.2s ease;
+  border-top: 1px solid var(--border-1); border-radius: 0 0 10px 10px; color: var(--accent-text); font-weight: 600; font-size: 0.9rem; transition: color 0.2s ease;
 }
-.rec-match:hover { color: #fff; }
+.rec-match:hover { color: var(--text-1); }
 .rec-match-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rec-match-text > span { overflow-wrap: anywhere; }
-.rec-match small { display: inline-flex; align-items: center; gap: 4px; color: #9fb3cc; font-weight: 500; font-size: 0.76rem; }
+.rec-match small { display: inline-flex; align-items: center; gap: 4px; color: var(--text-3); font-weight: 500; font-size: 0.76rem; }
 .rec-match > svg { flex: none; transition: transform 0.2s var(--ease-out); }
 .rec-match:hover > svg { transform: translateX(4px); }
 [dir="rtl"] .rec-match > svg { transform: scaleX(-1); }
 [dir="rtl"] .rec-match:hover > svg { transform: scaleX(-1) translateX(4px); }
-[dir="rtl"] .rec-card { background: radial-gradient(ellipse at 0% 0%, rgba(245,183,0,0.16), transparent 55%), linear-gradient(200deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95)); }
-[dir="rtl"] .rec-card.team { background: radial-gradient(ellipse at 0% 0%, rgba(59,182,220,0.18), transparent 55%), linear-gradient(200deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95)); }
+[dir="rtl"] .rec-card { background: radial-gradient(ellipse at 0% 0%, var(--metal-wash), transparent 55%), linear-gradient(200deg, #101827, #0a0e17 70%); }
 
 /* entrance: the card rises (data-reveal), then its figure and icon pop */
 html.motion .rec-card.in .rec-figure strong { animation: pop-in 0.6s var(--ease-spring) calc(var(--rd, 0ms) + 200ms) backwards; }
@@ -72,7 +91,13 @@ html.motion .rec-card.in .rec-icon { animation: pop-in 0.5s var(--ease-spring) c
 html.motion .rec-card.in .rec-who { animation: reveal-up 0.45s var(--ease-out) calc(var(--rd, 0ms) + 320ms) backwards; }
 
 @media (max-width: 720px) {
-  .rec-grid { gap: 12px; }
-  .rec-figure strong { font-size: 2.9rem; }
+  .rec-figure strong { font-size: 3.1rem; }
   .rec-figure strong.long { font-size: 2rem; }
+  .rec-ghost { width: 112px; height: 112px; }
+}
+@media (hover: none) {
+  .rec-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rec-card::before { display: none; }
 }

@@ -1,89 +1,106 @@
-/* Graphs on the scoreboard (Graphs.jsx). Same white cards, navy + sky-blue tokens and motion as
-   scorer.css / extras.css; logical properties only, so Arabic and Urdu flip by themselves while
-   the charts keep reading left to right (.sc-chart is already left-to-right in base.css).
-   base.css quietens all motion for prefers-reduced-motion. */
+/* Graphs on the scoreboard (Graphs.jsx). "Stadium night" tokens and motion from base.css /
+   scorer.css: dark cards, bright lines, numbers in white. Logical properties only, so Arabic and
+   Urdu flip by themselves while the charts keep reading left to right (.sc-chart is already
+   left-to-right in base.css). base.css quietens all motion for prefers-reduced-motion. */
 
-/* Scorecard | Graphs switch at the top of the scoreboard */
-.sc-atabs.gr-tabs { border-radius: 10px; overflow: hidden; margin-bottom: 12px; }
-.sc-atabs.gr-tabs button { min-height: 44px; min-width: 0; overflow-wrap: anywhere; transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease; }
-.sc-atabs.gr-tabs button.on { background: rgba(59,182,220,0.12); }
-.sc-atabs.gr-tabs button:focus-visible { outline: 3px solid var(--gold-light); outline-offset: -3px; }
+/* Scorecard | Graphs | Balls switch at the top of the scoreboard: one lit segment */
+.sc-atabs.gr-tabs { border-radius: var(--r-md); overflow: hidden; margin-bottom: 12px; border: 1px solid var(--line); box-shadow: var(--shadow-1); }
+.sc-atabs.gr-tabs button { min-height: 46px; min-width: 0; overflow-wrap: anywhere; transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease; }
+.sc-atabs.gr-tabs button svg { color: var(--text-3); transition: color 0.2s ease; }
+.sc-atabs.gr-tabs button:hover { background-color: rgba(255, 255, 255, 0.04); }
+.sc-atabs.gr-tabs button:active { background-color: var(--surface-3); }
+.sc-atabs.gr-tabs button.on { background-color: transparent; background-image: linear-gradient(180deg, rgba(59, 182, 220, 0.04), rgba(59, 182, 220, 0.22)); }
+.sc-atabs.gr-tabs button.on svg { color: var(--gold-light); }
+.sc-atabs.gr-tabs button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 
 .gr-wrap { min-width: 0; }
-.card.gr-card { margin-bottom: 12px; padding: 12px 10px 10px; animation: rise 0.45s var(--ease-out) backwards; }
+.card.gr-card { margin-bottom: 12px; padding: 14px 10px 10px; animation: rise 0.45s var(--ease-out) backwards; }
 .card.gr-card:nth-of-type(2) { animation-delay: 0.07s; }
 .card.gr-card:nth-of-type(3) { animation-delay: 0.14s; }
 .card.gr-card:nth-of-type(4) { animation-delay: 0.21s; }
-.gr-card h3 { margin: 0 4px; font-size: 1.25rem; overflow-wrap: anywhere; }
-.gr-card h3::after { content: ''; display: block; width: 34px; height: 3px; margin-top: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
-.gr-wrap .sc-small.gr-sub { margin: 4px 4px 8px; padding: 0; overflow-wrap: anywhere; }
-.card.gr-empty { padding: 20px 16px; text-align: center; color: #4b5563; }
+.gr-card h3 { margin: 0 4px; font-size: 1.3rem; overflow-wrap: anywhere; }
+.gr-card h3::after { content: ''; display: block; width: 34px; height: 3px; margin-top: 5px; border-radius: 2px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+.gr-wrap .sc-small.gr-sub { margin: 5px 4px 10px; padding: 0; overflow-wrap: anywhere; }
+.card.gr-empty { padding: 28px 16px; text-align: center; color: var(--text-2); line-height: 1.5; border-style: dashed; border-color: var(--line-strong); box-shadow: none; }
 
-/* the drawings */
+/* the drawings: grid and axis colours come from .sc-grid / .sc-axis in scorer.css */
 .gr-svg { overflow: visible; }
-.gr-tick { font-size: 11px; fill: #6b7280; font-variant-numeric: tabular-nums; }
-.gr-cap { font-size: 11px; fill: #6b7280; font-weight: 600; }
+.gr-tick { font-size: 12px; fill: var(--text-2); font-variant-numeric: tabular-nums; }
+.gr-cap { font-size: 11.5px; fill: var(--text-3); font-weight: 600; }
 .gr-svg.dark .gr-grid { stroke: rgba(255,255,255,0.14); }
 .gr-svg.dark .gr-axis { stroke: rgba(255,255,255,0.45); }
-.gr-svg.dark :is(.gr-tick, .gr-cap) { fill: #c9d3e8; }
+.gr-svg.dark :is(.gr-tick, .gr-cap) { fill: var(--text-2); }
 
 .gr-line { stroke-dasharray: 1; stroke-dashoffset: 0; animation: gr-draw 1.1s var(--ease-out) backwards; }
 .gr-line.dashed { stroke-dasharray: 6 4; animation: gr-fade 0.9s ease backwards; }
 @keyframes gr-draw { from { stroke-dashoffset: 1; } }
 @keyframes gr-fade { from { opacity: 0; } }
+/* a soft wash of the team's colour under its line, like a broadcast graphic */
+.gr-area { opacity: 0.13; pointer-events: none; animation: gr-fade 0.9s ease backwards; }
 .gr-bar { transform-box: fill-box; transform-origin: 50% 100%; animation: gr-grow 0.55s var(--ease-out) backwards; }
 @keyframes gr-grow { from { transform: scaleY(0); } }
 .gr-mark { transform-box: fill-box; transform-origin: 50% 50%; animation: gr-pop 0.35s var(--ease-spring) backwards; }
 @keyframes gr-pop { from { opacity: 0; transform: scale(0); } }
+/* where an innings stands now: a small solid dot at the end of its line */
+.gr-head { stroke: var(--surface-1); stroke-width: 1.5; }
+.gr-svg.dark .gr-head { stroke: none; }
+/* a wicket on a bar chart: the bright red of the live dot, clear on a dark card */
+.gr-wkt { fill: var(--live); }
 
-.sc-legend.gr-legend { padding: 8px 4px 0; gap: 6px 14px; }
-.gr-legend .gr-key { display: inline-flex; align-items: center; min-width: 0; overflow-wrap: anywhere; color: var(--text-dark); }
+.sc-legend.gr-legend { padding: 10px 4px 0; gap: 6px 14px; }
+.gr-legend .gr-key { display: inline-flex; align-items: center; min-width: 0; overflow-wrap: anywhere; color: var(--text-1); }
 .gr-legend .gr-key i { flex: none; }
 .gr-legend .gr-key i.dashed { height: 4px; border-radius: 0; background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 8px) !important; }
 .gr-wrap .gr-legend .sc-small { padding: 0; overflow-wrap: anywhere; }
 
 /* the numbers behind a chart */
-.gr-numbers { margin-top: 8px; border-top: 1px solid #eef2f6; }
+.gr-numbers { margin-top: 10px; border-top: 1px solid var(--line); }
 .gr-numbers summary {
-  display: flex; align-items: center; min-height: 40px; padding: 4px; cursor: pointer; list-style: none;
-  color: var(--gold-ink); font-weight: 700; font-size: 0.85rem; -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; min-height: 44px; padding: 4px; cursor: pointer; list-style: none;
+  color: var(--gold-light); font-weight: 700; font-size: 0.85rem; -webkit-tap-highlight-color: transparent; transition: color 0.15s ease;
 }
+.gr-numbers summary:hover { color: #fff; }
 .gr-numbers summary::-webkit-details-marker { display: none; }
 .gr-numbers summary::after { content: '▾'; margin-inline-start: 6px; transition: transform 0.2s ease; }
 .gr-numbers[open] summary::after { transform: rotate(180deg); }
-.gr-numbers summary:focus-visible { outline: 3px solid var(--gold-light); outline-offset: -2px; border-radius: 6px; }
-.gr-scroll { max-height: 260px; overflow: auto; border-radius: 8px; border: 1px solid #e5edf2; animation: rise 0.3s var(--ease-out) backwards; }
+.gr-numbers summary:focus-visible { outline: 3px solid var(--focus); outline-offset: -2px; border-radius: 6px; }
+.gr-scroll { max-height: 260px; overflow: auto; border-radius: var(--r-sm); border: 1px solid var(--line-strong); background: var(--field); animation: rise 0.3s var(--ease-out) backwards; }
 .sc-card-view .gr-table, .gr-table { min-width: 0; width: 100%; }
-.gr-table th, .gr-table td { padding: 6px 8px; font-size: 0.82rem; text-align: start; overflow-wrap: anywhere; }
-.gr-table th { position: sticky; top: 0; }
+.gr-table th, .gr-table td { padding: 7px 8px; font-size: 0.82rem; text-align: start; overflow-wrap: anywhere; }
+.gr-table th { position: sticky; top: 0; background: var(--band); color: var(--text-2); box-shadow: 0 1px 0 var(--line-strong); }
+.gr-table td { color: var(--text-1); font-variant-numeric: tabular-nums; }
+.gr-table td:first-child { color: var(--text-3); font-weight: 600; }
+.gr-table tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025); }
 .gr-table td:first-child, .gr-table th:first-child { width: auto; }
 [dir="rtl"] .gr-table td { text-align: right; }
 
 /* which innings the Manhattan and the partnerships show */
 .gr-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 12px; }
 .gr-pick button {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; min-width: 0; max-width: 100%; padding: 6px 14px; border-radius: 20px; cursor: pointer;
-  border: 1px solid rgba(59,182,220,0.45); background: #1a2333; color: #c9d3e8; font-weight: 700; font-size: 0.88rem; text-align: start; overflow-wrap: anywhere;
-  -webkit-tap-highlight-color: transparent; transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
+  position: relative; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; min-width: 0; max-width: 100%; padding: 6px 14px; border-radius: var(--r-pill); cursor: pointer;
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-2); font-weight: 700; font-size: 0.88rem; text-align: start; overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent; transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
 }
-.gr-pick button i { flex: none; width: 10px; height: 10px; border-radius: 50%; }
-.gr-pick button.on { background: var(--gold); border-color: var(--gold); color: #071018; }
+.gr-pick button::after { content: ''; position: absolute; inset-block: -2px; inset-inline: 0; } /* 44px to tap */
+.gr-pick button i { flex: none; width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(10, 12, 18, 0.55); }
+.gr-pick button:hover { border-color: var(--gold); color: var(--text-1); }
+.gr-pick button.on { background: var(--gold); border-color: var(--gold); color: var(--accent-ink); box-shadow: var(--glow); }
 .gr-pick button:active { transform: scale(0.96); }
-.gr-pick button:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+.gr-pick button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* partnerships: one bar per pair */
 .gr-parts { list-style: none; margin: 0; padding: 0 4px; }
-.gr-part { padding: 7px 0; border-bottom: 1px solid #f0f3f6; animation: rise 0.4s var(--ease-out) backwards; }
+.gr-part { padding: 9px 0; border-bottom: 1px solid var(--line); animation: rise 0.4s var(--ease-out) backwards; }
 .gr-part:last-child { border-bottom: none; }
 .gr-part-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.gr-part-names { min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 0.93rem; color: var(--text-dark); }
-.gr-part-figs { flex: none; font-variant-numeric: tabular-nums; font-size: 0.9rem; color: #4b5563; unicode-bidi: isolate; }
-.gr-part-figs strong { font-size: 1.02rem; color: var(--text-dark); }
-.gr-part-track { height: 8px; margin: 5px 0 3px; border-radius: 4px; background: #eef2f6; overflow: hidden; }
-.gr-part-bar { display: block; height: 100%; border-radius: 4px; transform-origin: 0 50%; animation: gr-wide 0.7s var(--ease-out) backwards; }
+.gr-part-names { min-width: 0; overflow-wrap: anywhere; font-weight: 600; font-size: 0.93rem; color: var(--text-1); }
+.gr-part-figs { flex: none; font-variant-numeric: tabular-nums; font-size: 0.86rem; color: var(--text-3); unicode-bidi: isolate; }
+.gr-part-figs strong { font: 700 1.3rem/1 var(--font-display); color: #fff; }
+.gr-part-track { height: 8px; margin: 6px 0 4px; border-radius: 4px; background: var(--field); box-shadow: 0 0 0 1px var(--line) inset; overflow: hidden; }
+.gr-part-bar { display: block; height: 100%; border-radius: 4px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset; transform-origin: 0 50%; animation: gr-wide 0.7s var(--ease-out) backwards; }
 [dir="rtl"] .gr-part-bar { transform-origin: 100% 50%; }
 @keyframes gr-wide { from { transform: scaleX(0); } }
-.gr-part-sub { font-size: 0.76rem; color: #6b7280; overflow-wrap: anywhere; }
+.gr-part-sub { font-size: 0.76rem; color: var(--text-3); overflow-wrap: anywhere; }
 
 /* three tabs on a narrow phone: no word is broken */
 .sc-atabs.gr-tabs button { flex: 1 1 auto; overflow-wrap: normal; }

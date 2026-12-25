@@ -3,12 +3,12 @@
 
 .star-block { margin-bottom: 44px; }
 .potm {
-  position: relative; overflow: hidden; margin-bottom: 24px; border-radius: 18px; border: 1px solid rgba(245,183,0,0.45); color: #e7eef8;
-  background: radial-gradient(ellipse at 0% 0%, rgba(245,183,0,0.2), transparent 55%), linear-gradient(160deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95));
-  box-shadow: 0 14px 34px rgba(0,0,0,0.3); transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, border-color 0.25s ease;
+  position: relative; overflow: hidden; margin-bottom: 24px; border-radius: var(--radius-lg); border: 1px solid rgba(245,183,0,0.45); color: var(--text-1);
+  background: radial-gradient(ellipse at 0% 0%, rgba(245,183,0,0.2), transparent 55%), linear-gradient(160deg, #172440, #080b13);
+  box-shadow: var(--shadow-2); transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, border-color 0.25s ease;
 }
-[dir="rtl"] .potm { background: radial-gradient(ellipse at 100% 0%, rgba(245,183,0,0.2), transparent 55%), linear-gradient(200deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95)); }
-.potm:hover { transform: translateY(-2px); border-color: rgba(245,183,0,0.7); box-shadow: 0 18px 40px rgba(0,0,0,0.36), 0 0 0 1px rgba(245,183,0,0.15); }
+[dir="rtl"] .potm { background: radial-gradient(ellipse at 100% 0%, rgba(245,183,0,0.2), transparent 55%), linear-gradient(200deg, #172440, #080b13); }
+.potm:hover { transform: translateY(-2px); border-color: rgba(245,183,0,0.75); box-shadow: var(--shadow-2), var(--glow-gold); }
 .potm::before {
   content: ''; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(110deg, transparent 38%, rgba(255,224,138,0.13) 50%, transparent 62%) 160% 0 / 250% 100% no-repeat;
@@ -20,45 +20,47 @@
 .potm-main { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 18px 20px; }
 .potm-photo { position: relative; flex: none; display: block; border-radius: 50%; }
 .potm-avatar, .potm-avatar.player-photo-placeholder {
-  display: flex; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid #f5b700; font-size: 1.6rem;
+  display: flex; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--medal-gold); font-size: 1.6rem;
   box-shadow: 0 0 24px rgba(245,183,0,0.4); transition: transform 0.3s var(--ease-spring);
 }
 .potm-photo:hover .potm-avatar { transform: scale(1.06) rotate(-2deg); }
 .potm-medal {
   position: absolute; inset-inline-end: -4px; bottom: -2px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  color: #4a3500; background: linear-gradient(135deg, #ffe08a, #f5b700); border: 2px solid #12141c; box-shadow: 0 0 12px rgba(245,183,0,0.45);
+  color: #4a3500; background: linear-gradient(135deg, var(--medal-gold-light), var(--medal-gold)); border: 2px solid var(--bg-1); box-shadow: 0 0 12px rgba(245,183,0,0.45);
 }
 .potm-info { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
-.potm-kicker { display: inline-flex; align-items: center; gap: 6px; font: 700 0.74rem/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.8px; color: #ffd766; }
-.potm-name { max-width: 100%; font: 700 1.9rem/1.1 var(--font-display); letter-spacing: 0.4px; color: #fff; overflow-wrap: anywhere; transition: color 0.2s ease; }
-.potm-name:hover { color: #ffd766; }
+.potm-kicker { display: inline-flex; align-items: center; gap: 6px; font: 700 0.74rem/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.8px; color: var(--medal-gold-light); }
+.potm-name { max-width: 100%; font: 800 clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem)/1.05 var(--font-display); letter-spacing: 0.5px; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; transition: color 0.2s ease; }
+.potm-name:hover { color: var(--medal-gold-light); }
+:root:not(:lang(en)) .potm-name { line-height: 1.4; }
 
 .star-figs { display: flex; flex-wrap: wrap; gap: 6px; }
-.star-fig { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); font-size: 0.82rem; white-space: nowrap; }
-.star-fig em { font-style: normal; color: #9fb3cc; font-size: 0.74rem; }
+.star-fig { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid var(--border-2); font-size: 0.82rem; white-space: nowrap; }
+.star-fig em { font-style: normal; color: var(--text-3); font-size: 0.74rem; }
 .star-fig b { unicode-bidi: isolate; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-.potm-points { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 92px; padding: 10px 14px; border-radius: 14px; background: rgba(245,183,0,0.12); border: 1px solid rgba(245,183,0,0.35); }
-.potm-points strong { font: 800 2.4rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: #ffd34d; }
+.potm-points { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 96px; padding: 12px 16px; border-radius: 14px; background: rgba(245,183,0,0.12); border: 1px solid rgba(245,183,0,0.4); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); }
+.potm-points strong { font: 800 2.8rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--medal-gold-light); text-shadow: 0 0 24px rgba(245,183,0,0.4); }
+:root:not(:lang(en)) .potm-points strong { line-height: 1.15; }
 .potm-points span { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.6px; color: #d9c58a; }
 
-.potm-rest { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 10px 14px 6px; border-top: 1px solid rgba(255,255,255,0.08); }
-.potm-sub { grid-column: 1 / -1; padding-inline: 6px; font: 700 0.72rem/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.7px; color: #9fb3cc; }
-.potm-row { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 56px; padding: 6px; border-radius: 12px; color: #e7eef8; transition: background 0.2s ease, transform 0.2s var(--ease-out); }
+.potm-rest { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 10px 14px 6px; border-top: 1px solid var(--border-1); }
+.potm-sub { grid-column: 1 / -1; padding-inline: 6px; font: 700 0.72rem/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-3); }
+.potm-row { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 56px; padding: 6px; border-radius: 12px; color: var(--text-1); transition: background 0.2s ease, transform 0.2s var(--ease-out); }
 .potm-row:hover { background: rgba(245,183,0,0.1); transform: translateY(-1px); }
 .potm-row:active { transform: scale(0.99); }
 .potm-mini, .potm-mini.player-photo-placeholder { flex: none; display: flex; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); font-size: 0.85rem; }
 .potm-row-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
 .potm-row-text strong { font: 700 1.1rem/1.15 var(--font-display); letter-spacing: 0.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .potm-row .star-fig { padding: 2px 8px; font-size: 0.76rem; }
-.potm-pts { flex: none; font-weight: 800; font-size: 0.85rem; color: #ffd34d; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.potm-pts { flex: none; font-weight: 800; font-size: 0.85rem; color: var(--medal-gold-light); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.potm-note { position: relative; display: flex; align-items: flex-start; gap: 7px; margin: 0; padding: 10px 20px 14px; color: #8fa3bb; font-size: 0.78rem; line-height: 1.5; }
+.potm-note { position: relative; display: flex; align-items: flex-start; gap: 7px; margin: 0; padding: 10px 20px 14px; color: var(--text-3); font-size: 0.78rem; line-height: 1.5; }
 .potm-note svg { flex: none; margin-top: 2px; }
 
-.potm-match { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 40px; margin-top: 2px; color: var(--gold-light); font-weight: 600; font-size: 0.9rem; }
+.potm-match { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 44px; margin-top: 2px; color: var(--accent-text); font-weight: 600; font-size: 0.9rem; }
 .potm-match span { overflow-wrap: anywhere; }
-.potm-match small { display: inline-flex; align-items: center; gap: 4px; color: #9fb3cc; font-weight: 500; font-size: 0.78rem; }
+.potm-match small { display: inline-flex; align-items: center; gap: 4px; color: var(--text-3); font-weight: 500; font-size: 0.78rem; }
 .potm-match svg:last-child { transition: transform 0.2s var(--ease-out); }
 .potm-match:hover svg:last-child { transform: translateX(3px); }
 [dir="rtl"] .potm-match svg:last-child { transform: scaleX(-1); }
@@ -72,6 +74,7 @@ html.motion .potm.in .potm-row { animation: reveal-up 0.45s var(--ease-out) calc
 
 @media (max-width: 720px) {
   .star-block { margin-bottom: 32px; }
+  .potm { border-radius: var(--radius); }
   .potm-main { gap: 12px; padding: 14px; }
   .potm-avatar, .potm-avatar.player-photo-placeholder { width: 68px; height: 68px; font-size: 1.3rem; }
   .potm-name { font-size: 1.55rem; }
@@ -81,5 +84,5 @@ html.motion .potm.in .potm-row { animation: reveal-up 0.45s var(--ease-out) calc
 @media (max-width: 480px) {
   .potm-main { grid-template-columns: auto minmax(0, 1fr); }
   .potm-points { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 8px; padding: 6px 14px; }
-  .potm-points strong { font-size: 1.8rem; }
+  .potm-points strong { font-size: 2rem; }
 }

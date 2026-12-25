@@ -332,7 +332,7 @@ export default function AdminPlayers() {
                 <input ref={clipInput} type="file" accept="video/*,.mp4,.m4v,.webm,.mov" hidden onChange={(e) => chooseClip(e.target.files?.[0])} />
               </div>
               {error && <div className="error-text">{error}</div>}
-              <div style={{ marginTop: 16 }}>
+              <div className="admin-form-acts">
                 <button className="btn btn-primary" type="submit" disabled={!!clipStatus}>{t(editingId ? 'k_update_player' : 'k_add_player')}</button>
               </div>
             </form>

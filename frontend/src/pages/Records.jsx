@@ -4,6 +4,7 @@ import { Award, Crown, CircleDot, Flame, Zap, ShieldHalf, Users, Trophy, ArrowRi
 import { api, cached } from '../api';
 import { SkeletonCards, EmptyState } from '../components/Feedback';
 import { PlayerAvatar } from '../components/PlayerCard';
+import StatNumber from '../components/StatNumber';
 import { t, formatDate } from '../i18n';
 import ShareButton from '../components/ShareButton';
 import { useClub, clubName } from '../club';
@@ -27,16 +28,18 @@ const KINDS = {
 
 function RecordCard({ rec, index }) {
   const kind = KINDS[rec.kind];
-  const figure = String(kind.figure(rec));
+  const raw = kind.figure(rec);
+  const figure = String(raw);
   const lines = kind.lines ? kind.lines(rec) : [];
   return (
     <article className={`rec-card ${rec.player ? '' : 'team'}`} data-reveal style={{ '--i': index }}>
+      <kind.icon className="rec-ghost" size={132} strokeWidth={1.4} aria-hidden="true" />
       <header className="rec-top">
         <span className="rec-icon"><kind.icon size={18} aria-hidden="true" /></span>
         <h3>{t(kind.label)}</h3>
       </header>
       <div className="rec-figure">
-        <strong dir="ltr" className={figure.length > 6 ? 'long' : ''}>{figure}</strong>
+        <strong dir="ltr" className={figure.length > 6 ? 'long' : ''}><StatNumber value={raw} /></strong>
         {kind.unit && <span>{t(kind.unit)}</span>}
       </div>
       {(lines.length > 0 || rec.min_balls) && (

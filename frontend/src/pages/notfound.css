@@ -1,0 +1,19 @@
+/* Page not found: a big outlined 404 behind the usual empty state, and the ways back. */
+.nf { position: relative; text-align: center; padding-top: clamp(28px, 6vw, 64px); }
+.nf-code {
+  display: block; margin-bottom: -0.3em; font: 800 clamp(6.5rem, 30vw, 15rem)/0.9 var(--font-display); letter-spacing: 6px; color: transparent;
+  -webkit-text-stroke: 2px rgba(103, 212, 240, 0.24); pointer-events: none; -webkit-user-select: none; user-select: none;
+  animation: reveal-up 0.7s var(--ease-out) backwards;
+}
+.nf .empty-box {
+  position: relative; max-width: 560px; margin-inline: auto; border-style: solid; box-shadow: var(--shadow-2);
+  background: radial-gradient(70% 90% at 50% 0%, rgba(59, 182, 220, 0.16), transparent 70%), var(--surface-1);
+}
+.nf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 20px 0 0; animation: reveal-up 0.5s var(--ease-out) 0.15s backwards; }
+.nf-actions .btn { border-radius: var(--radius-pill); padding-inline: 18px; }
+.nf-actions .btn-ghost svg { color: var(--accent-strong); }
+@media (max-width: 480px) {
+  .nf-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nf-actions .btn { min-width: 0; padding-inline: 10px; overflow-wrap: anywhere; }
+  .nf-actions .btn-primary { grid-column: 1 / -1; }
+}

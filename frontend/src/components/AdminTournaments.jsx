@@ -141,8 +141,8 @@ export default function AdminTournaments() {
           {filtered.map((tr) => (
             <div className="card tournament-card" key={tr.id} data-reveal>
               <h3>{tr.name}</h3>
-              <div style={{ color: '#0b6e8c', fontWeight: 700, marginBottom: 8 }}>{tr.year || t('k_year_not_set')}</div>
-              <div style={{ fontSize: '0.88rem', color: '#6b7280', marginBottom: 14 }}>
+              <div style={{ color: 'var(--accent-text)', fontWeight: 700, marginBottom: 8 }}>{tr.year || t('k_year_not_set')}</div>
+              <div style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: 14 }}>
                 <bdi dir="ltr">{tr.start_date || '—'} → {tr.end_date || '—'}</bdi>
               </div>
               <button className="btn btn-primary btn-sm btn-icon" style={{ marginBottom: 8 }} onClick={() => { setTableFor(tr); window.scrollTo({ top: document.querySelector('.admin-tabs')?.offsetTop || 0, behavior: 'smooth' }); }}><ListOrdered size={14} aria-hidden="true" /> {t('k_tt_title')}</button><br />

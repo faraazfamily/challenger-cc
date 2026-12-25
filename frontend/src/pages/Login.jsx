@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { api } from '../api';
 import { t, tx } from '../i18n';
+import './admin.css';
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -24,7 +25,7 @@ export default function Login() {
   }
 
   return (
-    <div className="container">
+    <div className="container login-page">
       <form className="card login-box" onSubmit={handleSubmit}>
         <span className="login-icon"><ShieldCheck size={26} aria-hidden="true" /></span>
         <h2>{t('k_admin_login')}</h2>

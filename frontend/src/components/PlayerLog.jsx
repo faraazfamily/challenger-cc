@@ -113,7 +113,7 @@ export default function PlayerLog({ player }) {
                     {row.two && <i>{t('k_innings_n', { n: row.inn })}</i>}
                   </span>
                   <span className="mlog-bat" data-label={t('k_batting')}>
-                    {row.bat ? <><b dir="ltr">{score(row.bat)}</b> <small dir="ltr">({row.bat.balls})</small></> : <small>-</small>}
+                    {row.bat ? <><b dir="ltr" className={formClass(row.bat)}>{score(row.bat)}</b> <small dir="ltr">({row.bat.balls})</small></> : <small>-</small>}
                   </span>
                   <span className="mlog-bowl" data-label={t('k_bowling')}>
                     {row.bowl

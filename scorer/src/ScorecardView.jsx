@@ -7,6 +7,7 @@ import Graphs from './Graphs';
 import { GraphTabs, StoryButton } from './ScoreTabs';
 import WagonSection from './WagonWheel';
 import { BallsView, Corrections } from './FixBall';
+import './scorecard.css';
 
 // Scoreboard: toss line, then one collapsible section per innings with
 // batting (dismissal under the name), extras, total, bowling, fall of wickets and partnerships.

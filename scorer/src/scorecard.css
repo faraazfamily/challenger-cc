@@ -1,0 +1,68 @@
+/* Scoreboard (ScorecardView.jsx) and the two small panels of the scoring screen (Partnerships,
+   Extras): finishing touches on top of the shared .sc-inns / .sc-sb / .sc-mtable rules in
+   scorer.css. "Stadium night" tokens only. This file loads BEFORE scorer.css, so every rule names
+   two classes to win. Logical properties only; base.css quietens all motion for
+   prefers-reduced-motion. */
+
+/* ---- one card per innings ---- */
+.card.sc-inns { animation: rise 0.45s var(--ease-out) backwards; }
+.sc-inns + .sc-inns { animation-delay: 0.06s; }
+.sc-inns + .sc-inns + .sc-inns { animation-delay: 0.12s; }
+.sc-inns + .sc-inns + .sc-inns + .sc-inns { animation-delay: 0.18s; }
+/* the open innings is the lit one */
+.card.sc-inns:has(.sc-inns-head[aria-expanded="true"]) { border-color: var(--line-accent); }
+
+/* the band: team on one side, its score big and white on the other */
+.sc-inns .sc-inns-head { position: relative; min-height: 56px; padding-inline-start: 18px; transition: filter 0.15s ease; }
+.sc-inns .sc-inns-head::before {
+  content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 4px; pointer-events: none;
+  background: var(--gold); background-image: linear-gradient(180deg, var(--gold-light), var(--gold)); opacity: 0.35; transition: opacity 0.2s ease;
+}
+.sc-inns .sc-inns-head[aria-expanded="true"]::before { opacity: 1; }
+.sc-inns .sc-inns-head[aria-expanded="false"] { border-bottom-color: transparent; }
+.sc-inns .sc-inns-head:hover { filter: brightness(1.12); }
+.sc-inns .sc-inns-head:active { filter: brightness(0.94); }
+.sc-inns .sc-inns-head strong { font: 700 1.2rem/1.2 var(--font-display); letter-spacing: 0.3px; }
+.sc-inns .sc-inns-head > span { display: inline-flex; align-items: center; font: 700 1.5rem/1.1 var(--font-display); letter-spacing: 0.3px; }
+.sc-inns .sc-inns-head .sc-chev { font: 700 1rem/1 var(--font-body); }
+[dir="rtl"] .sc-inns .sc-inns-head > span { direction: ltr; unicode-bidi: isolate; }
+
+/* the tables come in softly when an innings is opened */
+.sc-inns > .sc-sb, .sc-inns > .ww-block { animation: scv-in 0.3s var(--ease-out) backwards; }
+@keyframes scv-in { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---- batting, bowling, fall of wickets, partnerships ---- */
+.sc-inns .sc-sb th { padding-block: 8px; font-size: 0.76rem; }
+.sc-inns .sc-sb th:first-child { color: var(--gold-light); font-weight: 700; font-size: 0.8rem; }
+.sc-inns .sc-sb ~ .sc-sb th { border-top: 1px solid var(--line-strong); }
+/* figures sit under their headings, at the end of each column */
+.sc-inns .sc-sb :is(th, td):not(:first-child) { text-align: end; }
+.sc-inns .sc-sb td:first-child { font-weight: 600; overflow-wrap: anywhere; }
+.sc-inns .sc-sb td:not(:first-child) { color: var(--text-2); }
+.sc-inns .sc-sb .sc-how { font-weight: 400; line-height: 1.35; }
+.sc-inns .sc-sb td strong { font: 700 1.15rem/1 var(--font-display); letter-spacing: 0.2px; color: #fff; }
+@media (hover: hover) {
+  .sc-inns .sc-sb tbody tr:not(.sc-sb-row):hover td { background: rgba(255, 255, 255, 0.03); }
+}
+/* extras, then the total: the line the eye looks for */
+.sc-inns .sc-sb .sc-sb-row td { color: var(--text-2); }
+.sc-inns .sc-sb .sc-sb-row td:first-child { color: var(--text-1); }
+.sc-inns .sc-sb .sc-sb-row:last-child td { background: rgba(59, 182, 220, 0.14); border-top: 1px solid var(--line-accent); padding-block: 11px; }
+.sc-inns .sc-sb .sc-sb-row:last-child td:first-child { font: 700 1.1rem/1.2 var(--font-display); letter-spacing: 0.4px; color: #fff; }
+.sc-inns .sc-sb .sc-sb-row:last-child strong { font-size: 1.4rem; color: var(--gold-light); }
+.sc-inns .sc-small.sc-pad14 { padding-top: 8px !important; line-height: 1.5; overflow-wrap: anywhere; }
+
+/* ---- Partnerships and Extras panels on the scoring screen (.sc-mtable in a pop-up) ---- */
+.modal-card .sc-mtable:not(.fx-table) th { font-size: 0.76rem; }
+.modal-card .sc-mtable:not(.fx-table) td { font-variant-numeric: tabular-nums; }
+.modal-card .sc-mtable:not(.fx-table) td strong { font: 700 1.2rem/1 var(--font-display); letter-spacing: 0.2px; color: #fff; }
+.modal-card .sc-mtable:not(.fx-table) tbody tr:nth-child(even) td { background: rgba(255, 255, 255, 0.025); }
+/* partnerships: wicket number quiet, runs and balls at the end of their columns */
+.modal-card .sc-mtable:not(.fx-table):has(thead) td:first-child { color: var(--text-3); font-weight: 700; }
+.modal-card .sc-mtable:not(.fx-table):has(thead) :is(th, td):nth-child(n+3) { text-align: end; }
+.modal-card .sc-mtable:not(.fx-table):has(thead) td:nth-child(2) { font-weight: 600; }
+/* extras: a name and its number, the total lit */
+.modal-card .sc-mtable:not(.fx-table):not(:has(thead)) td:first-child { color: var(--text-2); font-weight: 600; }
+.modal-card .sc-mtable:not(.fx-table):not(:has(thead)) td:last-child { text-align: end; font-weight: 700; color: #fff; }
+.modal-card .sc-mtable:not(.fx-table):not(:has(thead)) tr:last-child td { background: rgba(59, 182, 220, 0.14); border-top: 1px solid var(--line-accent); }
+.modal-card .sc-mtable:not(.fx-table):not(:has(thead)) tr:last-child td:last-child strong { font-size: 1.4rem; color: var(--gold-light); }

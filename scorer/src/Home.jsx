@@ -13,6 +13,7 @@ import { MAX_BACKUP_FILE } from './handover';
 import { rematchSeed } from './squad';
 import { liveRecord, dropLiveRecord, sendJob } from './live';
 import { StoryButton } from './ScoreTabs';
+import './home.css';
 
 const num = (v, d = 2) => (v === null || v === undefined ? '-' : v.toFixed(d));
 
@@ -266,7 +267,7 @@ export default function Home() {
     <div className="sc-home">
       <div className="squad-toolbar">
         <h3>{t(showArchived && tab === 'history' ? 'k_sc_archived_matches' : 'k_sc_my_matches')}</h3>
-        <button className="btn btn-primary btn-icon" onClick={() => go({ new: 1 })}><Plus size={17} aria-hidden="true" /> {t('k_sc_new_match')}</button>
+        <button className="btn btn-primary btn-icon hm-new" onClick={() => go({ new: 1 })}><Plus size={17} aria-hidden="true" /> {t('k_sc_new_match')}</button>
       </div>
       <div className="sc-atabs sc-hometabs">
         {HOME_TABS.map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>)}
@@ -277,6 +278,7 @@ export default function Home() {
       )}
       {tab === 'teams' && <Teams teams={teams} onPick={(t) => { setTeamFilter(t.key); setTab('players'); }} />}
       {tab === 'players' && <Players players={players} team={teamFilter} setTeam={setTeamFilter} />}
+      <div className="hm-safe">
       <div className="sc-backup sx-backup">
         <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={backup} disabled={!rows.length && !showArchived}><Download size={15} aria-hidden="true" /> {t('k_sc_backup')}</button>
         <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={() => fileRef.current?.click()}><Upload size={15} aria-hidden="true" /> {t('k_sc_restore')}</button>
@@ -292,6 +294,7 @@ export default function Home() {
         </div>
       )}
       {install.iosHint && !install.canPrompt && <p className="sx-ios">{t('k_sc_install_ios')}</p>}
+      </div>
       {send?.kind === 'pdf' && <SendPdfDialog match={send.row.state} onClose={() => setSend(null)} />}
       {send?.kind === 'hand' && <HandoverDialog row={send.row} onClose={() => setSend(null)} />}
       {clashes.length > 0 && <ClashDialog key={clashes[0].incoming.id} clash={clashes[0]} onReplace={() => settleClash(true)} onKeep={() => settleClash(false)} />}

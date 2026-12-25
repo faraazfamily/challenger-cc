@@ -1,0 +1,91 @@
+/* Scoring screen add-ons (ScorerLive.jsx): the sheets that open over the KDM pad (More menu,
+   next bowler / batter, wicket, retire, rain), the innings-break card and the result card.
+   NOTHING here touches the pad itself (.sc-topbar, .sc-k*): that layout is frozen.
+   "Stadium night" tokens and motion from base.css; logical properties only, so Arabic and Urdu
+   flip by themselves; base.css quietens all motion for prefers-reduced-motion. This file loads
+   before base.css / scorer.css, so a rule that changes a shared class names two classes. */
+
+/* ---- the score in the head of a sheet: a sheet never hides it ---- */
+.modal-head .sk-mini {
+  flex: none; margin-inline-start: auto; padding: 4px 10px; border-radius: var(--r-pill); background: var(--field); border: 1px solid var(--line-accent);
+  color: #fff; font: 700 1.05rem/1.2 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: 0.3px; white-space: nowrap;
+}
+@media (max-width: 360px) { .modal-head .sk-mini { padding: 3px 8px; font-size: 0.95rem; } }
+
+/* ---- More menu: icon, words, chevron (or the on / off chip) ---- */
+.sc-pick.sk-row { min-width: 0; min-height: 52px; padding-block: 8px; gap: 10px; }
+.sk-row-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.sk-row-name svg, .sk-menu .vb-row-name svg {
+  flex: none; box-sizing: border-box; width: 32px; height: 32px; padding: 7px; border-radius: 9px; background: var(--accent-soft); color: var(--gold-light);
+}
+.sk-row-name span { min-width: 0; overflow-wrap: anywhere; }
+.sk-menu .vb-row-name { gap: 12px; }
+.sk-menu .sc-pick.vb-row { min-height: 52px; padding-block: 8px; }
+.sk-row.sk-warn .sk-row-name svg { background: var(--warning-soft); color: var(--warning); }
+.sk-chev { flex: none; color: var(--text-3); transition: transform 0.15s ease, color 0.15s ease; }
+.sk-row:hover .sk-chev { color: var(--gold-light); }
+[dir="rtl"] .sk-chev { transform: scaleX(-1); }
+.sk-menu .sx-switch { min-width: 44px; text-align: center; }
+/* the rows arrive one after the other (transform / opacity only) */
+.sk-menu > .sc-pick { animation: rise 0.3s var(--ease-out) backwards; }
+.sk-menu > .sc-pick:nth-child(2) { animation-delay: 0.02s; }
+.sk-menu > .sc-pick:nth-child(3) { animation-delay: 0.04s; }
+.sk-menu > .sc-pick:nth-child(4) { animation-delay: 0.06s; }
+.sk-menu > .sc-pick:nth-child(n+5) { animation-delay: 0.08s; }
+
+/* ---- buttons of a sheet and of the two cards: big, under the thumb ---- */
+.sk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.sk-actions .btn { flex: 1 1 140px; min-width: 0; min-height: 48px; white-space: normal; overflow-wrap: anywhere; }
+.sk-actions .btn.sk-go { flex: 2 1 180px; font-size: 1rem; }
+.sc-modal .sc-types .stat-tab { min-height: 44px; }
+@media (max-width: 720px) {
+  .btn.sk-wide { display: flex; width: 100%; min-height: 48px; white-space: normal; }
+  .btn.sk-wide.sk-go { font-size: 1rem; }
+}
+
+/* ---- innings break: the score is the headline ---- */
+.card.sc-break.sk-break { position: relative; }
+.sk-break::before {
+  content: ''; position: absolute; inset-inline: 0; inset-block-start: 0; height: 3px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--gold-light) 50%, var(--gold) 70%, transparent);
+}
+.sc-break.sk-break h3 { margin-bottom: 10px; font-size: 1.15rem; letter-spacing: 0.8px; text-transform: uppercase; color: var(--gold-light); }
+:root:not(:lang(en)) .sc-break.sk-break h3 { text-transform: none; font-size: 1.2rem; }
+.sc-break .sk-break-score { margin: 0 0 8px; font-size: 0.95rem; color: var(--text-2); overflow-wrap: anywhere; }
+.sc-break .sk-break-score strong { display: block; font: 800 var(--fs-2xl)/1.15 var(--font-display); letter-spacing: 0.3px; color: #fff; font-variant-numeric: tabular-nums; }
+.sc-break p.sk-sit { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--line-accent); color: #e7f6fc; font-weight: 600; overflow-wrap: anywhere; }
+.sk-break > p:not([class]) { margin: 0 0 12px; overflow-wrap: anywhere; }
+.sk-break .sk-actions { margin-top: 12px; }
+
+/* ---- result: the one lit card ---- */
+.card.sc-done.sk-done { position: relative; text-align: center; }
+/* one sweep of floodlight across the card when the result lands */
+.sk-done::after {
+  content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.09), transparent); transform: translateX(-120%);
+  animation: sk-sweep 1.3s var(--ease-out) 0.35s 1 backwards;
+}
+@keyframes sk-sweep { from { transform: translateX(-120%); } to { transform: translateX(340%); } }
+[dir="rtl"] .sk-done::after { animation-name: sk-sweep-rtl; transform: translateX(120%); }
+@keyframes sk-sweep-rtl { from { transform: translateX(120%); } to { transform: translateX(-340%); } }
+.sk-trophy {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin-bottom: 8px; border-radius: 50%;
+  background: var(--warning-soft); color: var(--warning-text); box-shadow: 0 0 0 1px rgba(245, 184, 61, 0.55) inset, 0 8px 22px rgba(245, 184, 61, 0.2);
+  animation: modal-in 0.5s var(--ease-spring) 0.1s backwards;
+}
+.sk-trophy::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; border: 1px solid rgba(245, 184, 61, 0.5); animation: sk-halo 2.4s ease-out 0.6s infinite backwards; pointer-events: none; }
+@keyframes sk-halo { from { opacity: 0.9; transform: scale(0.9); } to { opacity: 0; transform: scale(1.45); } }
+.sc-done.sk-done h3 { margin: 0 0 14px; overflow-wrap: anywhere; text-shadow: 0 0 22px rgba(59, 182, 220, 0.35); }
+/* the two totals as score tiles: name over figures, the winner lit */
+.sk-done .sc-final { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.sk-done .sc-final span {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 10px 8px; border-radius: var(--r-md); text-align: center;
+  background: var(--surface-2); border: 1px solid var(--line-strong); color: #fff; font: 700 1.45rem/1.15 var(--font-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+  animation: rise 0.4s var(--ease-out) 0.1s backwards;
+}
+.sk-done .sc-final span + span { animation-delay: 0.18s; }
+.sk-done .sc-final span strong { max-width: 100%; font: 600 0.84rem/1.3 var(--font-body); color: var(--text-2); overflow-wrap: anywhere; }
+.sk-done .sc-final span.sk-won { border-color: var(--gold); background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); box-shadow: var(--glow); }
+.sk-done .sc-final span.sk-won strong { color: var(--gold-light); }
+.sk-done .sc-done-actions { text-align: start; justify-content: center; }
+.sk-done .sc-done-actions .btn { min-height: 46px; }

@@ -1,7 +1,7 @@
 /* Fix an earlier ball: the sheet, the ball-by-ball list and the corrections list.
-   Same navy + sky-blue tokens and motion as base.css / scorer.css / extras.css; logical
-   properties only, so Arabic and Urdu flip by themselves. base.css quietens all motion for
-   prefers-reduced-motion. */
+   "Stadium night" tokens and motion from base.css / scorer.css / extras.css (dark surfaces,
+   sky-blue accent); logical properties only, so Arabic and Urdu flip by themselves. base.css
+   quietens all motion for prefers-reduced-motion. */
 
 /* ---- "This over" on the scoring screen: the same chips, now tappable (size unchanged) ---- */
 button.sc-kball.fx-chip {
@@ -9,49 +9,58 @@ button.sc-kball.fx-chip {
   transition: transform 0.18s var(--ease-spring), box-shadow 0.18s ease;
 }
 button.sc-kball.fx-chip::after { content: ''; position: absolute; inset: -7px -3px; } /* a bigger place to tap than what shows */
-button.sc-kball.fx-chip:hover { box-shadow: 0 0 0 3px rgba(59,182,220,0.25); }
-button.sc-kball.fx-chip:active { transform: scale(0.9); }
-button.sc-kball.fx-chip:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+button.sc-kball.fx-chip:hover { box-shadow: 0 0 0 3px rgba(103, 212, 240, 0.35); }
+button.sc-kball.fx-chip:active { transform: scale(0.9); box-shadow: 0 0 0 3px rgba(103, 212, 240, 0.55); }
+button.sc-kball.fx-chip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* ---- the sheet ---- */
 .modal-card.fx-sheet { width: min(520px, 100%); }
 .fx-sheet .modal-head h3 { min-width: 0; overflow-wrap: anywhere; }
+/* which ball this is: the one lit block at the top of the sheet */
 .fx-where {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 12px; margin-bottom: 8px;
-  border-radius: 10px; border: 1px solid #d7e8ef; border-inline-start: 4px solid var(--gold); background: #f7fbfd;
-  color: var(--text-dark); font-weight: 700; font-size: 0.93rem; line-height: 1.45; animation: rise 0.35s var(--ease-out) backwards;
+  border-radius: 10px; border: 1px solid var(--line-accent); border-inline-start: 4px solid var(--gold); background: var(--accent-soft);
+  color: var(--text-1); font-weight: 700; font-size: 0.93rem; line-height: 1.45; animation: rise 0.35s var(--ease-out) backwards;
 }
 .fx-where > span { min-width: 0; overflow-wrap: anywhere; }
-.fx-where-now { display: inline-flex; align-items: center; gap: 6px; color: #6b7280; font-weight: 600; font-size: 0.82rem; }
+.fx-where-now { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-weight: 600; font-size: 0.82rem; }
 .fx-where-now .sc-kball { animation: fx-pop 0.4s var(--ease-spring) backwards; }
 .sc-small.fx-hint { margin: 0 0 12px; }
 .fx-free { margin-bottom: 12px; }
 .fx-sheet .form-group { margin-bottom: 12px; }
-.fx-sheet .form-group > label { color: var(--text-dark); overflow-wrap: anywhere; }
+.fx-sheet .form-group > label { color: var(--text-2); overflow-wrap: anywhere; }
 .sc-seg.fx-seg { margin-bottom: 0; }
-.sc-seg.fx-seg button { min-height: 42px; min-width: 0; padding: 8px 8px; overflow-wrap: anywhere; transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-spring); }
+.sc-seg.fx-seg button { min-height: 44px; min-width: 0; padding: 8px 8px; overflow-wrap: anywhere; transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-spring); }
 .sc-seg.fx-seg button:active:not(:disabled) { transform: scale(0.95); }
-.sc-seg.fx-seg button:disabled { opacity: 0.35; cursor: not-allowed; }
-.sc-seg.fx-seg button:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
-.sc-seg.fx-runs button { flex: 1 0 36px; font-size: 1.02rem; }
-.sc-check.fx-check { margin: 4px 0 12px; align-items: flex-start; color: var(--text-dark); line-height: 1.4; overflow-wrap: anywhere; }
-.fx-sheet .sc-check input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--gold-ink); }
-.fx-sheet .sc-check { color: var(--text-dark); }
+.sc-seg.fx-seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+.sc-seg.fx-seg button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sc-seg.fx-runs button { flex: 1 0 36px; font: 700 1.2rem/1 var(--font-display); }
+.sc-check.fx-check { margin: 4px 0 12px; align-items: flex-start; color: var(--text-1); line-height: 1.4; overflow-wrap: anywhere; }
+.fx-sheet .sc-check input { flex: none; width: 20px; height: 20px; margin-top: 1px; accent-color: var(--gold); }
+.fx-sheet .sc-check { color: var(--text-1); }
 .fx-in { animation: rise 0.3s var(--ease-out) backwards; }
-.fx-wicket { padding: 12px; margin-bottom: 12px; border-radius: 12px; border: 1px solid #f3d3cf; background: #fff8f7; }
+/* the wicket details: a red-edged block, so it reads as "this ball is OUT" */
+.fx-wicket { padding: 12px; margin-bottom: 12px; border-radius: var(--r-md); border: 1px solid rgba(255, 99, 88, 0.45); border-inline-start: 4px solid var(--ball-wkt); background: var(--danger-soft); }
 .fx-wicket .sc-types { margin-bottom: 10px; }
-.fx-wicket .stat-tab { min-width: 0; overflow-wrap: anywhere; }
+.fx-wicket .stat-tab { min-width: 0; min-height: 44px; overflow-wrap: anywhere; }
 .fx-wicket .form-group:last-child { margin-bottom: 0; }
 .fx-sheet .sc-chosen strong { min-width: 0; overflow-wrap: anywhere; }
-.error-text.fx-err { margin: 4px 0 10px; overflow-wrap: anywhere; animation: rise 0.3s var(--ease-out) backwards; }
+.error-text.fx-err { margin: 4px 0 10px; padding: 9px 12px; border-radius: 10px; background: var(--danger-soft); border: 1px solid rgba(255, 99, 88, 0.45); overflow-wrap: anywhere; animation: rise 0.3s var(--ease-out) backwards; }
 .fx-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.fx-actions .btn { flex: 1 1 130px; min-height: 44px; min-width: 0; justify-content: center; overflow-wrap: anywhere; }
-.fx-actions .btn.fx-go { flex: 2 1 160px; }
-.fx-actions.fx-more { padding-top: 12px; border-top: 1px dashed #d7e8ef; }
+.fx-actions .btn { flex: 1 1 130px; min-height: 46px; min-width: 0; justify-content: center; overflow-wrap: anywhere; white-space: normal; }
+.fx-actions .btn.fx-go { flex: 2 1 160px; font-size: 1rem; }
+.fx-actions.fx-more { padding-top: 12px; border-top: 1px dashed var(--line-strong); }
+@media (max-width: 720px) {
+  /* on a phone the main button stays under the thumb while the sheet scrolls */
+  .fx-sheet .fx-actions:not(.fx-more) {
+    position: sticky; bottom: env(safe-area-inset-bottom, 0px); z-index: 2; margin-top: 4px; padding-block: 10px;
+    background: var(--sheet); box-shadow: 0 -1px 0 var(--line), 0 40px 0 var(--sheet);
+  }
+}
 
 /* ---- the question in the middle of a fix (who came in / who bowled) ---- */
 .fx-ask { margin: 4px 0 8px; animation: rise 0.35s var(--ease-out) backwards; }
-.fx-ask > label { display: block; margin-bottom: 8px; color: var(--text-dark); font-weight: 800; font-size: 1rem; overflow-wrap: anywhere; }
+.fx-ask > label { display: block; margin-bottom: 8px; color: var(--text-1); font-weight: 800; font-size: 1rem; overflow-wrap: anywhere; }
 
 /* ---- before / after ---- */
 .fx-prev { display: flex; flex-direction: column; gap: 10px; }
@@ -60,25 +69,31 @@ button.sc-kball.fx-chip:focus-visible { outline: 3px solid var(--gold-light); ou
 .fx-prev > :nth-child(3) { animation-delay: 0.08s; }
 .fx-prev > :nth-child(n+4) { animation-delay: 0.12s; }
 .fx-prev .sx-note { margin: 0; overflow-wrap: anywhere; }
-.fx-inn { border: 1px solid #d7e8ef; border-radius: 12px; overflow: hidden; }
+.fx-inn { border: 1px solid var(--line-strong); border-radius: var(--r-md); overflow: hidden; background: var(--surface-1); }
 .sc-mtable.fx-table { table-layout: fixed; margin: 0; }
-.fx-table th { text-transform: none; letter-spacing: 0; font-size: 0.8rem; background: #dcecf3; color: #2c4a5a; overflow-wrap: anywhere; }
+.fx-table th { text-transform: none; letter-spacing: 0; font-size: 0.8rem; background: var(--band); color: var(--text-2); overflow-wrap: anywhere; }
 .fx-table th:first-child, .fx-table td:first-child { width: 38%; }
-.fx-table td, .fx-table th { padding: 8px 8px; font-size: 0.88rem; vertical-align: top; overflow-wrap: anywhere; text-align: start; color: var(--text-dark); }
-.fx-table td:last-child { background: rgba(59,182,220,0.1); font-weight: 700; }
-.fx-table .fx-row-score td { background: #f7fafc; }
-.fx-table .fx-row-score td:last-child { background: rgba(59,182,220,0.18); }
+.fx-table td, .fx-table th { padding: 8px 8px; font-size: 0.88rem; vertical-align: top; overflow-wrap: anywhere; text-align: start; color: var(--text-1); font-variant-numeric: tabular-nums; }
+.fx-table td:nth-child(2) { color: var(--text-2); }
+/* the "after" column is the news: tinted, white, with a sky edge */
+.fx-table th:last-child { color: var(--gold-light); }
+.fx-table td:last-child { background: rgba(59,182,220,0.1); color: #fff; font-weight: 700; }
+.fx-table :is(td, th):last-child { border-inline-start: 1px solid var(--line-accent); }
+.fx-table .fx-row-score td { background: var(--surface-2); }
+.fx-table .fx-row-score td:last-child { background-image: linear-gradient(rgba(59,182,220,0.18), rgba(59,182,220,0.18)); }
 .fx-table .sc-how { font-weight: 500; }
 .fx-ltr { unicode-bidi: isolate; }
-.fx-nil { color: #6b7280; font-weight: 500; font-style: italic; }
+.fx-nil { color: var(--text-3); font-weight: 500; font-style: italic; }
 .fx-result-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
 .fx-result-row > * { min-width: 0; overflow-wrap: anywhere; }
+.fx-result-row strong { color: #fff; }
+.fx-result-row svg { flex: none; color: var(--gold-light); }
 [dir="rtl"] .fx-arrow { transform: scaleX(-1); }
 .fx-decided { display: flex; flex-direction: column; gap: 8px; }
 .fx-strike { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fx-strike strong { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
-.fx-strike .btn { min-height: 38px; max-width: 100%; overflow-wrap: anywhere; }
-.sc-linkbtn.fx-again { align-self: flex-start; color: var(--gold-ink); }
+.fx-strike .btn { min-height: 38px; max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+.sc-linkbtn.fx-again { align-self: flex-start; color: var(--gold-light); }
 .fx-dropped-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .fx-dropped-ball { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
 
@@ -87,37 +102,39 @@ button.sc-kball.fx-chip:focus-visible { outline: 3px solid var(--gold-light); ou
 .fx-inn-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .fx-inn-tabs .stat-tab { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .card.fx-balls .sc-small.fx-balls-hint { padding: 0; margin: 0 0 10px; }
-.fx-over { padding: 10px 0; border-top: 1px solid #e6edf2; animation: rise 0.35s var(--ease-out) backwards; }
+.fx-over { padding: 10px 0; border-top: 1px solid var(--line); animation: rise 0.35s var(--ease-out) backwards; }
 .fx-over:nth-of-type(2) { animation-delay: 0.03s; }
 .fx-over:nth-of-type(3) { animation-delay: 0.06s; }
 .fx-over:nth-of-type(n+4) { animation-delay: 0.09s; }
-.fx-over-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-bottom: 8px; color: var(--text-dark); font-size: 0.9rem; }
-.fx-over-head span { min-width: 0; color: #6b7280; font-weight: 600; overflow-wrap: anywhere; }
+.fx-over-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-bottom: 8px; color: var(--text-1); font-size: 0.9rem; }
+.fx-over-head strong { color: var(--gold-light); font-variant-numeric: tabular-nums; }
+.fx-over-head span { min-width: 0; color: var(--text-2); font-weight: 600; overflow-wrap: anywhere; }
 .fx-over-balls { display: flex; flex-wrap: wrap; gap: 6px; }
 .fx-ball {
   display: inline-flex; flex-direction: column; align-items: center; gap: 3px; min-width: 44px; padding: 6px 4px 4px; margin: 0;
-  border: 1px solid transparent; border-radius: 10px; background: none; font-family: inherit; color: #6b7280;
+  border: 1px solid transparent; border-radius: 10px; background: none; font-family: inherit; color: var(--text-3);
 }
-.fx-ball small { font-size: 0.66rem; font-weight: 600; line-height: 1; }
+.fx-ball small { font-size: 0.68rem; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
 .fx-ball .sc-kball { min-width: 30px; height: 30px; border-radius: 15px; font-size: 0.82rem; }
-button.fx-ball { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-spring); }
-button.fx-ball:hover { background: #e7f6fb; border-color: #d7e8ef; }
-button.fx-ball:active { transform: scale(0.92); }
-button.fx-ball:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 1px; }
+/* a ball that can be fixed looks like a key: its own tile */
+button.fx-ball { min-height: 48px; background: var(--surface-2); border-color: var(--line); color: var(--text-2); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-spring); }
+button.fx-ball:hover { background: var(--surface-3); border-color: var(--gold); }
+button.fx-ball:active { transform: scale(0.92); background: var(--surface-3); }
+button.fx-ball:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 
 /* ---- scoreboard: corrections ---- */
 .card.fx-fixes { padding: 12px 14px; margin-bottom: 12px; animation: rise 0.4s var(--ease-out) backwards; }
-.fx-fixes-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--text-dark); }
-.fx-fixes-head svg { flex: none; color: var(--gold-ink); }
+.fx-fixes-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--text-1); }
+.fx-fixes-head svg { flex: none; color: var(--gold-light); }
 .fx-fixes ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .fx-fixes li {
-  display: flex; flex-direction: column; gap: 4px; padding: 9px 12px; border-radius: 10px; border: 1px solid #d7e8ef;
-  border-inline-start: 4px solid var(--gold); background: #f7fbfd; color: var(--text-dark); font-size: 0.9rem;
+  display: flex; flex-direction: column; gap: 4px; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line-strong);
+  border-inline-start: 4px solid var(--gold); background: var(--surface-2); color: var(--text-1); font-size: 0.9rem;
 }
 .fx-fix-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-.fx-fix-pos { font-weight: 800; }
-.fx-fix-inn { flex: 1 1 80px; min-width: 0; color: #6b7280; font-weight: 600; font-size: 0.82rem; overflow-wrap: anywhere; }
-.fx-fix-time { color: #6b7280; font-size: 0.78rem; }
+.fx-fix-pos { font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+.fx-fix-inn { flex: 1 1 80px; min-width: 0; color: var(--text-3); font-weight: 600; font-size: 0.82rem; overflow-wrap: anywhere; }
+.fx-fix-time { color: var(--text-3); font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 .fx-fix-what { display: flex; flex-wrap: wrap; gap: 2px 12px; font-weight: 700; overflow-wrap: anywhere; }
 .fx-fix-what > * { min-width: 0; }
 .btn.fx-undo { align-self: flex-start; min-height: 38px; max-width: 100%; margin-top: 4px; }

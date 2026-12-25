@@ -114,7 +114,7 @@ export default function Analysis({ match }) {
               return (
                 <g key={`${k}-${o}`}>
                   <rect x={bx} y={y(r)} width={Math.max(bw - 1, 1)} height={H - B - y(r)} fill={d.color} opacity={d.dashed ? 0.6 : 1} rx="1"><title>{t('k_sc_over_runs', { label: d.label, n: o + 1, runs: r })}</title></rect>
-                  {Array.from({ length: wk }).map((_, w) => <circle key={w} cx={bx + bw / 2} cy={y(r) - 6 - w * 9} r="3.5" fill="#dc2626" />)}
+                  {Array.from({ length: wk }).map((_, w) => <circle key={w} className="gr-wkt" cx={bx + bw / 2} cy={y(r) - 6 - w * 9} r="3.5" fill="#dc2626" />)}
                 </g>
               );
             }))}

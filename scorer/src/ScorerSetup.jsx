@@ -8,6 +8,7 @@ import { useSquad, SquadCard, SquadTicks, ScriptHint } from './SquadTools';
 import { otherScript } from './squad';
 import { LocalRulesCard, PresetButton, usePreset } from './RulesBits';
 import { activeRules, anyRule, cleanRules, rulesError } from './localrules';
+import './home.css';
 
 // today on this phone's calendar (toISOString would give the UTC date: yesterday before 5:30 am in India)
 const today = () => {
@@ -211,7 +212,7 @@ export default function ScorerSetup({ onStart, onCancel, seed = null }) {
       ) : (
         <>
           <div className="sc-qlabel">{t('k_sc_overs_q')}</div>
-          <div className="card sc-panel"><input type="number" inputMode="numeric" min="1" value={cfg.overs ?? ''} onChange={(e) => setOvers(e.target.value)} placeholder="20" aria-label={t('k_sc_overs')} /></div>
+          <div className="card sc-panel"><input className="su-overs" type="number" inputMode="numeric" min="1" value={cfg.overs ?? ''} onChange={(e) => setOvers(e.target.value)} placeholder="20" aria-label={t('k_sc_overs')} /></div>
         </>
       )}
 

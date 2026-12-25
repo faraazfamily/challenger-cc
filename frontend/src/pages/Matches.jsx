@@ -6,6 +6,7 @@ import { SkeletonRows, EmptyState } from '../components/Feedback';
 import UpcomingMatches from '../components/UpcomingMatches';
 import { splitMatches } from '../fixtures';
 import { t, tx, formatDate } from '../i18n';
+import './matches.css';
 
 function badgeClass(result) {
   if (result === 'Won') return 'badge badge-won';
@@ -38,7 +39,7 @@ export default function Matches() {
             </thead>
             <tbody>
               {played.map((m) => (
-                <tr key={m.id} data-reveal>
+                <tr key={m.id} className={m.result === 'Won' ? 'won' : m.result === 'Lost' ? 'lost' : undefined} data-reveal>
                   <td className="mt-date">{formatDate(m.match_date)}</td>
                   <td className="mt-opp"><Link to={`/matches/${m.id}`}>{m.opponent}</Link></td>
                   <td className="mt-tour">{m.tournament_name || '-'}</td>

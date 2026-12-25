@@ -1,0 +1,62 @@
+/* Matches page (the results table under the upcoming fixtures) and the match page
+   (batting and bowling tables). The scoreboard header (.match-hero) is in ui.css, the fixture
+   cards in components/fixtures.css, player of the match in components/matchstar.css.
+   Stadium night: scores in the display font with tabular figures, a lit edge for the result. */
+
+/* ---------- matches: results ---------- */
+.match-table .mt-score { font-variant-numeric: tabular-nums; }
+.match-table .mt-opp a { text-decoration: none; transition: color 0.15s ease; }
+.match-table .mt-res .badge + .badge { margin-block: 2px; }
+@media (min-width: 721px) {
+  .match-table th, .match-table td { padding: 14px 16px; vertical-align: middle; }
+  .match-table .mt-date { color: var(--text-3); font-size: 0.86rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .match-table .mt-opp { font: 700 1.25rem/1.2 var(--font-display); letter-spacing: 0.3px; overflow-wrap: anywhere; }
+  .match-table tr:hover .mt-opp a { color: var(--accent-strong); }
+  .match-table .mt-tour { color: var(--accent-text); font-size: 0.86rem; font-weight: 600; overflow-wrap: anywhere; }
+  .match-table .mt-score { font: 700 1.2rem/1.2 var(--font-display); letter-spacing: 0.3px; color: var(--text-1); }
+  .match-table .mt-res { text-align: end; }
+  .match-table th:last-child { text-align: end; }
+  /* the result as a lit edge on the row */
+  .match-table tr.won td:first-child { box-shadow: inset 3px 0 0 var(--success); }
+  .match-table tr.lost td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+  [dir="rtl"] .match-table tr.won td:first-child { box-shadow: inset -3px 0 0 var(--success); }
+  [dir="rtl"] .match-table tr.lost td:first-child { box-shadow: inset -3px 0 0 var(--danger); }
+  :root:not(:lang(en)) .match-table :is(.mt-opp, .mt-score) { line-height: 1.4; }
+}
+@media (max-width: 720px) {
+  /* each match is a card row (grid areas come from index.css) */
+  .match-table tr { padding: 14px 14px 13px 16px; padding-inline: 16px 14px; transition: background 0.15s ease; }
+  .match-table .mt-opp { font-size: 1.3rem; letter-spacing: 0.3px; }
+  .match-table .mt-score { margin-top: 6px; font: 700 1.25rem/1.2 var(--font-display); letter-spacing: 0.3px; color: var(--text-1); }
+  .match-table .mt-date, .match-table .mt-tour { margin-top: 6px; }
+  .match-table .mt-tour { color: var(--accent-text); font-weight: 600; }
+  .match-table tr.won { box-shadow: inset 3px 0 0 var(--success); }
+  .match-table tr.lost { box-shadow: inset 3px 0 0 var(--danger); }
+  [dir="rtl"] .match-table tr.won { box-shadow: inset -3px 0 0 var(--success); }
+  [dir="rtl"] .match-table tr.lost { box-shadow: inset -3px 0 0 var(--danger); }
+  :root:not(:lang(en)) .match-table :is(.mt-opp, .mt-score) { line-height: 1.4; }
+}
+
+/* ---------- match page: batting and bowling ---------- */
+.md-table th:not(:first-child), .md-table td:not(:first-child) { text-align: center; }
+.md-table td { color: var(--text-2); vertical-align: top; }
+.md-table td:first-child { font-weight: 700; color: var(--text-1); white-space: normal; overflow-wrap: anywhere; }
+/* the number that matters: runs for a batter, wickets for a bowler */
+.md-table td.md-key { font: 800 1.2rem/1.2 var(--font-display); letter-spacing: 0.3px; color: var(--accent-strong); }
+.md-table .md-dis, .md-table th.md-dis { text-align: start; }
+.md-table td.md-dis { color: var(--text-3); font-size: 0.88rem; white-space: normal; overflow-wrap: anywhere; }
+/* phones: how the batter got out sits under the name, like the live scorecard */
+.md-how { display: none; margin-top: 2px; color: var(--text-3); font-size: 0.78rem; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+@media (min-width: 721px) {
+  .md-table th, .md-table td { padding: 12px 16px; }
+  .md-table th:first-child, .md-table td:first-child { width: 34%; }
+}
+@media (max-width: 720px) {
+  .md-table th, .md-table td { padding: 10px 5px; }
+  .md-table th { font-size: 0.64rem; letter-spacing: 0.2px; }
+  .md-table th:first-child, .md-table td:first-child { padding-inline-start: 12px; }
+  .md-table th:last-child, .md-table td:last-child { padding-inline-end: 10px; }
+  .md-table .md-dis { display: none; }
+  .md-how { display: block; }
+  .md-table td.md-key { font-size: 1.12rem; }
+}

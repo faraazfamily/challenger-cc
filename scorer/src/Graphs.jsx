@@ -52,7 +52,14 @@ export function LineChart({ series, maxX, maxY, whole = true, label, dark = fals
               fill="none" stroke={s.color} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round"
               points={s.points.map((p) => `${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join(' ')} />
           )}
+          {s.points.length > 1 && !s.dashed && (
+            <polygon className="gr-area" style={{ animationDelay: `${0.25 + k * 0.18}s` }} fill={s.color} stroke="none"
+              points={`${s.points.map((p) => `${x(p.x).toFixed(1)},${y(p.y).toFixed(1)}`).join(' ')} ${x(s.points[s.points.length - 1].x).toFixed(1)},${H - B} ${x(s.points[0].x).toFixed(1)},${H - B}`} />
+          )}
           {s.points.length === 1 && <circle className="gr-mark" cx={x(s.points[0].x)} cy={y(s.points[0].y)} r="3" fill={s.color} />}
+          {s.points.length > 1 && (
+            <circle className="gr-mark gr-head" style={{ animationDelay: `${0.85 + k * 0.18}s` }} cx={x(s.points[s.points.length - 1].x)} cy={y(s.points[s.points.length - 1].y)} r="3" fill={s.color} />
+          )}
           {s.marks.map((p, n) => (
             <circle key={n} className="gr-mark" style={{ animationDelay: `${0.5 + k * 0.18 + n * 0.04}s` }} cx={x(p.x)} cy={y(p.y)} r="3.6"
               fill={dark ? '#12141c' : '#fff'} stroke={s.color} strokeWidth="2"><title>{p.title}</title></circle>
@@ -108,7 +115,7 @@ function Manhattan({ d, color, maxOverRuns }) {
               <rect className="gr-bar" style={{ animationDelay: delay }} x={cx - bw / 2} y={top} width={bw} height={Math.max(H - B - top, 0)} rx={Math.min(2, bw / 3)}
                 fill={color} opacity={o.partial ? 0.5 : 1}><title>{t('k_sc_over_runs', { label: d.label, n: o.no, runs: o.runs })}</title></rect>
               {Array.from({ length: Math.min(o.wickets, 5) }).map((_, w) => (
-                <circle key={w} className="gr-mark" style={{ animationDelay: `calc(${delay} + 0.35s)` }} cx={cx} cy={Math.max(top - 5 - w * 7, 4)} r={Math.max(1.6, Math.min(3, bw / 2))} fill={WICKET} />
+                <circle key={w} className="gr-mark gr-wkt" style={{ animationDelay: `calc(${delay} + 0.35s)` }} cx={cx} cy={Math.max(top - 5 - w * 7, 4)} r={Math.max(1.6, Math.min(3, bw / 2))} fill={WICKET} />
               ))}
             </g>
           );

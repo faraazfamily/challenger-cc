@@ -4,6 +4,7 @@ import { Award, Crown, Target, Star, Zap, ShieldHalf, Flame, Trophy, CircleDot, 
 import { api, cached } from '../api';
 import { SkeletonCards, EmptyState } from '../components/Feedback';
 import { PlayerAvatar } from '../components/PlayerCard';
+import StatNumber from '../components/StatNumber';
 import { t, formatDate } from '../i18n';
 import './awards.css';
 
@@ -58,7 +59,7 @@ function AwardCard({ award, index }) {
       {shared ? (
         <>
           <div className="aw-figure">
-            <strong dir="ltr">{kind.figure(hero)}</strong>
+            <strong dir="ltr"><StatNumber value={kind.figure(hero)} /></strong>
             {kind.unit && <span>{t(kind.unit)}</span>}
           </div>
           <ul className="aw-winners">
@@ -81,7 +82,7 @@ function AwardCard({ award, index }) {
           </Link>
           <div className="aw-hero-text">
             <div className="aw-figure">
-              <strong dir="ltr">{kind.figure(hero)}</strong>
+              <strong dir="ltr"><StatNumber value={kind.figure(hero)} /></strong>
               {kind.unit && <span>{t(kind.unit)}</span>}
             </div>
             <Link to={`/players/${hero.id}`} className="aw-name">{hero.name}</Link>

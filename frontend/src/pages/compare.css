@@ -3,14 +3,17 @@
 
 .duel a.duel-player { color: inherit; border-radius: 14px; padding: 4px; transition: background 0.2s ease; }
 .duel a.duel-player:hover { background: rgba(255,255,255,0.06); }
-.duel a.duel-player:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.duel a.duel-player:active { background: var(--hover-tint); }
+.duel a.duel-player:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.duel a.duel-player strong { color: var(--text-1); }
+.duel a.duel-player.ahead strong { color: var(--accent-strong); }
 
 .cmp-photo { position: relative; display: inline-flex; }
 .cmp-ovr {
   --m1: #c5d0dd; --m2: #7b8a9c; --ink: #10151d;
   position: absolute; inset-inline-end: -8px; bottom: -4px; min-width: 30px; height: 26px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 8px; font: 800 0.95rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink);
-  background: linear-gradient(140deg, var(--m1), var(--m2)); box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+  background: linear-gradient(140deg, var(--m1), var(--m2)); box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 0 2px var(--surface-1), 0 4px 10px rgba(0,0,0,0.45);
   animation: pop-in 0.5s var(--ease-spring) 0.6s backwards;
 }
 .cmp-ovr.tier-bronze { --m1: #f3c6a0; --m2: #c7814a; --ink: #2e1806; }
@@ -19,12 +22,12 @@
 .cmp-ovr.tier-special { --m1: #d9fbff; --m2: #3bb6dc; --ink: #06202b; }
 
 .cmp-verdict {
-  margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 0.92rem; line-height: 1.5; color: #eaf3fb;
-  background: rgba(59,182,220,0.1); border: 1px solid rgba(59,182,220,0.28); overflow-wrap: anywhere;
+  margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; text-align: center; font-weight: 600; font-size: 0.92rem; line-height: 1.5; color: var(--text-1);
+  background: var(--accent-soft); border: 1px solid rgba(59,182,220,0.36); overflow-wrap: anywhere;
   animation: reveal-up 0.5s var(--ease-out) 0.3s backwards;
 }
 .cmp-group {
-  display: flex; align-items: center; gap: 10px; margin-top: 6px; font-weight: 800; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--gold-light);
+  display: flex; align-items: center; gap: 10px; margin-top: 6px; font-weight: 800; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent-text);
   overflow-wrap: anywhere; animation: reveal-up 0.45s var(--ease-out) 0.3s backwards;
 }
 .cmp-group::before, .cmp-group::after { content: ''; flex: 1; min-width: 12px; height: 1px; background: linear-gradient(90deg, transparent, rgba(103,212,240,0.45)); }
@@ -42,6 +45,16 @@
   .cmp-verdict { font-size: 0.86rem; padding: 9px 10px; }
   .cmp-ovr { inset-inline-end: -6px; min-width: 26px; height: 22px; font-size: 0.82rem; }
 }
+
+/* the scoreline is the headline of the page: lit like a scoreboard */
+.duel .duel-points b { color: var(--text-1); text-shadow: 0 0 24px rgba(103,212,240,0.35); }
+.duel .duel-row { padding: 2px 0; }
+.duel .duel-bar { height: 9px; }
+
+/* the player dropdowns (ui.css .picker): the tick of the chosen one in the accent colour */
+.picker .picker-item.on svg { flex: none; color: var(--accent-strong); }
+.picker .picker-item:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.compare-pickers .compare-swap:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* the score in the middle keeps to its column on a narrow phone, whatever the names are */
 .duel .duel-head { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }

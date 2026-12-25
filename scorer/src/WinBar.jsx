@@ -1,4 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
+import { Percent } from 'lucide-react';
 import * as E from './engine';
 import { useDialog } from './Dialog';
 import { t } from './i18n';
@@ -55,7 +56,7 @@ export function WinBarRow({ config }) {
   if ((config?.inningsPerSide || 1) !== 1 || !config?.overs) return null;
   return (
     <button type="button" className="sc-pick vb-row" role="switch" aria-checked={on} onClick={() => setWinBarWanted(!on)}>
-      <span className="vb-row-name"><span>{t('k_sc_wp_setting')}</span></span>
+      <span className="vb-row-name"><Percent size={17} aria-hidden="true" /><span>{t('k_sc_wp_setting')}</span></span>
       <span className={`sx-switch ${on ? 'on' : ''}`}>{t(on ? 'k_sc_on' : 'k_sc_off')}</span>
     </button>
   );

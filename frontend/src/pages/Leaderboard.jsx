@@ -4,6 +4,7 @@ import { Swords, ArrowRight, Trophy, Target, Zap, ShieldHalf, Star, Crown, Circl
 import { api, cached } from '../api';
 import { SkeletonRows, EmptyState } from '../components/Feedback';
 import { PlayerAvatar } from '../components/PlayerCard';
+import StatNumber from '../components/StatNumber';
 import { reducedMotion } from '../motion';
 import { t, formatDate } from '../i18n';
 import './leaderboard.css';
@@ -37,15 +38,19 @@ function Podium({ rows, value, label }) {
   const order = [rows[1], rows[0], rows[2]];
   return (
     <div className="podium">
+      <span className="podium-lights" aria-hidden="true" />
       {order.map((r, k) => {
         if (!r) return <div key={k} className="podium-spot empty" />;
         const place = k === 1 ? 1 : k === 0 ? 2 : 3;
         return (
           <Link key={r.id} to={`/players/${r.id}`} className={`podium-spot p${place}`} style={{ '--k': k }}>
-            <span className={`lb-rank r${place}`}>{place}</span>
-            <PlayerAvatar player={withPhoto(r)} className="podium-avatar" size={200} />
+            <span className="podium-photo">
+              {place === 1 && <Crown className="podium-crown" size={22} aria-hidden="true" />}
+              <PlayerAvatar player={withPhoto(r)} className="podium-avatar" size={200} />
+              <span className={`lb-rank r${place}`}>{place}</span>
+            </span>
             <strong>{r.name}</strong>
-            <span className="podium-value">{value(r)}</span>
+            <span className="podium-value"><StatNumber value={value(r)} /></span>
             <span className="podium-label">{label}</span>
             <span className="podium-block" aria-hidden="true" />
           </Link>
@@ -174,7 +179,7 @@ export default function Leaderboard() {
       ) : (
         <>
         <Podium key={`${tab}${qs}`} rows={rows} value={active.main[1]} label={t(active.main[0])} />
-        <div className="card">
+        <div className="card lb-card">
           <table className="lb-table">
             <thead>
               <tr>
@@ -193,7 +198,7 @@ export default function Leaderboard() {
                   <tr key={`${tab}${qs}-${r.id}`} ref={me ? mine : undefined} data-reveal className={`lb-row ${rank <= 3 ? 'lb-top' : ''} ${me ? 'lb-me' : ''}`}>
                     <td><span className={`lb-rank r${rank}`}>{rank}</span></td>
                     <td><Link to={`/players/${r.id}`} aria-current={me ? 'true' : undefined}>{r.name}</Link></td>
-                    <td><span className="lb-num" dir="ltr">{active.main[1](r)}</span></td>
+                    <td className="lb-main"><span className="lb-num" dir="ltr">{active.main[1](r)}</span></td>
                     {active.cols.map(([label, cell]) => <td key={label}>{cell(r)}</td>)}
                     {active.match && (
                       <td>

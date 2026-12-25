@@ -9,6 +9,7 @@ import PowerCard from '../components/PowerCard';
 import { useClub, clubName } from '../club';
 import { SkeletonStage, EmptyState } from '../components/Feedback';
 import { t, tx } from '../i18n';
+import './playerprofile.css';
 
 export default function PlayerProfile() {
   const { id } = useParams();
@@ -27,18 +28,18 @@ export default function PlayerProfile() {
   return (
     <div className="container section">
       <PlayerStage player={player} />
-      <div className="share-row">
+      <div className="share-row pp-actions">
         <ShareButton fileName={`player-${player.id}.png`}
           card={() => ({ kind: 'player', player, clubName: clubName(club) })}
           text={() => t('k_sh_player_text', { name: player.name, team: clubName(club) })} />
-        <Link to={`/leaderboard?player=${player.id}`} className="section-link"><Trophy size={15} aria-hidden="true" /> {t('k_lb_see_rank')} <ArrowRight size={15} aria-hidden="true" /></Link>
-        <Link to={`/compare?a=${player.id}`} className="section-link"><Swords size={15} aria-hidden="true" /> {t('k_cmp_with')} <ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link to={`/leaderboard?player=${player.id}`} className="section-link pp-action"><Trophy size={15} aria-hidden="true" /> {t('k_lb_see_rank')} <ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link to={`/compare?a=${player.id}`} className="section-link pp-action"><Swords size={15} aria-hidden="true" /> {t('k_cmp_with')} <ArrowRight size={15} aria-hidden="true" /></Link>
       </div>
 
       <PowerCard player={player} clubName={clubName(club)} />
 
       <h2 data-reveal>{t('k_career_batting')}</h2>
-      <div className="card" style={{ padding: 20, marginBottom: 32 }}>
+      <div className="card career-card">
         <table className="career-table">
           <thead>
             <tr><th>{t('k_innings')}</th><th>{t('k_runs')}</th><th>{t('k_highest')}</th><th>{t('k_average')}</th><th>{t('k_strike_rate')}</th><th>{t('k_fours')}</th><th>{t('k_sixes')}</th></tr>
@@ -46,7 +47,7 @@ export default function PlayerProfile() {
           <tbody>
             <tr>
               <td data-label={t('k_innings')}>{player.career.batting.innings}</td>
-              <td data-label={t('k_runs')}>{player.career.batting.runs}</td>
+              <td className="key" data-label={t('k_runs')}>{player.career.batting.runs}</td>
               <td data-label={t('k_highest')}>{player.career.batting.highestScore}</td>
               <td data-label={t('k_average')}>{tx(player.career.batting.average)}</td>
               <td data-label={t('k_strike_rate')}>{player.career.batting.strikeRate}</td>
@@ -58,7 +59,7 @@ export default function PlayerProfile() {
       </div>
 
       <h2 data-reveal>{t('k_career_bowling')}</h2>
-      <div className="card" style={{ padding: 20 }}>
+      <div className="card career-card">
         <table className="career-table">
           <thead>
             <tr><th>{t('k_innings')}</th><th>{t('k_overs')}</th><th>{t('k_wickets')}</th><th>{t('k_average')}</th><th>{t('k_economy')}</th><th>{t('k_maidens')}</th></tr>
@@ -67,7 +68,7 @@ export default function PlayerProfile() {
             <tr>
               <td data-label={t('k_innings')}>{player.career.bowling.innings}</td>
               <td data-label={t('k_overs')}>{player.career.bowling.overs}</td>
-              <td data-label={t('k_wickets')}>{player.career.bowling.wickets}</td>
+              <td className="key" data-label={t('k_wickets')}>{player.career.bowling.wickets}</td>
               <td data-label={t('k_average')}>{tx(player.career.bowling.average)}</td>
               <td data-label={t('k_economy')}>{player.career.bowling.economy}</td>
               <td data-label={t('k_maidens')}>{player.career.bowling.maidens}</td>

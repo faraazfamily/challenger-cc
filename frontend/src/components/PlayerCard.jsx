@@ -4,6 +4,7 @@ import { assetUrl } from '../api';
 import { t, tx } from '../i18n';
 import { BadgePill } from './Medal';
 import RatingBadge from './RatingBadge';
+import './playercard.css';
 
 export function hasPhoto(url) {
   return !!url && url !== 'null' && url !== 'undefined';
@@ -50,10 +51,10 @@ export default function PlayerCard({ player }) {
       {player.jersey_number ? <div className="jersey-badge pc-jersey">{player.jersey_number}</div> : null}
       <h3>{player.name}</h3>
       <span className="role-tag">{tx(player.role)}</span>
-      <div>
+      <div className="pc-flags">
         {player.is_captain && <span className="captain-badge">★ {t('k_captain')}</span>}
-        {player.is_vice_captain && <span className="captain-badge">{t('k_vice_captain')}</span>}
-        {player.is_wicketkeeper && <span className="captain-badge">{t('k_wicketkeeper')}</span>}
+        {player.is_vice_captain && <span className="captain-badge vc">{t('k_vice_captain')}</span>}
+        {player.is_wicketkeeper && <span className="captain-badge wk">{t('k_wicketkeeper')}</span>}
       </div>
       <BadgePill player={player} />
       <RatingBadge rating={player.rating} />
