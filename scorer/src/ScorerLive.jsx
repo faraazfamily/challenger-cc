@@ -230,7 +230,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
     setError('');
     pushWith([[fieldTeam, pick]], (pid) => ({ t: 'bowler', pid }));
   }
-  const openMore = () => { setMore({ view: 'menu', pen: 5, rt: sum.target ?? '', ro: sum.limit ?? '', note: '', rtTyped: false }); setModal('more'); };
+  const openMore = () => { setMore({ view: 'menu', pen: 5, rt: sum.target ?? '', ro: sum.limit ?? '', note: '', rtTyped: !!match.innings[last]?.revised?.target }); setModal('more'); };
   // ---- rain: fewer overs (first innings: both innings; chase: with a target suggested by run rate)
   const bpo = cfg.ballsPerOver || 6;
   const rainMin = Math.max(1, Math.ceil(sum.legal / bpo));

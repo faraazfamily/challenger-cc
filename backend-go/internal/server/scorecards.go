@@ -529,6 +529,15 @@ func (s *Server) rereadOne(matchID int, rawText string, squadNames []string, idB
 	}
 	defer tx.Rollback()
 
+	// corrected by hand in the match editor: the admin's version stands
+	var edited bool
+	if err := tx.QueryRow(`SELECT fn_match_edited($1)`, matchID).Scan(&edited); err != nil {
+		return false, false, date, err
+	}
+	if edited {
+		return false, true, "", nil
+	}
+
 	oldBat, oldBowl, err := savedStatRows(tx, matchID)
 	if err != nil {
 		return false, false, date, err

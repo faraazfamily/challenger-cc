@@ -285,7 +285,12 @@ LANGUAGE plpgsql AS $$
 BEGIN
     UPDATE matches SET tournament_id = p_tournament_id, opponent = p_opponent, match_date = p_match_date, venue = p_venue,
         our_score = p_our_score, opponent_score = p_opponent_score, result = p_result,
-        result_note = p_result_note, match_time = p_match_time WHERE id = p_id;
+        result_note = p_result_note, match_time = p_match_time,
+        -- linking a tournament is not a correction of what the scorecard says
+        edited_at = CASE WHEN (match_date, COALESCE(venue, ''), result, COALESCE(result_note, ''), COALESCE(our_score, ''), COALESCE(opponent_score, ''))
+            IS DISTINCT FROM (p_match_date, COALESCE(p_venue, ''), p_result, COALESCE(p_result_note, ''), COALESCE(p_our_score, ''), COALESCE(p_opponent_score, ''))
+            THEN NOW() ELSE edited_at END
+    WHERE id = p_id;
     GET DIAGNOSTICS p_affected = ROW_COUNT;
 END $$;
 
@@ -393,9 +398,16 @@ BEGIN
     GET DIAGNOSTICS p_affected = ROW_COUNT;
 END $$;
 
+CREATE OR REPLACE FUNCTION fn_match_edited(p_id INT)
+RETURNS BOOLEAN LANGUAGE sql STABLE AS $$
+    SELECT EXISTS (SELECT 1 FROM matches WHERE id = p_id AND edited_at IS NOT NULL)
+$$;
+
+-- Called when an admin saves a match's stats by hand.
 CREATE OR REPLACE PROCEDURE sp_scorecard_mark_reviewed(p_match_id INT)
 LANGUAGE plpgsql AS $$
 BEGIN
+    UPDATE matches SET edited_at = NOW() WHERE id = p_match_id;
     UPDATE scorecards SET is_reviewed = true WHERE match_id = p_match_id;
 END $$;
 
@@ -449,7 +461,8 @@ RETURNS TABLE(id INT, name TEXT, runs INT, wickets INT, sixes INT, prev_runs INT
 LANGUAGE sql STABLE AS $$
     WITH counted AS (
         SELECT m.id, ROW_NUMBER() OVER (ORDER BY m.match_date DESC, m.id DESC) <= 2 AS latest
-        FROM matches m WHERE m.in_records AND m.result IS DISTINCT FROM 'Upcoming'),
+        FROM matches m WHERE m.in_records AND m.result IS DISTINCT FROM 'Upcoming'
+          AND (EXISTS (SELECT 1 FROM batting_stats s WHERE s.match_id = m.id) OR EXISTS (SELECT 1 FROM bowling_stats s WHERE s.match_id = m.id))),
     bat AS (SELECT bs.player_id, SUM(bs.runs)::int AS runs, SUM(bs.sixes)::int AS sixes,
                    COALESCE(SUM(bs.runs) FILTER (WHERE NOT c.latest), 0)::int AS prev_runs,
                    COALESCE(SUM(bs.sixes) FILTER (WHERE NOT c.latest), 0)::int AS prev_sixes

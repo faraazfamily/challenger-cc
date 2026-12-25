@@ -164,6 +164,8 @@ CREATE TABLE IF NOT EXISTS club_settings (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+-- Set when an admin corrects a match by hand; re-reading old scorecards then leaves it alone.
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS edited_at TIMESTAMP;
 -- Short notices for the top of the home page, shown up to and including ends_on.
 CREATE TABLE IF NOT EXISTS club_notices (
     id SERIAL PRIMARY KEY,

@@ -28,7 +28,7 @@ func main() {
 	db.Connect(dsn)
 	defer db.Pool.Close()
 
-	tables := []string{"team_info", "players", "tournaments", "matches", "scorecards", "batting_stats", "bowling_stats", "scorer_matches", "translations"}
+	tables := []string{"team_info", "players", "tournaments", "matches", "scorecards", "batting_stats", "bowling_stats", "scorer_matches", "translations", "club_settings", "club_notices", "club_sponsors"}
 
 	if err := os.MkdirAll("backups", 0o755); err != nil {
 		log.Fatalf("cannot create backups folder: %v", err)
