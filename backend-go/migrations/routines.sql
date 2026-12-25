@@ -811,3 +811,216 @@ BEGIN
     GET DIAGNOSTICS p_affected = ROW_COUNT;
     CALL sp_club_file_delete(v_old);
 END $$;
+
+-- ===== Who is coming? (availability.go) =====
+-- What the availability rules need to know about a match. No row: there is no such match.
+CREATE OR REPLACE FUNCTION fn_av_match(p_match_id INT)
+RETURNS TABLE(result TEXT, match_date DATE) LANGUAGE sql STABLE AS $$
+    SELECT m.result::text, m.match_date FROM matches m WHERE m.id = p_match_id
+$$;
+
+-- The whole squad with each player's answer for one match ('' = no answer yet).
+-- Those who answered come first, in the order they answered.
+CREATE OR REPLACE FUNCTION fn_av_list(p_match_id INT)
+RETURNS TABLE(player_id INT, name TEXT, photo_url TEXT, status TEXT) LANGUAGE sql STABLE AS $$
+    SELECT p.id, p.name::text, p.photo_url::text, COALESCE(a.status, '')
+    FROM players p LEFT JOIN match_availability a ON a.player_id = p.id AND a.match_id = p_match_id
+    ORDER BY a.updated_at NULLS LAST, p.name, p.id
+$$;
+
+-- Counts for every fixture still to be played, and the size of the squad.
+CREATE OR REPLACE FUNCTION fn_av_summary()
+RETURNS TABLE(match_id INT, n_in INT, n_maybe INT, n_out INT, squad INT) LANGUAGE sql STABLE AS $$
+    SELECT m.id,
+           (COUNT(*) FILTER (WHERE a.status = 'in'))::int,
+           (COUNT(*) FILTER (WHERE a.status = 'maybe'))::int,
+           (COUNT(*) FILTER (WHERE a.status = 'out'))::int,
+           (SELECT COUNT(*) FROM players)::int
+    FROM matches m LEFT JOIN match_availability a ON a.match_id = m.id
+    WHERE m.result = 'Upcoming'
+    GROUP BY m.id ORDER BY m.id
+$$;
+
+-- Saves one answer. Nothing is saved (p_affected = 0) unless the match is still 'Upcoming', the
+-- player is on the squad and the status is one of the three words. Tapping the same answer again
+-- keeps the player's place in the list. Answers of matches played since are cleared out here.
+CREATE OR REPLACE PROCEDURE sp_av_set(p_match_id INT, p_player_id INT, p_status TEXT, INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    DELETE FROM match_availability a USING matches m
+    WHERE m.id = a.match_id AND m.result IS DISTINCT FROM 'Upcoming';
+
+    INSERT INTO match_availability AS cur (match_id, player_id, status, updated_at)
+    SELECT m.id, p.id, p_status, NOW() FROM matches m, players p
+    WHERE m.id = p_match_id AND m.result = 'Upcoming' AND p.id = p_player_id AND p_status IN ('in', 'maybe', 'out')
+    ON CONFLICT (match_id, player_id) DO UPDATE
+        SET updated_at = CASE WHEN cur.status = EXCLUDED.status THEN cur.updated_at ELSE EXCLUDED.updated_at END,
+            status = EXCLUDED.status;
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+END $$;
+
+-- Takes one answer away again (the admin's "clear").
+CREATE OR REPLACE PROCEDURE sp_av_clear(p_match_id INT, p_player_id INT, INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    DELETE FROM match_availability WHERE match_id = p_match_id AND player_id = p_player_id;
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+END $$;
+
+-- ===================================================================== power cards, awards
+-- Career numbers for the player ratings (ratings.go holds the formula): one row per player,
+-- everybody when p_id is 0 or NULL. Counted matches only; bowling is totalled in balls.
+-- scores20 = innings of 20 runs or more. highest / best_* = best single innings (a not-out
+-- beats the same score out; most wickets, then fewest runs).
+CREATE OR REPLACE FUNCTION fn_rating_inputs(p_id INT)
+RETURNS TABLE(id INT, name TEXT, photo_url TEXT, role TEXT, matches INT,
+              bat_innings INT, outs INT, runs INT, balls INT, fours INT, sixes INT, scores20 INT,
+              bowl_innings INT, bowl_balls INT, runs_conceded INT, wickets INT, maidens INT,
+              highest INT, highest_not_out BOOLEAN, best_wickets INT, best_conceded INT, best_balls INT)
+LANGUAGE sql STABLE AS $$
+    WITH counted AS (SELECT c.id FROM fn_counted_matches(0, 0) c),
+    bat AS (SELECT bs.player_id, COUNT(*)::int AS innings, (COUNT(*) FILTER (WHERE bs.is_out))::int AS outs,
+                   COALESCE(SUM(bs.runs), 0)::int AS runs, COALESCE(SUM(bs.balls_faced), 0)::int AS balls,
+                   COALESCE(SUM(bs.fours), 0)::int AS fours, COALESCE(SUM(bs.sixes), 0)::int AS sixes,
+                   (COUNT(*) FILTER (WHERE bs.runs >= 20))::int AS scores20
+            FROM batting_stats bs WHERE bs.match_id IN (SELECT c.id FROM counted c) GROUP BY bs.player_id),
+    top AS (SELECT DISTINCT ON (bs.player_id) bs.player_id, COALESCE(bs.runs, 0) AS runs, NOT COALESCE(bs.is_out, true) AS not_out
+            FROM batting_stats bs WHERE bs.match_id IN (SELECT c.id FROM counted c)
+            ORDER BY bs.player_id, COALESCE(bs.runs, 0) DESC, COALESCE(bs.is_out, true) ASC),
+    bowl AS (SELECT bw.player_id, COUNT(*)::int AS innings, COALESCE(SUM(fn_overs_balls(bw.overs)), 0)::int AS balls,
+                    COALESCE(SUM(bw.runs_conceded), 0)::int AS runs_conceded, COALESCE(SUM(bw.wickets), 0)::int AS wickets,
+                    COALESCE(SUM(bw.maidens), 0)::int AS maidens
+             FROM bowling_stats bw WHERE bw.match_id IN (SELECT c.id FROM counted c) GROUP BY bw.player_id),
+    spell AS (SELECT DISTINCT ON (bw.player_id) bw.player_id, COALESCE(bw.wickets, 0) AS wickets, COALESCE(bw.runs_conceded, 0) AS runs_conceded,
+                     fn_overs_balls(bw.overs) AS balls
+              FROM bowling_stats bw WHERE bw.match_id IN (SELECT c.id FROM counted c)
+              ORDER BY bw.player_id, COALESCE(bw.wickets, 0) DESC, COALESCE(bw.runs_conceded, 0) ASC, fn_overs_balls(bw.overs) ASC),
+    played AS (SELECT u.player_id, COUNT(DISTINCT u.match_id)::int AS matches
+               FROM (SELECT bs.player_id, bs.match_id FROM batting_stats bs UNION ALL SELECT bw.player_id, bw.match_id FROM bowling_stats bw) u
+               WHERE u.match_id IN (SELECT c.id FROM counted c) GROUP BY u.player_id)
+    SELECT p.id, p.name::text, p.photo_url::text, p.role::text, COALESCE(played.matches, 0),
+           COALESCE(bat.innings, 0), COALESCE(bat.outs, 0), COALESCE(bat.runs, 0), COALESCE(bat.balls, 0),
+           COALESCE(bat.fours, 0), COALESCE(bat.sixes, 0), COALESCE(bat.scores20, 0),
+           COALESCE(bowl.innings, 0), COALESCE(bowl.balls, 0), COALESCE(bowl.runs_conceded, 0), COALESCE(bowl.wickets, 0), COALESCE(bowl.maidens, 0),
+           COALESCE(top.runs, 0)::int, COALESCE(top.not_out, false),
+           COALESCE(spell.wickets, 0)::int, COALESCE(spell.runs_conceded, 0)::int, COALESCE(spell.balls, 0)::int
+    FROM players p
+    LEFT JOIN bat ON bat.player_id = p.id
+    LEFT JOIN top ON top.player_id = p.id
+    LEFT JOIN bowl ON bowl.player_id = p.id
+    LEFT JOIN spell ON spell.player_id = p.id
+    LEFT JOIN played ON played.player_id = p.id
+    WHERE COALESCE(p_id, 0) = 0 OR p.id = p_id
+    ORDER BY p.name, p.id
+$$;
+
+-- Season awards: how many times each player was Player of the Match in the counted matches of
+-- a year (0 or NULL = all time). The winner of a match is the first row of fn_match_points,
+-- the same automatic rule the match page uses; a match where nobody scored a point has none.
+CREATE OR REPLACE FUNCTION fn_potm_counts(p_year INT)
+RETURNS TABLE(id INT, name TEXT, photo_url TEXT, awards INT) LANGUAGE sql STABLE AS $$
+    SELECT s.player_id, s.name, s.photo_url, COUNT(*)::int
+    FROM fn_counted_matches(0, p_year) c
+    CROSS JOIN LATERAL (SELECT mp.player_id, mp.name, mp.photo_url, mp.bat_points + mp.bowl_points AS pts
+                        FROM fn_match_points(c.id) mp LIMIT 1) s
+    WHERE s.pts > 0
+    GROUP BY s.player_id, s.name, s.photo_url
+    ORDER BY 4 DESC, s.name
+$$;
+
+-- ===== Live score link (internal/server/live.go) =====
+-- The bcrypt hash of the live scoring code; NULL when live scoring is off.
+CREATE OR REPLACE FUNCTION fn_live_code_hash()
+RETURNS TEXT LANGUAGE sql STABLE AS $$
+    SELECT (SELECT s.code_hash FROM live_settings s WHERE s.id = 1)
+$$;
+
+-- p_hash NULL switches live scoring off and ends every match that is live.
+CREATE OR REPLACE PROCEDURE sp_live_code_set(p_hash TEXT)
+LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO live_settings (id, code_hash, updated_at) VALUES (1, p_hash, NOW())
+    ON CONFLICT (id) DO UPDATE SET code_hash = EXCLUDED.code_hash, updated_at = NOW();
+    -- A new code (or none) also ends every match and throws its token away: whoever started a
+    -- match with the old code cannot push to it again.
+    UPDATE live_feeds SET rev = rev + CASE WHEN ended THEN 0 ELSE 1 END,
+        ended_at = COALESCE(ended_at, NOW()), ended = TRUE, token_hash = '';
+END $$;
+
+CREATE OR REPLACE FUNCTION fn_live_feed(p_id INT)
+RETURNS TABLE(id INT, token_hash TEXT, title TEXT, team_a TEXT, team_b TEXT, snapshot TEXT, ended BOOLEAN, rev INT,
+              created_at TIMESTAMPTZ, pushed_at TIMESTAMPTZ, ended_at TIMESTAMPTZ) LANGUAGE sql STABLE AS $$
+    SELECT f.id, f.token_hash, f.title, f.team_a, f.team_b, f.snapshot::text, f.ended, f.rev, f.created_at, f.pushed_at, f.ended_at
+    FROM live_feeds f WHERE f.id = p_id
+$$;
+
+-- p_live_after given: only the matches live now (not ended, pushed since then).
+-- NULL: every stored match, newest first (admin).
+CREATE OR REPLACE FUNCTION fn_live_feeds(p_live_after TIMESTAMPTZ)
+RETURNS TABLE(id INT, token_hash TEXT, title TEXT, team_a TEXT, team_b TEXT, snapshot TEXT, ended BOOLEAN, rev INT,
+              created_at TIMESTAMPTZ, pushed_at TIMESTAMPTZ, ended_at TIMESTAMPTZ) LANGUAGE sql STABLE AS $$
+    SELECT f.id, ''::text, f.title, f.team_a, f.team_b, f.snapshot::text, f.ended, f.rev, f.created_at, f.pushed_at, f.ended_at
+    FROM live_feeds f
+    WHERE p_live_after IS NULL OR (NOT f.ended AND f.pushed_at >= p_live_after)
+    ORDER BY f.pushed_at DESC, f.id DESC LIMIT 50
+$$;
+
+-- Starts a live match. Matches older than p_delete_before are cleared out here (no background
+-- job). p_id comes back 0 when p_max matches are already live.
+CREATE OR REPLACE PROCEDURE sp_live_create(p_token_hash TEXT, p_title TEXT, p_team_a TEXT, p_team_b TEXT, p_max INT,
+                                           p_live_after TIMESTAMPTZ, p_delete_before TIMESTAMPTZ, INOUT p_id INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    LOCK TABLE live_feeds IN SHARE ROW EXCLUSIVE MODE;
+    DELETE FROM live_feeds WHERE pushed_at < p_delete_before;
+    IF (SELECT COUNT(*) FROM live_feeds WHERE NOT ended AND pushed_at >= p_live_after) >= p_max THEN
+        p_id := 0;
+        RETURN;
+    END IF;
+    INSERT INTO live_feeds (token_hash, title, team_a, team_b) VALUES (p_token_hash, p_title, p_team_a, p_team_b)
+    RETURNING id INTO p_id;
+END $$;
+
+-- Stores a new snapshot. p_result: 1 stored; 0 no such match or wrong token; 2 too late (no push
+-- since p_live_after, or live scoring is switched off); 3 it had ended and p_max others are live.
+-- A push to a match that ended a short while ago opens it again (the scorer undid the last ball).
+CREATE OR REPLACE PROCEDURE sp_live_push(p_id INT, p_token_hash TEXT, p_snapshot TEXT, p_title TEXT, p_team_a TEXT, p_team_b TEXT,
+                                         p_max INT, p_live_after TIMESTAMPTZ, INOUT p_result INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+DECLARE v_ended BOOLEAN; v_pushed TIMESTAMPTZ;
+BEGIN
+    SELECT f.ended, f.pushed_at INTO v_ended, v_pushed FROM live_feeds f
+    WHERE f.id = p_id AND f.token_hash = p_token_hash FOR UPDATE;
+    IF NOT FOUND THEN
+        p_result := 0;
+        RETURN;
+    END IF;
+    IF v_pushed < p_live_after OR (SELECT s.code_hash FROM live_settings s WHERE s.id = 1) IS NULL THEN
+        p_result := 2;
+        RETURN;
+    END IF;
+    IF v_ended AND (SELECT COUNT(*) FROM live_feeds f WHERE NOT f.ended AND f.pushed_at >= p_live_after) >= p_max THEN
+        p_result := 3;
+        RETURN;
+    END IF;
+    UPDATE live_feeds SET snapshot = p_snapshot::jsonb, title = p_title, team_a = p_team_a, team_b = p_team_b,
+           ended = FALSE, ended_at = NULL, pushed_at = NOW(), rev = rev + 1
+    WHERE id = p_id;
+    p_result := 1;
+END $$;
+
+-- Marks a live match finished. Asking twice is fine. p_affected 0: no such match or wrong token.
+CREATE OR REPLACE PROCEDURE sp_live_end(p_id INT, p_token_hash TEXT, INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE live_feeds SET rev = rev + CASE WHEN ended THEN 0 ELSE 1 END, ended_at = COALESCE(ended_at, NOW()), ended = TRUE
+    WHERE id = p_id AND token_hash = p_token_hash;
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+END $$;
+
+CREATE OR REPLACE PROCEDURE sp_live_delete(p_id INT, INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    DELETE FROM live_feeds WHERE id = p_id;
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+END $$;

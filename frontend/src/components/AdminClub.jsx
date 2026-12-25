@@ -5,6 +5,7 @@ import { api, assetUrl } from '../api';
 import { setClub, loadClub, localDay, noticeIsLive, CLUB_NAME } from '../club';
 import { SkeletonRows } from './Feedback';
 import { t, tx, formatDate } from '../i18n';
+import AdminLive from './AdminLive';
 import './club.css';
 
 // Admin > Club: the club's details, the notices at the top of the home page and the sponsors.
@@ -398,6 +399,7 @@ export default function AdminClub() {
       <Details club={club} failed={failed} onRetry={refresh} onSaved={saved} />
       <Notices onChanged={refresh} />
       {(club || !failed) && <Sponsors club={club} onChanged={refresh} />}
+      <AdminLive />
     </div>
   );
 }

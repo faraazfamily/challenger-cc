@@ -11,7 +11,7 @@ import './share.css';
 // Phones share the PNG with the text; browsers that cannot share files share text and link;
 // the rest copy the link. If the browser says the tap is too old by the time the picture is
 // ready (iPhone does this), the picture is kept and the button asks for one more tap.
-export default function ShareButton({ card, text, link, fileName = 'the-challengers.png', className = '' }) {
+export default function ShareButton({ card, text, link, fileName = 'the-challengers.png', className = '', label: idleLabel }) {
   const { toast } = useDialog();
   const [state, setState] = useState('idle'); // idle | busy | ready
   const kept = useRef(null); // { blob } waiting for the second tap
@@ -52,7 +52,7 @@ export default function ShareButton({ card, text, link, fileName = 'the-challeng
   }
 
   const Icon = state === 'busy' ? LoaderCircle : state === 'ready' ? Hand : Share2;
-  const label = state === 'busy' ? t('k_sh_making') : state === 'ready' ? t('k_sh_tap_again') : t('k_sh_share');
+  const label = state === 'busy' ? t('k_sh_making') : state === 'ready' ? t('k_sh_tap_again') : (idleLabel || t('k_sh_share'));
   return (
     <button type="button" className={`btn share-btn ${state} ${className}`} onClick={onClick} aria-busy={state === 'busy'}>
       <Icon size={17} aria-hidden="true" className={state === 'busy' ? 'share-spin' : ''} />

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api, cached } from '../api';
-import { UserX, Trophy, ArrowRight } from 'lucide-react';
+import { UserX, Trophy, ArrowRight, Swords } from 'lucide-react';
 import PlayerStage from '../components/PlayerStage';
 import PlayerLog from '../components/PlayerLog';
 import ShareButton from '../components/ShareButton';
+import PowerCard from '../components/PowerCard';
 import { useClub, clubName } from '../club';
 import { SkeletonStage, EmptyState } from '../components/Feedback';
 import { t, tx } from '../i18n';
@@ -31,7 +32,10 @@ export default function PlayerProfile() {
           card={() => ({ kind: 'player', player, clubName: clubName(club) })}
           text={() => t('k_sh_player_text', { name: player.name, team: clubName(club) })} />
         <Link to={`/leaderboard?player=${player.id}`} className="section-link"><Trophy size={15} aria-hidden="true" /> {t('k_lb_see_rank')} <ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link to={`/compare?a=${player.id}`} className="section-link"><Swords size={15} aria-hidden="true" /> {t('k_cmp_with')} <ArrowRight size={15} aria-hidden="true" /></Link>
       </div>
+
+      <PowerCard player={player} clubName={clubName(club)} />
 
       <h2 data-reveal>{t('k_career_batting')}</h2>
       <div className="card" style={{ padding: 20, marginBottom: 32 }}>

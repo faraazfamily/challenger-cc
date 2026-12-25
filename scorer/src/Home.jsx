@@ -11,6 +11,8 @@ import { SendPdfDialog, HandoverDialog, ClashDialog } from './SendDialogs';
 import { useInstall, installApp, keepStorage } from './safety';
 import { MAX_BACKUP_FILE } from './handover';
 import { rematchSeed } from './squad';
+import { liveRecord, dropLiveRecord, sendJob } from './live';
+import { StoryButton } from './ScoreTabs';
 
 const num = (v, d = 2) => (v === null || v === undefined ? '-' : v.toFixed(d));
 
@@ -40,6 +42,7 @@ function History({ items, archived, setArchived, onOpen, onArchive, onDelete, on
             <button className="btn btn-secondary btn-sm btn-icon" onClick={() => onPdf(h)}><Send size={14} aria-hidden="true" /> {t('k_sc_send_pdf')}</button>
             <button className="btn btn-secondary btn-sm btn-icon" onClick={() => onHandover(h)} title={t('k_sc_handover')}><Smartphone size={14} aria-hidden="true" /> {t('k_sc_handover_short')}</button>
             {h.done && <button className="btn btn-secondary btn-sm btn-icon" onClick={() => onAgain(h)}><Repeat size={14} aria-hidden="true" /> {t('k_sc_same_teams')}</button>}
+            {h.done && <StoryButton match={h.row.state} done />}
             <button className="btn btn-secondary btn-sm" onClick={() => onArchive(h, !archived)}>{t(archived ? 'k_sc_unarchive' : 'k_sc_archive')}</button>
             <button className="btn btn-danger btn-sm" onClick={() => onDelete(h)}>{t('k_sc_delete')}</button>
           </div>
@@ -192,6 +195,8 @@ export default function Home() {
 
   async function discard(h) {
     if (!await confirm({ title: t('k_sc_delete_q', { name: h.title }), message: t('k_sc_delete_msg'), confirmLabel: t('k_sc_delete'), danger: true })) return;
+    const liveRec = liveRecord(h.id); // a match that is live: end it on the website too
+    if (liveRec) { try { Promise.resolve(sendJob(liveRec, { stop: true }, true)).catch(() => {}); } catch { /* offline: it ends by itself */ } dropLiveRecord(h.id); }
     store.deleteMatch(h.id);
     setVersion((v) => v + 1);
     toast(t('k_sc_deleted_toast'), 'success');

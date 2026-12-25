@@ -3,6 +3,9 @@ import { summarize, tossText, inningsLabel, shareText, nextStep } from './engine
 import { t } from './i18n';
 import { SendPdfDialog } from './SendDialogs';
 import ResultCardDialog from './CardDialog';
+import Graphs from './Graphs';
+import { GraphTabs, StoryButton } from './ScoreTabs';
+import WagonSection from './WagonWheel';
 
 // Scoreboard: toss line, then one collapsible section per innings with
 // batting (dismissal under the name), extras, total, bowling, fall of wickets and partnerships.
@@ -79,6 +82,7 @@ function Innings({ match, i, open, onToggle }) {
               </tbody>
             </table>
           )}
+          <WagonSection match={match} i={i} />
         </>
       )}
     </div>
@@ -103,6 +107,7 @@ export default function ScorecardView({ match }) {
   const [note, setNote] = useState('');
   const [sendPdf, setSendPdf] = useState(false);
   const [card, setCard] = useState(false);
+  const [pane, setPane] = useState('card'); // 'card' | 'graphs'
   const finished = nextStep(match).kind === 'done';
   const toggle = (i) => setOpen((o) => { const n = new Set(o); if (n.has(i)) n.delete(i); else n.add(i); return n; });
 
@@ -114,12 +119,15 @@ export default function ScorecardView({ match }) {
           <button type="button" className="btn btn-secondary btn-sm" onClick={async () => setNote(await shareScorecard(match))}>{t('k_sc_share')}</button>
           <button type="button" className="btn btn-primary btn-sm" onClick={() => setSendPdf(true)}>{t('k_sc_send_pdf')}</button>
           {finished && <button type="button" className="btn btn-secondary btn-sm" onClick={() => setCard(true)}>{t('k_sc_card_share')}</button>}
+          <StoryButton match={match} />
         </div>
       </div>
       {card && <ResultCardDialog match={match} onClose={() => setCard(false)} />}
       {sendPdf && <SendPdfDialog match={match} onClose={() => setSendPdf(false)} />}
       {note && <div className="review-note">{note}</div>}
-      {match.innings.map((_, i) => (
+      <GraphTabs pane={pane} setPane={setPane} />
+      {pane === 'graphs' && <Graphs match={match} />}
+      {pane === 'card' && match.innings.map((_, i) => (
         <Innings key={i} match={match} i={i} open={open.has(i)} onToggle={() => toggle(i)} />
       ))}
     </div>

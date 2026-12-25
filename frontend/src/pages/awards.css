@@ -1,0 +1,121 @@
+/* Season awards / hall of fame: a wall of trophy cards. Each award has its own colour (--tone),
+   the winner's photo sits in a slowly turning ring, and light rays fan out behind it. */
+
+.aw-intro { margin: -8px 0 18px; max-width: 640px; color: #c9d3e8; line-height: 1.6; }
+.aw-years { margin-bottom: 22px; }
+.aw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 16px; }
+.aw-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 28px; margin: 34px 0 0; }
+
+.aw-card {
+  --tone: #f5b700; --tone-light: #ffe08a; --tone-ink: #3a2a00;
+  position: relative; isolation: isolate; overflow: hidden; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 12px; border-radius: 20px; color: #e7eef8;
+  border: 1px solid rgba(255,255,255,0.2); background: linear-gradient(165deg, rgba(30,42,74,0.96), rgba(14,16,24,0.97)); /* browsers without color-mix */
+  border: 1px solid color-mix(in srgb, var(--tone) 42%, transparent);
+  background: radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--tone) 22%, transparent), transparent 60%), linear-gradient(165deg, rgba(30,42,74,0.96), rgba(14,16,24,0.97));
+  box-shadow: 0 14px 34px rgba(0,0,0,0.3); transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.aw-card:hover { transform: translateY(-5px); border-color: color-mix(in srgb, var(--tone) 80%, transparent); box-shadow: 0 20px 42px rgba(0,0,0,0.4), 0 0 30px color-mix(in srgb, var(--tone) 22%, transparent); }
+.aw-card.tone-orange { --tone: #ff8a1f; --tone-light: #ffc48a; --tone-ink: #3d1c00; }
+.aw-card.tone-purple { --tone: #9b6bff; --tone-light: #d3bdff; --tone-ink: #1e0d4a; }
+.aw-card.tone-gold { --tone: #f5b700; --tone-light: #ffe08a; --tone-ink: #3a2a00; }
+.aw-card.tone-sky { --tone: #3bb6dc; --tone-light: #a6e9fb; --tone-ink: #06222c; }
+.aw-card.tone-green { --tone: #2fbf7a; --tone-light: #a4efca; --tone-ink: #052a18; }
+.aw-card.tone-red { --tone: #ef5a4c; --tone-light: #ffb3aa; --tone-ink: #3a0b06; }
+
+/* light rays turning slowly behind the winner */
+.aw-rays {
+  position: absolute; z-index: -1; top: -70px; inset-inline-start: 50%; width: 420px; height: 420px; margin-inline-start: -210px; pointer-events: none; opacity: 0.5;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tone) 16%, transparent) 0deg 9deg, transparent 9deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0, transparent 62%); mask-image: radial-gradient(circle, #000 0, transparent 62%);
+  animation: aw-turn 44s linear infinite;
+}
+@keyframes aw-turn { to { transform: rotate(360deg); } }
+/* a shine crossing each card, one after another */
+.aw-card::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 38%, color-mix(in srgb, var(--tone-light) 16%, transparent) 50%, transparent 62%) 160% 0 / 250% 100% no-repeat;
+  animation: aw-shine 6.5s ease-in-out calc(1.2s + var(--i, 0) * 320ms) infinite;
+}
+@keyframes aw-shine { 0% { background-position: 160% 0; } 40%, 100% { background-position: -60% 0; } }
+
+.aw-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.aw-icon {
+  flex: none; width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center;
+  color: var(--tone-ink); background: linear-gradient(135deg, var(--tone-light), var(--tone)); box-shadow: 0 0 16px color-mix(in srgb, var(--tone) 40%, transparent);
+  transition: transform 0.3s var(--ease-spring);
+}
+.aw-card:hover .aw-icon { transform: scale(1.12) rotate(-8deg); }
+.aw-title { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.section .aw-card h3 { margin: 0; padding: 0; border: none; font: 800 1.3rem/1.2 var(--font-display); letter-spacing: 0.5px; color: var(--tone-light); overflow-wrap: anywhere; }
+.aw-title span { font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: #9fb3cc; overflow-wrap: anywhere; }
+.aw-shared { flex: none; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--tone-ink); background: var(--tone-light); }
+
+.aw-hero { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.aw-hero-photo { position: relative; flex: none; display: flex; padding: 4px; border-radius: 50%; }
+.aw-hero-photo::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--tone-light), var(--tone), color-mix(in srgb, var(--tone) 30%, #12141c), var(--tone-light));
+  animation: aw-turn 7s linear infinite;
+}
+.aw-avatar, .aw-avatar.player-photo-placeholder {
+  position: relative; display: flex; width: 92px; height: 92px; margin: 0; border-radius: 50%; object-fit: cover; object-position: 50% 20%;
+  border: 3px solid #12141c; background: #12141c; font-size: 1.7rem; transition: transform 0.3s var(--ease-spring);
+}
+.aw-hero-photo:hover .aw-avatar { transform: scale(1.05); }
+.aw-avatar.sm, .aw-avatar.sm.player-photo-placeholder { flex: none; width: 44px; height: 44px; border: 2px solid var(--tone); font-size: 0.95rem; }
+.aw-avatar.xs, .aw-avatar.xs.player-photo-placeholder { flex: none; width: 30px; height: 30px; border: 2px solid rgba(255,255,255,0.3); font-size: 0.7rem; }
+.aw-hero-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+
+.aw-figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
+.aw-figure strong {
+  unicode-bidi: isolate; font: 800 3.1rem/1 var(--font-display); letter-spacing: 0.5px; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fff, var(--tone-light) 45%, var(--tone)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.aw-figure span { font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.6px; color: #9fb3cc; overflow-wrap: anywhere; }
+.aw-name { min-width: 0; font: 700 1.4rem/1.15 var(--font-display); letter-spacing: 0.3px; color: #fff; overflow-wrap: anywhere; transition: color 0.2s ease; }
+.aw-name:hover { color: var(--tone-light); }
+
+.aw-winners { list-style: none; display: grid; gap: 6px; margin: 0; padding: 0; }
+.aw-winners li { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; }
+.aw-who { min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 48px; padding-block: 2px; padding-inline: 2px 6px; border-radius: 12px; color: #fff; transition: background 0.2s ease; }
+.aw-who:hover { background: rgba(255,255,255,0.07); }
+.aw-who strong { min-width: 0; font: 700 1.2rem/1.15 var(--font-display); overflow-wrap: anywhere; }
+.aw-more { color: #9fb3cc; font-weight: 600; font-size: 0.8rem; }
+
+.aw-lines { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.aw-lines li { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.09); color: #b9c8db; font-size: 0.78rem; overflow-wrap: anywhere; }
+.aw-lines b { unicode-bidi: isolate; color: #fff; font-variant-numeric: tabular-nums; }
+.aw-lines .aw-min { background: none; border-style: dashed; color: #8fa3bb; }
+.aw-lines svg { flex: none; }
+
+.aw-match { min-width: 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 40px; color: var(--tone-light); font-weight: 600; font-size: 0.86rem; overflow-wrap: anywhere; }
+.aw-match:hover { color: #fff; }
+.aw-match small { display: inline-flex; align-items: center; gap: 4px; color: #9fb3cc; font-weight: 500; font-size: 0.74rem; }
+
+.aw-runner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); min-width: 0; }
+.aw-runner-label { font-weight: 700; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.6px; color: #8fa3bb; }
+.aw-runner-list { min-width: 0; flex: 1 1 160px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.aw-runner-who { min-width: 0; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; color: #d7e4f1; font-weight: 600; font-size: 0.88rem; }
+.aw-runner-who:hover { color: #fff; }
+.aw-runner-who span { min-width: 0; overflow-wrap: anywhere; }
+.aw-runner-who b { unicode-bidi: isolate; color: var(--tone-light); font-variant-numeric: tabular-nums; }
+
+/* entrance: the card rises (data-reveal), then the trophy pieces pop one after another */
+html.motion .aw-card.in .aw-icon { animation: pop-in 0.5s var(--ease-spring) calc(var(--rd, 0ms) + 100ms) backwards; }
+html.motion .aw-card.in .aw-hero-photo, html.motion .aw-card.in .aw-winners { animation: pop-in 0.6s var(--ease-spring) calc(var(--rd, 0ms) + 220ms) backwards; }
+html.motion .aw-card.in .aw-figure strong { animation: pop-in 0.6s var(--ease-spring) calc(var(--rd, 0ms) + 360ms) backwards; }
+html.motion .aw-card.in .aw-runner { animation: reveal-up 0.45s var(--ease-out) calc(var(--rd, 0ms) + 520ms) backwards; }
+
+@media (max-width: 720px) {
+  .aw-grid { gap: 12px; }
+  .aw-figure strong { font-size: 2.7rem; }
+}
+@media (max-width: 360px) {
+  .aw-card { padding: 14px 12px 10px; }
+  .aw-avatar, .aw-avatar.player-photo-placeholder { width: 76px; height: 76px; }
+  .aw-hero { gap: 10px; }
+  .aw-figure strong { font-size: 2.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw-rays, .aw-hero-photo::before, .aw-card::after { animation: none !important; }
+}

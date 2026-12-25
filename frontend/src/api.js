@@ -168,6 +168,22 @@ export const api = {
       body: JSON.stringify(payload),
     }).then(handle),
 
+  // Who is coming? (availability.js). The public answer needs no login; the admin one does.
+  getAvailabilitySummary: () => getCached('/api/availability'),
+  getAvailability: (matchId) => getWithRetry(`/api/matches/${matchId}/availability`).then(handle),
+  setAvailability: (matchId, playerId, status) =>
+    fetch(`${BASE}/api/matches/${matchId}/availability`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ player_id: playerId, status }),
+    }).then(handle),
+  adminSetAvailability: (matchId, playerId, status) =>
+    fetch(`${BASE}/api/matches/${matchId}/availability/admin`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ player_id: playerId, status }),
+    }).then(handle),
+
   // Scorecards
   importScorecard: (formData) =>
     fetch(`${BASE}/api/scorecards/upload`, { method: 'POST', headers: { ...authHeaders() }, body: formData }).then(handle),
@@ -176,11 +192,26 @@ export const api = {
   uploadScorecard: (matchId, formData) =>
     fetch(`${BASE}/api/scorecards/${matchId}/upload`, { method: 'POST', headers: { ...authHeaders() }, body: formData }).then(handle),
 
+  // Live score link (pages/Live.jsx polls it: never cached, never retried here)
+  getLiveMatches: () => fetch(`${BASE}/api/live`, { cache: 'no-store' }).then(handle),
+  getLiveMatch: (id, rev) => fetch(`${BASE}/api/live/${id}${rev ? `?rev=${rev}` : ''}`, { cache: 'no-store' }),
+  getLiveAdmin: () => fetch(`${BASE}/api/live-admin`, { headers: authHeaders(), cache: 'no-store' }).then(handle),
+  setLiveCode: (code) =>
+    fetch(`${BASE}/api/live-admin/code`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ code }),
+    }).then(handle),
+  deleteLiveMatch: (id) =>
+    fetch(`${BASE}/api/live/${id}`, { method: 'DELETE', headers: { ...authHeaders() } }).then(handle),
+
   // Stats
   // query: '' or '?tournament=1&year=2026&player=4' (see pages/Leaderboard.jsx)
   getLeaderboard: (query = '') => getCached(`/api/stats/leaderboard${query}`),
   getMvp: (query = '') => getCached(`/api/stats/mvp${query}`),
   getRecords: () => getCached('/api/stats/records'),
+  getRatings: () => getCached('/api/stats/ratings'),
+  getAwards: (year = '') => getCached(`/api/stats/awards${year ? `?year=${year}` : ''}`),
   getTeamRecord: () => getCached('/api/stats/team-record'),
   getMilestones: () => getCached('/api/stats/milestones'),
 };

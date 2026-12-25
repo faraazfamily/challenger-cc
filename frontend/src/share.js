@@ -1,5 +1,6 @@
 import { assetUrl } from './api';
 import { t, tx, formatDate } from './i18n';
+import { drawPower } from './sharePower';
 
 // Share cards: a 1080 x 1350 picture (the size WhatsApp and Instagram show without cropping)
 // drawn on a canvas in the club's colours, for a player, a match or the record book.
@@ -312,7 +313,7 @@ function drawRecords(k, ctx, { rows, clubName }, crest) {
   k.footer();
 }
 
-const DRAW = { player: drawPlayer, match: drawMatch, records: drawRecords };
+const DRAW = { player: drawPlayer, match: drawMatch, records: drawRecords, power: drawPower };
 
 // Every word that will be drawn, so the right font files are loaded for those letters.
 function sampleText(card) {
@@ -339,7 +340,7 @@ function toBlob(canvas) {
 export async function renderCard(card) {
   const draw = DRAW[card.kind];
   if (!draw) throw new Error('unknown card');
-  const photoUrl = card.kind === 'player' && hasText(card.player.photo_url) ? assetUrl(card.player.photo_url, 800) : null;
+  const photoUrl = (card.kind === 'player' || card.kind === 'power') && hasText(card.player.photo_url) ? assetUrl(card.player.photo_url, 800) : null;
   const [fonts, crest, photo] = await Promise.all([
     pageFonts(sampleText(card)),
     loadImage('/crest.webp', false),

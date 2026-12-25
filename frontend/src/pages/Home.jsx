@@ -7,6 +7,7 @@ import NextMatch from '../components/NextMatch';
 import MilestoneWatch from '../components/MilestoneWatch';
 import LastMatchStar from '../components/MatchStar';
 import { NoticeStrip, ClubContact, SponsorStrip } from '../components/ClubStrips';
+import LiveStrip from '../components/LiveStrip';
 import { SkeletonCards, EmptyState } from '../components/Feedback';
 import { CountUp } from '../motion';
 import { t, tx, formatDate } from '../i18n';
@@ -38,6 +39,7 @@ export default function Home() {
 
   return (
     <div>
+      <LiveStrip />
       <NoticeStrip />
       <div className="hero">
         <div className="container">

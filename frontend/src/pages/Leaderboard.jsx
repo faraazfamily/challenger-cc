@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Trophy, Target, Zap, ShieldHalf, Star, Crown, CircleDot, Scale, Flame, ChevronsRight, Info, CalendarRange } from 'lucide-react';
+import { Swords, ArrowRight, Trophy, Target, Zap, ShieldHalf, Star, Crown, CircleDot, Scale, Flame, ChevronsRight, Info, CalendarRange } from 'lucide-react';
 import { api, cached } from '../api';
 import { SkeletonRows, EmptyState } from '../components/Feedback';
 import { PlayerAvatar } from '../components/PlayerCard';
@@ -213,6 +213,7 @@ export default function Leaderboard() {
       )}
       {!loading && rows.length > 0 && rule && <p className="lb-note" data-reveal><Info size={15} aria-hidden="true" /><span>{rule}</span></p>}
       {!loading && tab === 'mvp' && <PointsHelp />}
+      <p className="cmp-cta"><Link to={player ? `/compare?a=${player}` : '/compare'} className="section-link"><Swords size={15} aria-hidden="true" /> {t('k_cmp_two')} <ArrowRight size={15} aria-hidden="true" /></Link></p>
     </div>
   );
 }

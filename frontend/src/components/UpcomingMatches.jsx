@@ -2,6 +2,7 @@ import { CalendarDays, Clock, MapPin, Trophy } from 'lucide-react';
 import { daysAway, formatDay, formatTime } from '../fixtures';
 import { FixtureChip, WhatsAppIcon, shareLink, useNow } from './NextMatch';
 import { t } from '../i18n';
+import AvailabilityButton from './Availability';
 import './fixtures.css';
 
 // Matches page: the fixtures still to be played, soonest first, above the results.
@@ -27,6 +28,7 @@ export default function UpcomingMatches({ fixtures, teamName = 'The Challengers'
               {m.match_time && <span><Clock size={14} aria-hidden="true" />{formatTime(m.match_time)}</span>}
               <span><MapPin size={14} aria-hidden="true" />{m.venue || t('k_venue_tbd')}</span>
             </div>
+            <AvailabilityButton match={m} now={now} />
             <a className="fx-share" href={shareLink(m, teamName)} target="_blank" rel="noopener noreferrer" aria-label={t('k_fx_share_btn')}>
               <WhatsAppIcon size={17} /> {t('k_fx_share_short')}
             </a>

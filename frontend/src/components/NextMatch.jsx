@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CalendarDays, Clock, MapPin, MessageCircle, Trophy } from 'lucide-react';
 import { fixtureState, nextFixture, formatDay, formatTime } from '../fixtures';
 import { t } from '../i18n';
+import AvailabilityButton from './Availability';
 import './fixtures.css';
 
 // The clock, refreshed a few times a minute (and when the phone comes back to the page),
@@ -93,6 +94,7 @@ export default function NextMatch({ matches, team }) {
             {t(s.state === 'today' ? 'k_fx_match_day' : s.state === 'yesterday' ? 'k_fx_yesterday' : 'k_fx_awaited')}
           </div>
         )}
+        <AvailabilityButton match={match} now={now} />
         {s.state !== 'awaited' && s.state !== 'yesterday' && (
           <a className="btn nm-share" href={shareLink(match, teamName)} target="_blank" rel="noopener noreferrer">
             <WhatsAppIcon /> {t('k_fx_share_btn')}

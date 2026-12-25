@@ -69,6 +69,7 @@ func (s *Server) GetPlayers(c *gin.Context) {
 		}
 		players = append(players, p)
 	}
+	s.attachRatings(players) // power-card badge on the squad cards (ratings.go)
 	c.JSON(http.StatusOK, players)
 }
 
@@ -97,6 +98,7 @@ func (s *Server) GetPlayer(c *gin.Context) {
 		return
 	}
 	player["match_log"] = matchLog
+	s.attachRating(player, id) // power card (ratings.go)
 	c.JSON(http.StatusOK, player)
 }
 

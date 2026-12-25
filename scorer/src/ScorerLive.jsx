@@ -15,7 +15,14 @@ import { useWakeLock } from './safety';
 import { milestones, progress } from './milestones';
 import MilestoneBanner, { alertsWanted, setAlertsWanted, cheer } from './MilestoneBanner';
 import ResultCardDialog from './CardDialog';
+import { StoryButton } from './ScoreTabs';
 import { savedSquad } from './squad';
+import { useVoice } from './useVoice';
+import VoiceRow from './VoiceRow';
+import WinBar, { WinBarRow } from './WinBar';
+import WagonSheet, { wagonWanted, setWagonWanted } from './WagonSheet';
+import { wantsShot, withShot } from './wagon';
+import { useLive, LiveDot, LiveDialog } from './LiveBits';
 import './matchday.css';
 
 function Modal({ title, onClose, children }) {
@@ -94,6 +101,8 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
   const [strip, setStrip] = useState(null); // the over that has just ended, for the thin strip
   const [stripOn, setStripOn] = useState(stripWanted);
   const [alertsOn, setAlertsOn] = useState(alertsWanted);
+  const [wagonOn, setWagonOn] = useState(wagonWanted); // shot map: off unless switched on
+  const [shotFor, setShotFor] = useState(null); // { inn, at, runs }: the ball the shot sheet asks about
   const [cheerNow, setCheerNow] = useState(null); // { items, stamp }: the milestone line on screen
 
   const last = match.innings.length - 1;
@@ -105,6 +114,9 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
 
   // The phone's screen stays on while this match is being scored.
   useWakeLock(step.kind !== 'done');
+  // Speaking scorer: says each new entry aloud when switched on in the More menu.
+  useVoice(match);
+  const onAir = useLive(matchId, match); // live score link: pushes in the background, never blocks a tap
 
   // Over-end strip: shown when one more over has just been completed in this innings; taken
   // away again by the next ball, an undo or a new innings.
@@ -187,7 +199,10 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
   function tap(runs, boundary) {
     buzz();
     if (ex.w) { openWicket(runs); return; }
-    push({ t: 'ball', runs, boundary: boundary || undefined, extra, nbOff });
+    const ball = { t: 'ball', runs, boundary: boundary || undefined, extra, nbOff };
+    push(ball);
+    // shot map on: the ball is scored first, then one optional tap says where it went
+    if (wagonOn && wantsShot(ball)) setShotFor({ inn: last, at: match.innings[last].events.length, runs });
     setEx(NO_EXTRAS);
   }
   function undo() {
@@ -293,6 +308,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
       <div className="sc-topbar">
         <button type="button" className="sc-iconbtn" aria-label={t(view === 'score' ? 'k_sc_back_matches' : 'k_sc_back_scoring')} onClick={view === 'score' ? onExit : () => setView('score')}><ArrowLeft size={22} /></button>
         <strong className="sc-toptitle">{viewTitle}</strong>
+        <LiveDot live={onAir} onOpen={() => setSend('live')} />
         {view !== 'analysis' && <button type="button" className="sc-iconbtn" aria-label={t('k_sc_analysis')} title={t('k_sc_analysis')} onClick={() => setView('analysis')}><LineChart size={21} /></button>}
         {view !== 'card' && <button type="button" className="sc-iconbtn" aria-label={t('k_sc_scoreboard')} title={t('k_sc_scoreboard')} onClick={() => setView('card')}><TableProperties size={21} /></button>}
       </div>
@@ -313,6 +329,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
           {prev.length > 0 && <div className="sc-kprev">{prev.join('  ·  ')}</div>}
         </div>
       )}
+      {view === 'score' && <WinBar match={match} />}
 
       {view === 'score' && sum.opened && !sum.complete && (
         <>
@@ -408,6 +425,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
             <button className="btn btn-secondary btn-icon" onClick={() => setSend('pdf')}><Send size={16} aria-hidden="true" /> {t('k_sc_send_pdf')}</button>
             <button className="btn btn-secondary btn-icon" onClick={async () => setShareNote(await shareScorecard(match))}><Share2 size={16} aria-hidden="true" /> {t('k_sc_share')}</button>
             <button className="btn btn-secondary btn-icon md-wide" onClick={() => setSend('card')}><ImageIcon size={16} aria-hidden="true" /> {t('k_sc_card_share')}</button>
+            <StoryButton match={match} className="btn btn-secondary md-wide" />
             <button className="btn btn-secondary" onClick={() => setView('card')}>{t('k_sc_scoreboard')}</button>
             {onAgain && <button className="btn btn-secondary btn-icon md-again" onClick={onAgain}><Repeat size={16} aria-hidden="true" /> {t('k_sc_same_teams')}</button>}
             <button className="btn btn-secondary" onClick={undo}>{t(match.resultOverride ? 'k_sc_cancel_result' : 'k_sc_undo_last')}</button>
@@ -521,11 +539,17 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
               <button className="sc-pick" onClick={() => { shareScore(); closeModal(); }}>{t('k_sc_share_score')}</button>
               <button className="sc-pick" onClick={() => { closeModal(); setSend('pdf'); }}>{t('k_sc_send_pdf')}</button>
               <button className="sc-pick" onClick={() => { closeModal(); setSend('hand'); }}>{t('k_sc_handover')}</button>
+              <button className="sc-pick" onClick={() => { closeModal(); setSend('live'); }}>{t(onAir.on ? 'k_sc_live_manage' : 'k_sc_live_go')}</button>
               <button className="sc-pick" role="switch" aria-checked={stripOn} onClick={() => { setStripWanted(!stripOn); setStripOn(!stripOn); if (stripOn) setStrip(null); }}>
                 {t('k_sc_strip_setting')} <span className={`sx-switch ${stripOn ? 'on' : ''}`}>{t(stripOn ? 'k_sc_on' : 'k_sc_off')}</span>
               </button>
               <button className="sc-pick" role="switch" aria-checked={alertsOn} onClick={() => { setAlertsWanted(!alertsOn); setAlertsOn(!alertsOn); if (alertsOn) setCheerNow(null); }}>
                 {t('k_sc_ms_setting')} <span className={`sx-switch ${alertsOn ? 'on' : ''}`}>{t(alertsOn ? 'k_sc_on' : 'k_sc_off')}</span>
+              </button>
+              <VoiceRow />
+              <WinBarRow config={cfg} />
+              <button className="sc-pick" role="switch" aria-checked={wagonOn} onClick={() => { setWagonWanted(!wagonOn); setWagonOn(!wagonOn); }}>
+                {t('k_sc_ww_setting')} <span className={`sx-switch ${wagonOn ? 'on' : ''}`}>{t(wagonOn ? 'k_sc_on' : 'k_sc_off')}</span>
               </button>
             </div>
           )}
@@ -609,9 +633,13 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
 
       {/* ---- send PDF / hand the match to another phone / over-end strip ---- */}
       {send === 'pdf' && <SendPdfDialog match={match} onClose={() => setSend(null)} />}
+      {send === 'live' && <LiveDialog live={onAir} match={match} onClose={() => setSend(null)} />}
       {send === 'hand' && <HandoverDialog row={{ ...(getMatch(matchId) || { id: matchId }), state: match }} onClose={() => setSend(null)} />}
       {strip && view === 'score' && (
         <OverStrip over={strip} sum={sum} onShare={() => shareScore(strip.no)} onClose={() => setStrip(null)} />
+      )}
+      {shotFor && view === 'score' && (
+        <WagonSheet runs={shotFor.runs} onPick={(shot) => { if (shot) setMatch((m) => withShot(m, shotFor.inn, shotFor.at, shot)); setShotFor(null); }} />
       )}
       {send === 'card' && <ResultCardDialog match={match} onClose={() => setSend(null)} />}
       {cheerNow && view === 'score' && (

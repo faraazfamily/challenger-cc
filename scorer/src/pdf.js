@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { summarize, matchResult, matchTitle, situation, tossText, inEnglish } from './engine.js';
+import { drawChartPage } from './pdfcharts.js';
 
 const NAVY = [18, 20, 28];
 const NAVY_LIGHT = [30, 42, 74];
@@ -124,6 +125,8 @@ function build(match) {
     }
     y += 8;
   });
+
+  drawChartPage(doc, match); // Manhattan and worm on a page of their own; the scorecard above is untouched
 
   const pages = doc.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {

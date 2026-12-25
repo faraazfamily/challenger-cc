@@ -181,3 +181,39 @@ CREATE TABLE IF NOT EXISTS club_sponsors (
     logo_url TEXT,
     created_at TIMESTAMP DEFAULT NOW()
 );
+
+-- ===== Who is coming? (availability.go) =====
+-- One answer per player and fixture: 'in', 'maybe' or 'out'. A player with no row has not answered.
+-- The rows go with their match or player. Once the match is played they are no longer shown, and
+-- sp_av_set clears them out the next time anyone answers for any fixture.
+CREATE TABLE IF NOT EXISTS match_availability (
+    match_id INT NOT NULL REFERENCES matches(id) ON DELETE CASCADE,
+    player_id INT NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+    status TEXT NOT NULL CHECK (status IN ('in','maybe','out')),
+    updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (match_id, player_id)
+);
+
+-- ===== Live score link (internal/server/live.go) =====
+-- The code the scorer app must give to put a match live: one row, bcrypt hash only.
+-- No row or a NULL hash = live scoring is off.
+CREATE TABLE IF NOT EXISTS live_settings (
+    id INT PRIMARY KEY CHECK (id = 1),
+    code_hash TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+-- One row per match put live from the scorer app. token_hash is the SHA-256 of the secret the
+-- phone keeps; snapshot is the checked JSON the website shows. (Not "live_matches": see above.)
+CREATE TABLE IF NOT EXISTS live_feeds (
+    id SERIAL PRIMARY KEY,
+    token_hash TEXT NOT NULL,
+    title TEXT NOT NULL DEFAULT '',
+    team_a TEXT NOT NULL DEFAULT '',
+    team_b TEXT NOT NULL DEFAULT '',
+    snapshot JSONB,
+    ended BOOLEAN NOT NULL DEFAULT FALSE,
+    rev INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    pushed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    ended_at TIMESTAMPTZ
+);

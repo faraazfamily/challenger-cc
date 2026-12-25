@@ -1,0 +1,126 @@
+/* Match story (MatchStory.jsx): a full-screen run of slides in the club's navy and sky blue, with the
+   same easing as the rest of the app. Logical properties only, so Arabic and Urdu flip by
+   themselves; scores and figures stay left to right. base.css quietens all motion for
+   prefers-reduced-motion. Sits just under the app's pop-ups (z-index 1000) so the share sheet
+   opens on top of it. */
+html:has(.st-full) { overflow: hidden; }
+.st-full {
+  position: fixed; inset: 0; z-index: 990; display: flex; justify-content: center; overflow: hidden;
+  background: #06080e; animation: st-in 0.3s ease backwards;
+}
+@keyframes st-in { from { opacity: 0; } }
+.st-phone {
+  position: relative; display: flex; flex-direction: column; width: min(480px, 100%); height: 100%; min-width: 0; overflow: hidden; color: #fff;
+  padding: calc(8px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #1b3a56 0%, #16213a 24%, #0d1018 100%);
+  animation: st-open 0.45s var(--ease-out) backwards;
+}
+@keyframes st-open { from { transform: translateY(26px) scale(0.97); opacity: 0; } }
+/* jersey stripes drifting slowly behind the words */
+.st-phone::before {
+  content: ''; position: absolute; inset: -40% -60%; pointer-events: none; opacity: 0.07;
+  background: repeating-linear-gradient(120deg, transparent 0 70px, var(--gold-light) 70px 96px);
+  animation: st-drift 16s linear infinite;
+}
+@keyframes st-drift { to { transform: translateX(96px); } }
+.st-phone::after { content: ''; position: absolute; inset-inline: 0; inset-block-start: 0; height: 4px; background: var(--gold); pointer-events: none; }
+.st-phone > * { position: relative; }
+
+/* progress: one bar per slide */
+.st-bars { display: flex; gap: 4px; }
+.st-bar { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,0.28); overflow: hidden; }
+.st-bar i { display: block; height: 100%; border-radius: 2px; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+[dir="rtl"] .st-bar i { transform-origin: 100% 50%; }
+
+.st-top { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+.st-count { flex: 1; font-size: 0.82rem; font-weight: 700; color: #b9c7de; font-variant-numeric: tabular-nums; unicode-bidi: isolate; text-align: start; }
+[dir="rtl"] .st-count { text-align: right; }
+.st-btn {
+  flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border: none; border-radius: 50%;
+  background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.15s ease, transform 0.1s ease;
+}
+.st-btn:hover { background: rgba(255,255,255,0.2); }
+.st-btn:active { transform: scale(0.92); }
+.st-btn:focus-visible, .st-nav:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+
+/* the slide: taps and holds land here */
+.st-stage {
+  flex: 1; min-height: 0; display: flex; cursor: pointer; touch-action: manipulation;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.st-page { flex: 1; min-width: 0; display: flex; overflow: hidden auto; }
+.st-slide { margin: auto; width: 100%; min-width: 0; max-height: 100%; padding: 8px 6px; text-align: center; }
+.st-still .st-slide *, .st-still .st-phone::before { animation-play-state: paused; }
+
+.st-kicker {
+  display: inline-block; max-width: 100%; padding: 5px 14px; border-radius: 20px; overflow-wrap: anywhere;
+  background: rgba(59,182,220,0.16); border: 1px solid rgba(59,182,220,0.55); color: var(--gold-light);
+  font: 800 0.95rem/1.3 var(--font-display); letter-spacing: 0.8px; text-transform: uppercase;
+  animation: sx-drop 0.5s var(--ease-spring) backwards;
+}
+:root:not(:lang(en)) .st-kicker { text-transform: none; }
+.st-title {
+  margin: 14px 0 0; color: #fff; font-size: clamp(1.7rem, 8.4vw, 2.6rem); line-height: 1.12; overflow-wrap: anywhere;
+  animation: rise 0.55s var(--ease-out) 0.12s backwards;
+}
+.st-big {
+  margin: 6px 0 2px; font: 800 clamp(4.2rem, 27vw, 7.6rem)/1 var(--font-display); color: var(--gold-light); unicode-bidi: isolate;
+  text-shadow: 0 10px 34px rgba(59,182,220,0.35); font-variant-numeric: tabular-nums;
+  animation: st-pop 0.7s var(--ease-spring) 0.28s backwards;
+}
+@keyframes st-pop { from { opacity: 0; transform: scale(0.5); } }
+.st-line { margin: 8px 0 0; color: #dbe6f3; font-size: 1.02rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; animation: rise 0.5s var(--ease-out) backwards; }
+.st-line:nth-of-type(1) { animation-delay: 0.5s; }
+.st-line:nth-of-type(2) { animation-delay: 0.62s; }
+.st-line:nth-of-type(3) { animation-delay: 0.74s; }
+.st-line:last-of-type { color: #9fb3cc; font-weight: 500; }
+
+.st-teams { display: grid; gap: 8px; margin-top: 16px; }
+.st-team {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; border-radius: 14px; text-align: start;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); animation: st-side 0.55s var(--ease-out) 0.3s backwards;
+}
+.st-team + .st-team { animation-delay: 0.42s; }
+@keyframes st-side { from { opacity: 0; transform: translateX(-24px); } }
+[dir="rtl"] .st-team { animation-name: st-side-rtl; }
+@keyframes st-side-rtl { from { opacity: 0; transform: translateX(24px); } }
+.st-team.won { background: rgba(59,182,220,0.18); border: 2px solid var(--gold); box-shadow: 0 10px 28px rgba(59,182,220,0.22); }
+.st-team-name { min-width: 0; overflow-wrap: anywhere; font: 800 1.35rem/1.15 var(--font-display); }
+.st-team strong { flex: none; max-width: 60%; font: 800 1.3rem/1.15 var(--font-display); font-variant-numeric: tabular-nums; unicode-bidi: isolate; overflow-wrap: anywhere; text-align: end; }
+.st-team.won strong { color: var(--gold-light); }
+
+.st-chart { margin-top: 14px; padding: 10px 6px 8px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); animation: rise 0.5s var(--ease-out) 0.15s backwards; }
+.st-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; padding: 8px 4px 0; font-size: 0.88rem; font-weight: 600; color: #eef4fb; }
+.st-legend > span { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.st-legend i { flex: none; width: 12px; height: 12px; border-radius: 2px; }
+.st-legend i.dashed { height: 4px; border-radius: 0; background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 8px) !important; }
+.st-legend-name { min-width: 0; overflow-wrap: anywhere; }
+.st-legend b { flex: none; unicode-bidi: isolate; font-variant-numeric: tabular-nums; color: #fff; }
+
+.st-club { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px; color: var(--gold-light); font: 800 1.2rem/1.2 var(--font-display); animation: st-pop 0.6s var(--ease-spring) 0.7s backwards; }
+.st-club img { flex: none; border-radius: 10px; }
+.st-club span { min-width: 0; overflow-wrap: anywhere; }
+/* the result slides: a soft glow behind the headline */
+.st-k-final .st-title, .st-k-teams .st-title { text-shadow: 0 8px 30px rgba(59,182,220,0.4); }
+.st-k-final .st-title { color: var(--gold-light); }
+
+.st-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.st-nav {
+  flex: 1 1 0; min-width: 0; min-height: 44px; padding: 6px 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.07);
+  color: #dbe6f3; font-weight: 700; font-size: 0.86rem; cursor: pointer; overflow-wrap: anywhere; -webkit-tap-highlight-color: transparent; transition: background 0.15s ease, opacity 0.2s ease;
+}
+.st-nav:hover:not(:disabled) { background: rgba(255,255,255,0.16); }
+.st-nav:disabled { opacity: 0.35; cursor: default; }
+.st-foot .st-share { flex: 1.3 1 0; min-width: 0; min-height: 44px; padding-inline: 10px; white-space: normal; }
+.st-hint { margin: 8px 0 0; text-align: center; color: #8fa3bb; font-size: 0.76rem; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* short screens (a phone on its side): smaller headline numbers, no hint */
+@media (max-height: 560px) {
+  .st-big { font-size: clamp(3rem, 18vh, 5rem); }
+  .st-title { font-size: 1.5rem; margin-top: 8px; }
+  .st-hint { display: none; }
+  .st-club { margin-top: 10px; }
+}
+/* the "Match story" buttons */
+.btn.st-open svg { color: var(--gold-light); }
+.btn.st-open:not(:disabled) svg { animation: md-wiggle 0.7s ease-in-out 0.6s 2; }

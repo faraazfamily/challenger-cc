@@ -8,9 +8,11 @@ import Matches from './pages/Matches';
 import MatchDetail from './pages/MatchDetail';
 import Leaderboard from './pages/Leaderboard';
 import Records from './pages/Records';
+import Awards from './pages/Awards';
 import Login from './pages/Login';
 import Compare from './pages/Compare';
 import Admin from './pages/Admin';
+import Live from './pages/Live';
 import NotFound from './pages/NotFound';
 import { DialogProvider } from './components/Dialog';
 import InstallPrompt from './components/InstallPrompt';
@@ -30,11 +32,13 @@ export default function App() {
         <Route path="/matches/:id" element={<MatchDetail />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
         <Route path="/records" element={<Records />} />
+        <Route path="/awards" element={<Awards />} />
         <Route path="/login" element={<Login />} />
         <Route path="/compare" element={<Compare />} />
         {/* old links */}
         <Route path="/member-login" element={<Navigate to="/compare" replace />} />
         <Route path="/me" element={<Navigate to="/compare" replace />} />
+        <Route path="/live/:id" element={<Live />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

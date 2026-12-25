@@ -281,7 +281,7 @@ tr:hover td { background: #faf9f5; }
 @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
 
 /* the nav items stop fitting beside the brand well before phone width: they go in the menu */
-@media (max-width: 1240px) {
+@media (max-width: 1340px) {
   .nav-toggle { display: inline-flex; }
   .navbar nav {
     position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 4px;

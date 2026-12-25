@@ -1,0 +1,43 @@
+/* Speaking scorer (More menu row) and the win chance bar. Same navy + sky-blue tokens and
+   motion as base.css / scorer.css / extras.css; logical properties only, so Arabic and Urdu
+   flip by themselves. base.css quietens all motion for prefers-reduced-motion. */
+
+/* ---- More menu rows ---- */
+.sc-pick.vb-row { min-width: 0; }
+.vb-row-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.vb-row-name svg { flex: none; color: var(--gold-ink); }
+.vb-row-name span { min-width: 0; overflow-wrap: anywhere; }
+.vb-row .sx-switch { max-width: 50%; text-align: center; overflow-wrap: anywhere; animation: vb-pop 0.3s var(--ease-spring) backwards; }
+@keyframes vb-pop { from { transform: scale(0.8); opacity: 0.4; } to { transform: none; opacity: 1; } }
+
+/* ---- win chance bar ----
+   The slot sits between the score card and the next card and has NO height, so the KDM rows
+   and buttons stay exactly where they are. The pill hangs from it over the score card's empty
+   bottom padding (10px) and the 8px gap under the card. */
+.wp-slot { position: relative; height: 0; margin: 0; padding: 0; }
+.wp-bar {
+  position: absolute; inset-block-start: -18px; inset-inline: 10px; z-index: 2; height: 18px; padding: 0 8px; margin: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; overflow: visible;
+  border: 1px solid var(--gold-ink); border-radius: 9px; background: #e3e9f1; color: #071018; cursor: pointer;
+  font: 700 0.68rem/16px var(--font-body); box-shadow: 0 2px 6px rgba(10,20,40,0.22); -webkit-tap-highlight-color: transparent;
+  animation: rise 0.45s var(--ease-out) backwards;
+}
+/* a taller place to tap than the 18px that shows (only over padding and the table's heading row) */
+.wp-bar::after { content: ''; position: absolute; inset: -9px 0; }
+.wp-bar:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+.wp-bar:active { filter: brightness(0.96); }
+.wp-fill {
+  position: absolute; inset-block: 0; inset-inline-start: 0; min-width: 0; max-width: 100%; border-radius: 8px;
+  background: linear-gradient(90deg, var(--gold-light), var(--gold)); transition: width 0.7s var(--ease-out);
+}
+[dir="rtl"] .wp-fill { background: linear-gradient(270deg, var(--gold-light), var(--gold)); }
+.wp-fill::after {
+  content: ''; position: absolute; inset-block: 0; inset-inline-end: 0; width: 14px; border-radius: 8px;
+  background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.75)); animation: wp-glint 2.6s ease-in-out infinite;
+}
+[dir="rtl"] .wp-fill::after { background: linear-gradient(270deg, rgba(255,255,255,0), rgba(255,255,255,0.75)); }
+@keyframes wp-glint { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.9; } }
+.wp-bar.decided .wp-fill::after { animation: none; opacity: 0; }
+.wp-side { position: relative; z-index: 1; display: flex; align-items: center; gap: 5px; min-width: 0; flex: 0 1 auto; max-width: 50%; white-space: nowrap; }
+.wp-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wp-pct { flex: none; font-weight: 800; animation: vb-pop 0.35s var(--ease-spring) backwards; }

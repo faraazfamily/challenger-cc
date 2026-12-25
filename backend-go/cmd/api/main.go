@@ -57,6 +57,12 @@ func main() {
 		gin.SetMode(gin.ReleaseMode)
 	}
 	r := gin.Default()
+	// On Render every request comes through Cloudflare, which writes the caller's real address
+	// into this header itself; X-Forwarded-For can be typed by the caller. The login guard and
+	// the public rate limits count per address, so they must not be fooled.
+	if os.Getenv("RENDER") != "" {
+		r.TrustedPlatform = gin.PlatformCloudflare
+	}
 	r.MaxMultipartMemory = 16 << 20
 	r.Use(server.SecurityHeaders())
 	r.Use(server.CORSMiddleware(os.Getenv("CLIENT_URL")))

@@ -48,6 +48,16 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 	r.PUT("/api/club/sponsors/:id", auth, s.UpdateClubSponsor)
 	r.DELETE("/api/club/sponsors/:id", auth, s.DeleteClubSponsor)
 
+	// Live score link (live.go): the scorer app pushes with the club code + a per-match token
+	r.GET("/api/live", s.GetLiveMatches)
+	r.GET("/api/live/:id", s.GetLiveMatch)
+	r.POST("/api/live", s.StartLiveMatch)
+	r.PUT("/api/live/:id", s.PushLiveMatch)
+	r.POST("/api/live/:id/end", s.EndLiveMatch)
+	r.DELETE("/api/live/:id", auth, s.DeleteLiveMatch)
+	r.GET("/api/live-admin", auth, s.GetLiveAdmin)
+	r.PUT("/api/live-admin/code", auth, s.SetLiveCode)
+
 	r.GET("/api/players", s.GetPlayers)
 	r.GET("/api/players/:id", s.GetPlayer)
 	r.POST("/api/players", auth, s.CreatePlayer)
@@ -67,6 +77,12 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 	r.PUT("/api/matches/:id/in-records", auth, s.SetMatchInRecords)
 	r.PUT("/api/matches/:id/stats", auth, s.SaveMatchStats)
 
+	// Who is coming? (availability.go): the public PUT has no login on purpose, see the note there
+	r.GET("/api/availability", s.GetAvailabilitySummary)
+	r.GET("/api/matches/:id/availability", s.GetAvailability)
+	r.PUT("/api/matches/:id/availability", s.SetAvailability)
+	r.PUT("/api/matches/:id/availability/admin", auth, s.AdminSetAvailability)
+
 	r.POST("/api/scorecards/upload", auth, s.ImportScorecard)
 	r.POST("/api/scorecards/reread", auth, s.RereadScorecards)
 	r.POST("/api/scorecards/:matchId/upload", auth, s.UploadScorecard)
@@ -77,4 +93,6 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 	r.GET("/api/stats/milestones", s.GetMilestones)
 	r.GET("/api/stats/records", s.GetRecords)
 	r.GET("/api/stats/mvp", s.GetMvp)
+	r.GET("/api/stats/ratings", s.GetRatings)
+	r.GET("/api/stats/awards", s.GetAwards)
 }

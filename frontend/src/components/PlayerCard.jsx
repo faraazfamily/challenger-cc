@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { assetUrl } from '../api';
 import { t, tx } from '../i18n';
 import { BadgePill } from './Medal';
+import RatingBadge from './RatingBadge';
 
 export function hasPhoto(url) {
   return !!url && url !== 'null' && url !== 'undefined';
@@ -55,6 +56,7 @@ export default function PlayerCard({ player }) {
         {player.is_wicketkeeper && <span className="captain-badge">{t('k_wicketkeeper')}</span>}
       </div>
       <BadgePill player={player} />
+      <RatingBadge rating={player.rating} />
     </Link>
   );
 }

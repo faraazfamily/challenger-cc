@@ -5,6 +5,7 @@ import { useDialog } from './Dialog';
 import { FixtureChip, useNow } from './NextMatch';
 import { formatDay, formatTime, todayISO } from '../fixtures';
 import { t, tx } from '../i18n';
+import AvailabilityLine from './AdminAvailability';
 import './fixtures.css';
 
 const EMPTY = { opponent: '', match_date: '', match_time: '', venue: '', tournament_id: '' };
@@ -88,6 +89,7 @@ export default function AdminFixtures({ fixtures, tournaments, onChanged, onEnte
                 <strong>{t('k_vs_name', { name: m.opponent })} <FixtureChip match={m} now={now} /></strong>
                 <span>{formatDay(m, now)}{m.match_time ? ` · ${formatTime(m.match_time)}` : ''} · {m.venue || t('k_venue_tbd')}</span>
                 {m.tournament_name && <span>{m.tournament_name}</span>}
+                <AvailabilityLine match={m} />
               </div>
               <div className="fx-row-acts">
                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => openEdit(m)} aria-label={t('k_edit_name', { name: m.opponent })}><Pencil size={14} aria-hidden="true" /> {t('k_edit')}</button>

@@ -3,6 +3,7 @@
 //   { kind, version, saved_at, single?, matches: [{ id, archived, created_at, updated_at, state }] }
 // Nothing here touches storage or wording, so the rules are tested in test/handover.test.js.
 import { summarize } from './engine.js';
+import { okShotField } from './wagon.js';
 
 export const BACKUP_KIND = 'challengers-scorer-backup';
 export const BACKUP_VERSION = 1;
@@ -18,7 +19,8 @@ export class FileError extends Error {
 const RESERVED = ['__proto__', 'constructor', 'prototype'];
 const okPid = (v) => v == null || (typeof v === 'string' && !RESERVED.includes(v));
 const okEvent = (e) => isObj(e) && [e.pid, e.striker, e.nonStriker, e.bowler, e.wicket?.out, e.wicket?.fielder].every(okPid)
-  && (e.nbOff == null || ['bat', 'b', 'lb'].includes(e.nbOff));
+  && (e.nbOff == null || ['bat', 'b', 'lb'].includes(e.nbOff))
+  && okShotField(e.shot); // shot map: no shot, or direction and distance in range
 const okPlayer = (p) => isObj(p) && typeof p.pid === 'string' && okPid(p.pid) && typeof p.name === 'string';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -28,6 +30,7 @@ export function validRow(r) {
   if (!isObj(r) || !/^[a-z0-9]{4,40}$/i.test(String(r.id))) return false;
   const s = r.state;
   if (!isObj(s) || !isObj(s.config) || !isObj(s.toss)) return false;
+  if (s.meta != null && (!isObj(s.meta) || ![s.meta.date, s.meta.venue].every((v) => v == null || typeof v === 'string'))) return false;
   if (!Array.isArray(s.teams) || s.teams.length !== 2) return false;
   if (!s.teams.every((tm) => isObj(tm) && typeof tm.name === 'string' && Array.isArray(tm.players) && tm.players.every(okPlayer))) return false;
   if (!Array.isArray(s.innings) || !s.innings.length) return false;
