@@ -226,7 +226,7 @@
   "k_delete_name": "Delete {name}",
   "k_delete_name_q": "Delete {name}?",
   "k_delete_player_msg": "This also removes their match stats. This cannot be undone.",
-  "k_delete_tournament_msg": "Matches stay; they just lose the tournament tag.",
+  "k_delete_tournament_msg": "Matches stay; they just lose the tournament tag. The points table of this tournament (teams and typed results) is deleted.",
   "k_delete_tournament_q": "Delete this tournament?",
   "k_did_not_bat": "Did not bat",
   "k_did_not_bowl": "Did not bowl",

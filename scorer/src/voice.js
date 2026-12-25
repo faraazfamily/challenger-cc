@@ -11,6 +11,7 @@
 // and they must be there with no network.
 import * as E from './engine.js';
 import { milestones } from './milestones.js';
+import { fixStamp } from './editball.js';
 
 const EN_NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
 const HI_NUM = ['शून्य', 'एक', 'दो', 'तीन', 'चार', 'पांच', 'छह'];
@@ -46,6 +47,8 @@ const WORDS = {
     penalty: (n) => `${n} penalty run${s(n)}.`,
     retiredHurt: (name) => `${name} retired hurt.`,
     retiredOut: (name) => `${name} retired out.`,
+    retiredLimit: (name, runs) => `${name} retires on ${runs}.`,
+    firstBall: 'First ball, not out.',
     wonRuns: (team, n) => `${team} won by ${n} run${s(n)}.`,
     wonWickets: (team, n) => `${team} won by ${n} wicket${s(n)}.`,
     won: (team) => `${team} won.`,
@@ -80,6 +83,8 @@ const WORDS = {
     penalty: (n) => `${n} पेनल्टी रन।`,
     retiredHurt: (name) => `${name} रिटायर्ड हर्ट।`,
     retiredOut: (name) => `${name} रिटायर्ड आउट।`,
+    retiredLimit: (name, runs) => `${name} ${runs} रन बनाकर रिटायर।`,
+    firstBall: 'पहली गेंद, नॉट आउट।',
     wonRuns: (team, n) => `${team} ${n} रन से जीत गए।`,
     wonWickets: (team, n) => `${team} ${n} विकेट से जीत गए।`,
     won: (team) => `${team} जीत गए।`,
@@ -109,6 +114,12 @@ function deliveryLines(before, after, ev, w) {
   const out = [];
   const n = Number(ev.runs) || 0;
   const leg = ev.extra === 'lb' || ev.nbOff === 'lb';
+  // local rule "first-ball out does not count": the wicket was tapped, the engine gave a dot
+  if (ev.wicket && after.wickets === before.wickets) {
+    if (ev.extra === 'wd') out.push(w.wide(0)); else if (ev.extra === 'nb') out.push(w.noBall(0));
+    out.push(w.firstBall);
+    return out;
+  }
   if (ev.extra === 'wd') out.push(w.wide(n));
   else if (ev.extra === 'nb') out.push(ev.nbOff && ev.nbOff !== 'bat' && n ? w.noBallByes(n, leg) : w.noBall(n, ev.boundary));
   else if ((ev.extra === 'b' || ev.extra === 'lb') && (n || !ev.wicket)) out.push(w.byes(n, leg));
@@ -140,6 +151,10 @@ export function ballLine(before, after, ev, lang = 'en', ctx = {}) {
       if (m.kind === 'bat50') out.push(w.fifty(m.name));
       else if (m.kind === 'bat100') out.push(w.hundred(m.name));
       else if (m.kind === 'hattrick') out.push(w.hatTrick(m.name));
+    }
+    // local rule "retire at N runs": this ball took a batter to the limit
+    for (const b of after.batters) {
+      if (b.status === 'retired' && b.limit && before.batters.find((x) => x.pid === b.pid)?.status === 'batting') out.push(w.retiredLimit(b.name, b.runs));
     }
   } else if (ev?.t === 'pen') out.push(w.penalty(Number(ev.runs) || 0));
   else if (ev?.t === 'retire') {
@@ -175,8 +190,7 @@ function resultOf(match) {
   const sum = E.summarize(match, k);
   if (sum.target === null) return out; // innings win in a Test: just "X won"
   if (r.winner === sum.team) {
-    const side = match.config.playersPerSide || sum.battingPlayers.length;
-    out.by = { kind: 'wickets', n: side - 1 - sum.wickets };
+    out.by = { kind: 'wickets', n: sum.wicketsMax - sum.wickets };
   } else out.by = { kind: 'runs', n: sum.target - 1 - sum.runs };
   return out;
 }
@@ -193,6 +207,7 @@ export function isUndo(prev, match) {
 
 export function matchLine(prev, match, lang = 'en') {
   if (!prev || !match || prev === match || isUndo(prev, match)) return '';
+  if (fixStamp(prev) !== fixStamp(match)) return ''; // an earlier ball was fixed (or the fix taken back): nothing new happened
   const k = match.innings.length - 1;
   if (prev.innings.length !== match.innings.length) return ''; // a new innings: the openers are being picked
   const was = prev.innings[k].events;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BarChart3, Clapperboard, TableProperties } from 'lucide-react';
+import { BarChart3, Clapperboard, ListOrdered, TableProperties } from 'lucide-react';
 import { nextStep } from './engine';
 import MatchStory from './MatchStory';
 import { t } from './i18n';
@@ -10,8 +10,9 @@ import './story.css';
 // Small pieces the scoreboard, the result card and History share, so those screens only gain
 // one tag each: the "Scorecard | Graphs" switch and the "Match story" button (which also holds
 // the story it opens).
-export function GraphTabs({ pane, setPane }) {
-  const tabs = [['card', 'k_sc_scorecard', TableProperties], ['graphs', 'k_sc_gr_tab', BarChart3]];
+// `balls` adds the ball-by-ball tab (where an earlier ball can be fixed).
+export function GraphTabs({ pane, setPane, balls = false }) {
+  const tabs = [['card', 'k_sc_scorecard', TableProperties], ['graphs', 'k_sc_gr_tab', BarChart3], ...(balls ? [['balls', 'k_sc_fx_tab', ListOrdered]] : [])];
   return (
     <div className="sc-atabs gr-tabs" role="group" aria-label={t('k_sc_gr_view')}>
       {tabs.map(([k, label, Icon]) => (

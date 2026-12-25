@@ -49,7 +49,7 @@ func TestTTParseScore(t *testing.T) {
 		}
 	}
 	bad := []string{
-		"", "   ", "120-4", "120", "abc", "120-4 (20.7)", "120-4 (19.6)", "120-11 (20.0)", "120-4 (0.0)",
+		"", "   ", "120-4", "120", "abc", "120-4 (20.7)", "120-4 (19.6)", "120-4 (0.0)",
 		"120-4 (20.0) &", "120-4 (20.0) & ?", "-4 (20.0)", "120-4 (20.0) extra", "12345-4 (20.0)", "120-4 (20.12)",
 		"DNB", "120-4 [20.0]", "1e3-4 (20.0)",
 	}
@@ -548,5 +548,14 @@ func TestTTAdminRoutesNeedLogin(t *testing.T) {
 		if w.Code != http.StatusUnauthorized {
 			t.Errorf("%s %s without a login = %d, want 401", c[0], c[1], w.Code)
 		}
+	}
+}
+
+func TestDrawCountsAsNoResultAndShortSideAllOut(t *testing.T) {
+	if got, ok := ttClubResult("Draw"); !ok || got != ttResNR {
+		t.Errorf("Draw = %q %v, want no result", got, ok)
+	}
+	if s, ok := ttParseScore("85-11 (12.3)"); !ok || !s.AllOut || s.Runs != 85 {
+		t.Errorf("85-11 (12.3) = %+v %v", s, ok)
 	}
 }

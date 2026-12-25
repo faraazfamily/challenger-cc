@@ -4,6 +4,8 @@
 // Nothing here touches storage or wording, so the rules are tested in test/handover.test.js.
 import { summarize } from './engine.js';
 import { okShotField } from './wagon.js';
+import { okRules } from './localrules.js';
+import { okFixes } from './editball.js';
 
 export const BACKUP_KIND = 'challengers-scorer-backup';
 export const BACKUP_VERSION = 1;
@@ -30,11 +32,13 @@ export function validRow(r) {
   if (!isObj(r) || !/^[a-z0-9]{4,40}$/i.test(String(r.id))) return false;
   const s = r.state;
   if (!isObj(s) || !isObj(s.config) || !isObj(s.toss)) return false;
+  if (!okRules(s.config.rules)) return false; // local rules: none (older files), or switches and numbers in range
   if (s.meta != null && (!isObj(s.meta) || ![s.meta.date, s.meta.venue].every((v) => v == null || typeof v === 'string'))) return false;
   if (!Array.isArray(s.teams) || s.teams.length !== 2) return false;
   if (!s.teams.every((tm) => isObj(tm) && typeof tm.name === 'string' && Array.isArray(tm.players) && tm.players.every(okPlayer))) return false;
   if (!Array.isArray(s.innings) || !s.innings.length) return false;
   if (!s.innings.every((inn) => isObj(inn) && (inn.team === 0 || inn.team === 1) && Array.isArray(inn.events) && inn.events.every(okEvent))) return false;
+  if (!okFixes(s.fixes, okEvent, okPid)) return false; // corrections: none (older files), or a short checked list
   try { matchBrief(s); } catch { return false; }
   return true;
 }

@@ -84,3 +84,7 @@
 [dir="rtl"] .gr-part-bar { transform-origin: 100% 50%; }
 @keyframes gr-wide { from { transform: scaleX(0); } }
 .gr-part-sub { font-size: 0.76rem; color: #6b7280; overflow-wrap: anywhere; }
+
+/* three tabs on a narrow phone: no word is broken */
+.sc-atabs.gr-tabs button { flex: 1 1 auto; overflow-wrap: normal; }
+@media (max-width: 380px) { .sc-atabs.gr-tabs button { padding-inline: 4px; font-size: 0.78rem; letter-spacing: 0; } .sc-atabs.gr-tabs button svg { display: none; } }

@@ -479,9 +479,9 @@ html:has(.install-card) .to-top { bottom: calc(112px + env(safe-area-inset-botto
 .lang-item:focus-visible { outline-offset: -2px; }
 .lang-code { flex: none; min-width: 36px; padding: 4px 8px; border-radius: 999px; background: #e7f6fb; color: var(--gold-ink); font: 700 0.74rem/1.2 var(--font-body); text-align: center; }
 .lang-item.on .lang-code { background: var(--gold); color: #071018; }
-@media (min-width: 1241px) { .lang-pick { order: 3; margin-inline-start: 0; } }
-/* seven links plus the app button: just above the hamburger width the bar tightens up so it still fits on one line */
-@media (min-width: 1241px) and (max-width: 1360px) { .navbar .container { gap: 10px; } .navbar nav { gap: 0; } .navbar nav a, .nav-app { padding-inline: 8px; gap: 5px; font-size: 0.88rem; } }
+@media (min-width: 1441px) { .lang-pick { order: 3; margin-inline-start: 0; } }
+/* nine links plus the app button: just above the hamburger width the bar tightens up so it still fits on one line */
+@media (min-width: 1441px) and (max-width: 1640px) { .navbar .container { gap: 10px; } .navbar nav { gap: 0; } .navbar nav a, .nav-app { padding-inline: 8px; gap: 5px; font-size: 0.88rem; } }
 @media (max-width: 480px) { .navbar .container { gap: 8px; } }
 @media (max-width: 360px) { .navbar .brand { font-size: 1.2rem; gap: 6px; } .navbar .crest-logo { width: 36px; height: 36px; } .lang-pill { padding: 0 8px 0 10px; gap: 3px; } }
 

@@ -1100,7 +1100,7 @@ RETURNS BOOLEAN LANGUAGE sql STABLE AS $$
     SELECT EXISTS (SELECT 1 FROM tournament_teams tt
                    WHERE tt.tournament_id = p_tournament AND tt.id IS DISTINCT FROM p_skip_team AND lower(tt.name) = lower(p_name))
         OR EXISTS (SELECT 1 FROM tournament_team_aliases a JOIN tournament_teams tt ON tt.id = a.team_id
-                   WHERE tt.tournament_id = p_tournament AND lower(a.alias) = lower(p_name))
+                   WHERE tt.tournament_id = p_tournament AND a.team_id IS DISTINCT FROM p_skip_team AND lower(a.alias) = lower(p_name))
 $$;
 
 -- p_id 0: no such tournament; -1: the name is taken; -2: the tournament is full (p_max teams).

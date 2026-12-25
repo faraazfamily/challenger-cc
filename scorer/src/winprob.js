@@ -70,8 +70,10 @@ export function chaseInputs(match, summarize) {
   const first = summarize(match, 0);
   const bpo = cfg.ballsPerOver || 6;
   const side = cfg.playersPerSide || s.battingPlayers.length || 11;
+  // wickets the side can lose: the engine says (all of them when the last man stands)
+  const all = Math.max(1, Number.isFinite(s.wicketsMax) ? s.wicketsMax : side - 1);
   return {
-    need: s.need, ballsLeft: s.ballsLeft, wickets: Math.max(0, side - 1 - s.wickets), wicketsTotal: Math.max(1, side - 1),
+    need: s.need, ballsLeft: s.ballsLeft, wickets: Math.max(0, all - s.wickets), wicketsTotal: all,
     firstRate: first.legal ? (first.runs * bpo) / first.legal : 0, bpo, over: s.complete,
     chasing: s.teamName, defending: first.teamName,
   };

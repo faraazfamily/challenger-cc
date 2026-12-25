@@ -1,6 +1,8 @@
 import { jsPDF } from 'jspdf';
 import { summarize, matchResult, matchTitle, situation, tossText, inEnglish } from './engine.js';
 import { drawChartPage } from './pdfcharts.js';
+import { rulesEnglish } from './localrules.js';
+import { correctionsEnglish } from './editball.js';
 
 const NAVY = [18, 20, 28];
 const NAVY_LIGHT = [30, 42, 74];
@@ -125,6 +127,35 @@ function build(match) {
     }
     y += 8;
   });
+
+  // Local rules that were on (nothing is printed for a match without any). Every line starts
+  // with "Local rules:", so the website's PDF reader never takes one for a batting or bowling row.
+  const local = rulesEnglish(c);
+  if (local.length) {
+    font('italic', 8.5, MUTED);
+    const lead = 'Local rules: ';
+    const lines = [];
+    let line = '';
+    local.forEach((r) => {
+      const more = line ? `${line}; ${r}` : lead + r;
+      if (line && doc.getTextWidth(more) > W - 2 * M - 4) { lines.push(line); line = lead + r; } else line = more;
+    });
+    lines.push(line);
+    lines.forEach((ln) => { room(5); endLine(ln, M + 2); y += 4.3; });
+    y += 4;
+  }
+
+  // Earlier balls that were fixed after they were scored (nothing is printed when there are none).
+  // Every line starts with "Corrections:", so the website's PDF reader never takes one for a
+  // batting or bowling row.
+  const fixed = correctionsEnglish(match);
+  if (fixed.length) {
+    font('italic', 8.5, MUTED);
+    fixed.forEach((note) => {
+      doc.splitTextToSize(note, W - 2 * M - 4 - doc.getTextWidth('Corrections: ')).forEach((ln) => { room(5); endLine(`Corrections: ${ln}`, M + 2); y += 4.3; });
+    });
+    y += 4;
+  }
 
   drawChartPage(doc, match); // Manhattan and worm on a page of their own; the scorecard above is untouched
 

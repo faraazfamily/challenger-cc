@@ -6,6 +6,8 @@ import { knownPlayers, knownTeams } from './store';
 import { t, formatName } from './i18n';
 import { useSquad, SquadCard, SquadTicks, ScriptHint } from './SquadTools';
 import { otherScript } from './squad';
+import { LocalRulesCard, PresetButton, usePreset } from './RulesBits';
+import { activeRules, anyRule, cleanRules, rulesError } from './localrules';
 
 // today on this phone's calendar (toISOString would give the UTC date: yesterday before 5:30 am in India)
 const today = () => {
@@ -124,12 +126,14 @@ export default function ScorerSetup({ onStart, onCancel, seed = null }) {
     return next;
   }, { replace: !on });
   const [error, setError] = useState('');
+  const preset = usePreset(cfg, setCfg); // "my club's rules", saved on this phone
+  const localCount = activeRules(cfg).length;
 
   function pickType(f) {
     setFormat(f);
     const base = defaultConfig(f);
     // Custom keeps the overs already typed; every type keeps the side size and extras rules.
-    const keep = { playersPerSide: cfg.playersPerSide, wideRuns: cfg.wideRuns, noBallRuns: cfg.noBallRuns, freeHit: cfg.freeHit };
+    const keep = { playersPerSide: cfg.playersPerSide, wideRuns: cfg.wideRuns, noBallRuns: cfg.noBallRuns, freeHit: cfg.freeHit, rules: cfg.rules };
     if (f === 'Custom') setCfg({ ...base, ...keep, overs: cfg.overs || base.overs, maxBowlerOvers: cfg.overs ? Math.ceil(cfg.overs / 5) : base.maxBowlerOvers });
     else setCfg({ ...base, ...keep });
   }
@@ -152,8 +156,13 @@ export default function ScorerSetup({ onStart, onCancel, seed = null }) {
     if (names[0].toLowerCase() === names[1].toLowerCase()) return setError(t('k_sc_err_same'));
     if (!test && !(cfg.overs > 0)) return setError(t('k_sc_err_overs'));
     if (!(cfg.playersPerSide >= 2)) return setError(t('k_sc_err_pps'));
+    const badRule = rulesError(cfg.rules);
+    if (badRule) return setError(t(badRule === 'retire' ? 'k_sc_lr_err_retire' : 'k_sc_lr_err_over'));
+    // local rules: kept in the match only when one is on, so a normal match is saved as it always was
+    const { rules: typedRules, ...plain } = cfg;
+    const rules = cleanRules(typedRules, cfg.ballsPerOver || 6);
     const match = createMatch({
-      config: { ...cfg, format },
+      config: { ...plain, format, ...(anyRule(rules) ? { rules: { ...rules } } : {}) },
       teams: teams.map((t, i) => ({ name: names[i], players: t.players })),
       toss: { winner: Number(tossWinner), elected },
       meta: { date, venue: venue.trim() },
@@ -210,10 +219,11 @@ export default function ScorerSetup({ onStart, onCancel, seed = null }) {
         <span className="sc-advicon" aria-hidden="true">⚙</span>
         <span className="sc-advtext">
           <strong>{t('k_sc_advanced')}</strong>
-          <span>{[t('k_sc_players_a_side', { n: cfg.playersPerSide }), t('k_sc_wide_n', { n: cfg.wideRuns }), t('k_sc_noball_n', { n: cfg.noBallRuns }), cfg.maxBowlerOvers && t('k_sc_ov_a_bowler', { n: cfg.maxBowlerOvers }), venue.trim()].filter(Boolean).join(' · ')}</span>
+          <span>{[t('k_sc_players_a_side', { n: cfg.playersPerSide }), t('k_sc_wide_n', { n: cfg.wideRuns }), t('k_sc_noball_n', { n: cfg.noBallRuns }), cfg.maxBowlerOvers && t('k_sc_ov_a_bowler', { n: cfg.maxBowlerOvers }), localCount > 0 && t('k_sc_lr_count', { n: localCount }), venue.trim()].filter(Boolean).join(' · ')}</span>
         </span>
         <span className="sc-advchev" aria-hidden="true">›</span>
       </button>
+      <PresetButton preset={preset} className="lr-use-quick" />
 
       {error && <div className="error-text" style={{ marginBottom: 12 }}>{error}</div>}
       <div className="sc-qactions">
@@ -273,6 +283,8 @@ export default function ScorerSetup({ onStart, onCancel, seed = null }) {
           </div>
         </div>
       </div>
+
+      <LocalRulesCard cfg={cfg} setCfg={setCfg} preset={preset} />
 
       <div className="card sc-panel">
         <h3>{t('k_sc_match_details')}</h3>

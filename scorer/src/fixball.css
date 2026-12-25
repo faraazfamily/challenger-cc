@@ -1,0 +1,125 @@
+/* Fix an earlier ball: the sheet, the ball-by-ball list and the corrections list.
+   Same navy + sky-blue tokens and motion as base.css / scorer.css / extras.css; logical
+   properties only, so Arabic and Urdu flip by themselves. base.css quietens all motion for
+   prefers-reduced-motion. */
+
+/* ---- "This over" on the scoring screen: the same chips, now tappable (size unchanged) ---- */
+button.sc-kball.fx-chip {
+  position: relative; margin: 0; font-family: inherit; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform 0.18s var(--ease-spring), box-shadow 0.18s ease;
+}
+button.sc-kball.fx-chip::after { content: ''; position: absolute; inset: -7px -3px; } /* a bigger place to tap than what shows */
+button.sc-kball.fx-chip:hover { box-shadow: 0 0 0 3px rgba(59,182,220,0.25); }
+button.sc-kball.fx-chip:active { transform: scale(0.9); }
+button.sc-kball.fx-chip:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+
+/* ---- the sheet ---- */
+.modal-card.fx-sheet { width: min(520px, 100%); }
+.fx-sheet .modal-head h3 { min-width: 0; overflow-wrap: anywhere; }
+.fx-where {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 10px 12px; margin-bottom: 8px;
+  border-radius: 10px; border: 1px solid #d7e8ef; border-inline-start: 4px solid var(--gold); background: #f7fbfd;
+  color: var(--text-dark); font-weight: 700; font-size: 0.93rem; line-height: 1.45; animation: rise 0.35s var(--ease-out) backwards;
+}
+.fx-where > span { min-width: 0; overflow-wrap: anywhere; }
+.fx-where-now { display: inline-flex; align-items: center; gap: 6px; color: #6b7280; font-weight: 600; font-size: 0.82rem; }
+.fx-where-now .sc-kball { animation: fx-pop 0.4s var(--ease-spring) backwards; }
+.sc-small.fx-hint { margin: 0 0 12px; }
+.fx-free { margin-bottom: 12px; }
+.fx-sheet .form-group { margin-bottom: 12px; }
+.fx-sheet .form-group > label { color: var(--text-dark); overflow-wrap: anywhere; }
+.sc-seg.fx-seg { margin-bottom: 0; }
+.sc-seg.fx-seg button { min-height: 42px; min-width: 0; padding: 8px 8px; overflow-wrap: anywhere; transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-spring); }
+.sc-seg.fx-seg button:active:not(:disabled) { transform: scale(0.95); }
+.sc-seg.fx-seg button:disabled { opacity: 0.35; cursor: not-allowed; }
+.sc-seg.fx-seg button:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 2px; }
+.sc-seg.fx-runs button { flex: 1 0 36px; font-size: 1.02rem; }
+.sc-check.fx-check { margin: 4px 0 12px; align-items: flex-start; color: var(--text-dark); line-height: 1.4; overflow-wrap: anywhere; }
+.fx-sheet .sc-check input { flex: none; width: 18px; height: 18px; margin-top: 2px; accent-color: var(--gold-ink); }
+.fx-sheet .sc-check { color: var(--text-dark); }
+.fx-in { animation: rise 0.3s var(--ease-out) backwards; }
+.fx-wicket { padding: 12px; margin-bottom: 12px; border-radius: 12px; border: 1px solid #f3d3cf; background: #fff8f7; }
+.fx-wicket .sc-types { margin-bottom: 10px; }
+.fx-wicket .stat-tab { min-width: 0; overflow-wrap: anywhere; }
+.fx-wicket .form-group:last-child { margin-bottom: 0; }
+.fx-sheet .sc-chosen strong { min-width: 0; overflow-wrap: anywhere; }
+.error-text.fx-err { margin: 4px 0 10px; overflow-wrap: anywhere; animation: rise 0.3s var(--ease-out) backwards; }
+.fx-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.fx-actions .btn { flex: 1 1 130px; min-height: 44px; min-width: 0; justify-content: center; overflow-wrap: anywhere; }
+.fx-actions .btn.fx-go { flex: 2 1 160px; }
+.fx-actions.fx-more { padding-top: 12px; border-top: 1px dashed #d7e8ef; }
+
+/* ---- the question in the middle of a fix (who came in / who bowled) ---- */
+.fx-ask { margin: 4px 0 8px; animation: rise 0.35s var(--ease-out) backwards; }
+.fx-ask > label { display: block; margin-bottom: 8px; color: var(--text-dark); font-weight: 800; font-size: 1rem; overflow-wrap: anywhere; }
+
+/* ---- before / after ---- */
+.fx-prev { display: flex; flex-direction: column; gap: 10px; }
+.fx-prev > * { animation: rise 0.35s var(--ease-out) backwards; }
+.fx-prev > :nth-child(2) { animation-delay: 0.04s; }
+.fx-prev > :nth-child(3) { animation-delay: 0.08s; }
+.fx-prev > :nth-child(n+4) { animation-delay: 0.12s; }
+.fx-prev .sx-note { margin: 0; overflow-wrap: anywhere; }
+.fx-inn { border: 1px solid #d7e8ef; border-radius: 12px; overflow: hidden; }
+.sc-mtable.fx-table { table-layout: fixed; margin: 0; }
+.fx-table th { text-transform: none; letter-spacing: 0; font-size: 0.8rem; background: #dcecf3; color: #2c4a5a; overflow-wrap: anywhere; }
+.fx-table th:first-child, .fx-table td:first-child { width: 38%; }
+.fx-table td, .fx-table th { padding: 8px 8px; font-size: 0.88rem; vertical-align: top; overflow-wrap: anywhere; text-align: start; color: var(--text-dark); }
+.fx-table td:last-child { background: rgba(59,182,220,0.1); font-weight: 700; }
+.fx-table .fx-row-score td { background: #f7fafc; }
+.fx-table .fx-row-score td:last-child { background: rgba(59,182,220,0.18); }
+.fx-table .sc-how { font-weight: 500; }
+.fx-ltr { unicode-bidi: isolate; }
+.fx-nil { color: #6b7280; font-weight: 500; font-style: italic; }
+.fx-result-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
+.fx-result-row > * { min-width: 0; overflow-wrap: anywhere; }
+[dir="rtl"] .fx-arrow { transform: scaleX(-1); }
+.fx-decided { display: flex; flex-direction: column; gap: 8px; }
+.fx-strike { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fx-strike strong { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.fx-strike .btn { min-height: 38px; max-width: 100%; overflow-wrap: anywhere; }
+.sc-linkbtn.fx-again { align-self: flex-start; color: var(--gold-ink); }
+.fx-dropped-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.fx-dropped-ball { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+
+/* ---- scoreboard: the Balls list ---- */
+.card.fx-balls { padding: 12px 14px; margin-bottom: 12px; }
+.fx-inn-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.fx-inn-tabs .stat-tab { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.card.fx-balls .sc-small.fx-balls-hint { padding: 0; margin: 0 0 10px; }
+.fx-over { padding: 10px 0; border-top: 1px solid #e6edf2; animation: rise 0.35s var(--ease-out) backwards; }
+.fx-over:nth-of-type(2) { animation-delay: 0.03s; }
+.fx-over:nth-of-type(3) { animation-delay: 0.06s; }
+.fx-over:nth-of-type(n+4) { animation-delay: 0.09s; }
+.fx-over-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin-bottom: 8px; color: var(--text-dark); font-size: 0.9rem; }
+.fx-over-head span { min-width: 0; color: #6b7280; font-weight: 600; overflow-wrap: anywhere; }
+.fx-over-balls { display: flex; flex-wrap: wrap; gap: 6px; }
+.fx-ball {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 3px; min-width: 44px; padding: 6px 4px 4px; margin: 0;
+  border: 1px solid transparent; border-radius: 10px; background: none; font-family: inherit; color: #6b7280;
+}
+.fx-ball small { font-size: 0.66rem; font-weight: 600; line-height: 1; }
+.fx-ball .sc-kball { min-width: 30px; height: 30px; border-radius: 15px; font-size: 0.82rem; }
+button.fx-ball { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s var(--ease-spring); }
+button.fx-ball:hover { background: #e7f6fb; border-color: #d7e8ef; }
+button.fx-ball:active { transform: scale(0.92); }
+button.fx-ball:focus-visible { outline: 3px solid var(--gold-light); outline-offset: 1px; }
+
+/* ---- scoreboard: corrections ---- */
+.card.fx-fixes { padding: 12px 14px; margin-bottom: 12px; animation: rise 0.4s var(--ease-out) backwards; }
+.fx-fixes-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--text-dark); }
+.fx-fixes-head svg { flex: none; color: var(--gold-ink); }
+.fx-fixes ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.fx-fixes li {
+  display: flex; flex-direction: column; gap: 4px; padding: 9px 12px; border-radius: 10px; border: 1px solid #d7e8ef;
+  border-inline-start: 4px solid var(--gold); background: #f7fbfd; color: var(--text-dark); font-size: 0.9rem;
+}
+.fx-fix-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.fx-fix-pos { font-weight: 800; }
+.fx-fix-inn { flex: 1 1 80px; min-width: 0; color: #6b7280; font-weight: 600; font-size: 0.82rem; overflow-wrap: anywhere; }
+.fx-fix-time { color: #6b7280; font-size: 0.78rem; }
+.fx-fix-what { display: flex; flex-wrap: wrap; gap: 2px 12px; font-weight: 700; overflow-wrap: anywhere; }
+.fx-fix-what > * { min-width: 0; }
+.btn.fx-undo { align-self: flex-start; min-height: 38px; max-width: 100%; margin-top: 4px; }
+
+@keyframes fx-pop { from { transform: scale(0.6); opacity: 0.3; } to { transform: none; opacity: 1; } }

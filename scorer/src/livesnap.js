@@ -5,9 +5,10 @@
 // is in it: no match id, no other matches, no squad list, no settings.
 // The shape and every limit are checked again by the server (backend-go/internal/server/live.go).
 import { summarize, matchTitle, nextStep, teamRuns, oversLimit, inEnglish, fmtOvers } from './engine.js';
+import { rulesEnglish } from './localrules.js';
 
 export const LIVE_V = 1;
-export const LIVE_MAX = { name: 60, title: 130, how: 120, note: 200, format: 12, rows: 40, over: 40, recent: 12, num: 99999, bytes: 60000 };
+export const LIVE_MAX = { name: 60, title: 130, how: 120, note: 200, format: 12, rows: 40, over: 40, recent: 12, num: 99999, bytes: 60000, rules: 8, rule: 80 };
 
 // One tidy line of at most `max` letters (counted the way the server counts them).
 export function clip(text, max) {
@@ -74,9 +75,8 @@ function resultOf(m, step, last) {
   if (out.type !== 'win') return out;
   if (last.target !== null) {
     if (last.runs >= last.target) {
-      const side = m.innings[m.innings.length - 1].team;
       out.by = 'wickets';
-      out.n = num((m.config.playersPerSide || m.teams[side].players.length) - 1 - last.wickets);
+      out.n = num(last.wicketsMax - last.wickets); // every wicket counts when the last man stands
       out.balls = num(last.ballsLeft);
     } else {
       out.by = 'runs';
@@ -115,6 +115,8 @@ export function liveSnapshot(match) {
     const bpo = Math.max(1, Math.min(10, Math.trunc(m.config.ballsPerOver || 6)));
     const teams = [name(m.teams[0].name), name(m.teams[1].name)];
     const toss = m.toss && (m.toss.winner === 0 || m.toss.winner === 1) ? { winner: m.toss.winner, elected: m.toss.elected === 'bat' ? 'bat' : 'bowl' } : null;
+    // local rules that are on, as short English names; the field is left out when there are none
+    const rules = rulesEnglish(m.config).map((r) => clip(r, LIVE_MAX.rule)).filter(Boolean).slice(0, LIVE_MAX.rules);
     return fitSnapshot({
       v: LIVE_V,
       title: clip(matchTitle(m), LIVE_MAX.title),
@@ -127,6 +129,7 @@ export function liveSnapshot(match) {
       innings: sums.slice(0, 4).map((s, i) => inningsCard(m, i, s)),
       now: nowOf(last),
       result: resultOf(m, step, last),
+      ...(rules.length ? { rules } : {}),
     });
   });
 }

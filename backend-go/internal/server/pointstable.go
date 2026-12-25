@@ -107,10 +107,7 @@ func ttParseScore(line string) (ttScore, bool) {
 		allOut := m[3] != ""
 		if m[2] != "" {
 			w, _ := strconv.Atoi(m[2])
-			if w > 10 {
-				return ttScore{}, false
-			}
-			allOut = allOut || w == 10
+			allOut = allOut || w >= 10
 		}
 		out.Runs += runs
 		out.Balls += overs*6 + balls
@@ -256,6 +253,8 @@ func ttClubResult(result string) (string, bool) {
 		return ttResB, true
 	case "Tied":
 		return ttResTie, true
+	case "Draw": // played, shares the no-result points, stays out of net run rate
+		return ttResNR, true
 	case "No Result":
 		return ttResNR, true
 	}

@@ -23,6 +23,10 @@ import WinBar, { WinBarRow } from './WinBar';
 import WagonSheet, { wagonWanted, setWagonWanted } from './WagonSheet';
 import { wantsShot, withShot } from './wagon';
 import { useLive, LiveDot, LiveDialog } from './LiveBits';
+import { RulesChip, RulesList } from './RulesBits';
+import { cleanRules } from './localrules';
+import { FixSheet } from './FixBall';
+import { inningsBalls, undoFix, fixStamp } from './editball';
 import './matchday.css';
 
 function Modal({ title, onClose, children }) {
@@ -104,6 +108,8 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
   const [wagonOn, setWagonOn] = useState(wagonWanted); // shot map: off unless switched on
   const [shotFor, setShotFor] = useState(null); // { inn, at, runs }: the ball the shot sheet asks about
   const [cheerNow, setCheerNow] = useState(null); // { items, stamp }: the milestone line on screen
+  const [fixAt, setFixAt] = useState(null); // { inn, at, sig }: the earlier ball the fix sheet is open for
+  const [cardPane, setCardPane] = useState('card'); // the scoreboard tab to open on
 
   const last = match.innings.length - 1;
   const cfg = match.config;
@@ -120,21 +126,22 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
 
   // Over-end strip: shown when one more over has just been completed in this innings; taken
   // away again by the next ball, an undo or a new innings.
-  const seen = useRef({ inn: last, overs: sum.completedOvers.length });
+  const fixMark = fixStamp(match); // changes when an earlier ball is fixed: no strip, no cheer for old balls
+  const seen = useRef({ inn: last, overs: sum.completedOvers.length, fix: fixMark });
   useEffect(() => {
     const was = seen.current;
     const n = sum.completedOvers.length;
-    seen.current = { inn: last, overs: n };
-    if (stripOn && was.inn === last && n === was.overs + 1) setStrip({ inn: last, no: n, legal: sum.legal, chips: sum.completedOvers[n - 1].chips });
+    seen.current = { inn: last, overs: n, fix: fixMark };
+    if (stripOn && was.fix === fixMark && was.inn === last && n === was.overs + 1) setStrip({ inn: last, no: n, legal: sum.legal, chips: sum.completedOvers[n - 1].chips });
     else setStrip((cur) => (cur && (cur.inn !== last || cur.legal !== sum.legal || cur.no !== n) ? null : cur));
   }, [match]);
   // Milestones (50, 100, 3 / 5 wickets, hat-trick, partnerships): the summary before an entry
   // against the one after it. Opening a saved match has no "before"; an Undo only takes the line away.
-  const reached = useRef({ inn: last, sum });
+  const reached = useRef({ inn: last, sum, fix: fixMark });
   useEffect(() => {
     const was = reached.current;
-    reached.current = { inn: last, sum };
-    if (was.inn !== last || progress(sum) < progress(was.sum)) { setCheerNow(null); return; }
+    reached.current = { inn: last, sum, fix: fixMark };
+    if (was.inn !== last || was.fix !== fixMark || progress(sum) < progress(was.sum)) { setCheerNow(null); return; }
     if (!alertsOn || progress(sum) === progress(was.sum)) return;
     const items = milestones(was.sum, sum);
     if (items.length) { cheer(); setCheerNow({ items, stamp: Date.now() }); }
@@ -218,6 +225,9 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
     const def = E.WICKET_TYPES.find((w) => w.key === wk.type);
     if ((wk.type === 'caught' || wk.type === 'stumped') && !wk.fielder) { setError(t(wk.type === 'stumped' ? 'k_sc_err_pick_keeper' : 'k_sc_err_pick_catcher')); return; }
     setError('');
+    // local rule "first-ball out does not count": the engine gives a dot, so the scorer is told why
+    const outPid = def.either ? wk.out : sum.striker;
+    if (cleanRules(cfg.rules).firstBallSafe && outPid === sum.striker && striker && striker.balls === 0) toast(t('k_sc_lr_first_ball_toast', { name: striker.name }), 'info', 5000);
     const picks = def.fielder && wk.fielder ? [[1 - sum.team, wk.fielder]] : [];
     pushWith(picks, (fielder) => ({
       t: 'ball', runs: def.runs ? wk.runs : 0, extra, nbOff,
@@ -235,6 +245,8 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
     const n = pickName(pick, sum.battingPlayers).toLowerCase();
     const b = sum.batters.find((x) => x.name.toLowerCase() === n);
     if (b && b.status !== 'retired') { setError(t(b.status === 'out' ? 'k_sc_already_out' : 'k_sc_already_batting', { name: b.name })); return; }
+    // retired at the run limit (local rule) and not allowed back yet: the list leaves him out too
+    if (b && !sum.available.some((p) => p.pid === b.pid)) { setError(t('k_sc_lr_not_yet', { name: b.name })); return; }
     setError('');
     pushWith([[sum.team, pick]], (pid) => ({ t: 'bat', pid }));
   }
@@ -265,6 +277,15 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
     closeModal();
   }
   const closeModal = () => { setModal(null); setError(''); };
+
+  // ---- fix an earlier ball: the chips of "This over" and the scoreboard's Balls list open the sheet
+  const overBalls = useMemo(() => (sum.currentChips.length ? inningsBalls(match, last).slice(-sum.currentChips.length) : []), [match]);
+  const fixDone = (m) => { setFixAt(null); setEx(NO_EXTRAS); setShotFor(null); commit(m); toast(t('k_sc_fx_done'), 'success'); };
+  function undoTheFix() {
+    const r = undoFix(match);
+    if (!r.ok) { toast(t({ changed: 'k_sc_fx_undo_changed', moved: 'k_sc_fx_undo_moved', old: 'k_sc_fx_undo_old' }[r.code] || 'k_sc_fx_undo_changed'), 'error', 5000); return; }
+    setEx(NO_EXTRAS); setShotFor(null); commit(r.match); toast(t('k_sc_fx_undone'), 'success');
+  }
 
   async function downloadPdf() {
     try {
@@ -310,17 +331,17 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
         <strong className="sc-toptitle">{viewTitle}</strong>
         <LiveDot live={onAir} onOpen={() => setSend('live')} />
         {view !== 'analysis' && <button type="button" className="sc-iconbtn" aria-label={t('k_sc_analysis')} title={t('k_sc_analysis')} onClick={() => setView('analysis')}><LineChart size={21} /></button>}
-        {view !== 'card' && <button type="button" className="sc-iconbtn" aria-label={t('k_sc_scoreboard')} title={t('k_sc_scoreboard')} onClick={() => setView('card')}><TableProperties size={21} /></button>}
+        {view !== 'card' && <button type="button" className="sc-iconbtn" aria-label={t('k_sc_scoreboard')} title={t('k_sc_scoreboard')} onClick={() => { setCardPane('card'); setView('card'); }}><TableProperties size={21} /></button>}
       </div>
       {saveState === 'full' && <div className="sc-savebad">{saveText}</div>}
 
-      {view === 'card' && <ScorecardView match={match} />}
+      {view === 'card' && <ScorecardView match={match} startPane={cardPane} onFix={setFixAt} onUndoFix={undoTheFix} />}
       {view === 'analysis' && <Analysis match={match} />}
 
       {view === 'score' && (
         <div className="card sc-k sc-kscore">
           <div className="sc-kscore-main">
-            <div className="sc-ksmall">{t(innNo === 1 ? 'k_sc_inning_1' : 'k_sc_inning_2', { team: sum.teamName })}</div>
+            <div className="sc-ksmall">{t(innNo === 1 ? 'k_sc_inning_1' : 'k_sc_inning_2', { team: sum.teamName })}<RulesChip config={cfg} onOpen={() => setModal('rules')} /></div>
             <div className="sc-kruns">{sum.runs} - {sum.wickets} <span>({sum.overs})</span></div>
           </div>
           <div className="sc-kstat"><span>CRR</span><strong>{sum.crr.toFixed(2)}</strong></div>
@@ -351,7 +372,13 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
           </div>
           <div className="card sc-k sc-kover">
             <span>{t('k_sc_this_over')}</span>
-            {sum.currentChips.map((c, k) => <span key={k} className={`sc-kball sc-${c.t}`}>{c.label === '•' ? '0' : c.label}</span>)}
+            {sum.currentChips.map((c, k) => {
+              const b = overBalls[k];
+              const label = c.label === '•' ? '0' : c.label;
+              // same chip, same size; a tap only opens "Fix this ball" (nothing changes until it is confirmed)
+              return b ? <button key={k} type="button" className={`sc-kball sc-${c.t} fx-chip`} aria-label={t('k_sc_fx_chip_aria', { pos: b.label, what: label })} onClick={() => setFixAt({ inn: b.inn, at: b.at, sig: b.sig })}>{label}</button>
+                : <span key={k} className={`sc-kball sc-${c.t}`}>{label}</span>;
+            })}
           </div>
         </>
       )}
@@ -488,6 +515,14 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
         </Modal>
       )}
 
+      {/* ---- local rules that are on in this match ---- */}
+      {modal === 'rules' && (
+        <Modal title={t('k_sc_lr_title')} onClose={closeModal}>
+          <RulesList config={cfg} />
+          {sum.alone && striker && <div className="sx-note lr-alone">{t('k_sc_lr_alone', { name: striker.name })}</div>}
+        </Modal>
+      )}
+
       {/* ---- wicket ---- */}
       {modal === 'wicket' && wk && (
         <Modal title={t('k_sc_wicket')} onClose={closeModal}>
@@ -500,7 +535,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
             <div className="form-group"><label>{t('k_sc_who_out')}</label>
               <select value={wk.out} onChange={(e) => setWk({ ...wk, out: e.target.value })}>
                 <option value={sum.striker}>{t('k_sc_name_striker', { name: striker?.name })}</option>
-                <option value={sum.nonStriker}>{t('k_sc_name_non_striker', { name: non?.name })}</option>
+                {non && <option value={sum.nonStriker}>{t('k_sc_name_non_striker', { name: non?.name })}</option>}
               </select></div>
           )}
           {wDef.fielder && (
@@ -535,6 +570,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
               {sum.target !== null && cfg.overs && <button className="sc-pick" onClick={() => setMore({ ...more, view: 'revise' })}>{t('k_sc_revise_target')}</button>}
               {firstRain && <button className="sc-pick" onClick={() => setMore({ ...more, view: 'rain' })}>{t('k_sc_rain_reduce')}</button>}
               <button className="sc-pick" onClick={() => setMore({ ...more, view: 'endmatch' })}>{t('k_sc_end_match')}</button>
+              <button className="sc-pick" onClick={() => { closeModal(); setCardPane('balls'); setView('card'); }}>{t('k_sc_fx_more')}</button>
               <div className="sx-more-sep" />
               <button className="sc-pick" onClick={() => { shareScore(); closeModal(); }}>{t('k_sc_share_score')}</button>
               <button className="sc-pick" onClick={() => { closeModal(); setSend('pdf'); }}>{t('k_sc_send_pdf')}</button>
@@ -642,6 +678,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
         <WagonSheet runs={shotFor.runs} onPick={(shot) => { if (shot) setMatch((m) => withShot(m, shotFor.inn, shotFor.at, shot)); setShotFor(null); }} />
       )}
       {send === 'card' && <ResultCardDialog match={match} onClose={() => setSend(null)} />}
+      {fixAt && <FixSheet match={match} at={fixAt} squads={[earlierFor(0), earlierFor(1)]} onClose={() => setFixAt(null)} onDone={fixDone} />}
       {cheerNow && view === 'score' && (
         <MilestoneBanner items={cheerNow.items} stamp={cheerNow.stamp} low={!!strip} onDone={() => setCheerNow(null)} />
       )}

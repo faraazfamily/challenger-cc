@@ -6,6 +6,7 @@ import ResultCardDialog from './CardDialog';
 import Graphs from './Graphs';
 import { GraphTabs, StoryButton } from './ScoreTabs';
 import WagonSection from './WagonWheel';
+import { BallsView, Corrections } from './FixBall';
 
 // Scoreboard: toss line, then one collapsible section per innings with
 // batting (dismissal under the name), extras, total, bowling, fall of wickets and partnerships.
@@ -101,13 +102,15 @@ export async function shareScorecard(match) {
   }
 }
 
-export default function ScorecardView({ match }) {
+// onFix({ inn, at, sig }) opens "Fix this ball"; onUndoFix takes the newest correction back.
+// Both are given only by the scoring screen: without them the Balls list is for reading.
+export default function ScorecardView({ match, startPane = 'card', onFix, onUndoFix }) {
   const count = match.innings.length;
   const [open, setOpen] = useState(() => new Set([count - 1]));
   const [note, setNote] = useState('');
   const [sendPdf, setSendPdf] = useState(false);
   const [card, setCard] = useState(false);
-  const [pane, setPane] = useState('card'); // 'card' | 'graphs'
+  const [pane, setPane] = useState(startPane); // 'card' | 'graphs' | 'balls'
   const finished = nextStep(match).kind === 'done';
   const toggle = (i) => setOpen((o) => { const n = new Set(o); if (n.has(i)) n.delete(i); else n.add(i); return n; });
 
@@ -125,11 +128,13 @@ export default function ScorecardView({ match }) {
       {card && <ResultCardDialog match={match} onClose={() => setCard(false)} />}
       {sendPdf && <SendPdfDialog match={match} onClose={() => setSendPdf(false)} />}
       {note && <div className="review-note">{note}</div>}
-      <GraphTabs pane={pane} setPane={setPane} />
+      <GraphTabs pane={pane} setPane={setPane} balls />
       {pane === 'graphs' && <Graphs match={match} />}
       {pane === 'card' && match.innings.map((_, i) => (
         <Innings key={i} match={match} i={i} open={open.has(i)} onToggle={() => toggle(i)} />
       ))}
+      {pane === 'balls' && <BallsView match={match} onPick={onFix} />}
+      {pane !== 'graphs' && <Corrections match={match} onUndo={onUndoFix} />}
     </div>
   );
 }

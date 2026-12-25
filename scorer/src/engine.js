@@ -9,6 +9,8 @@
 // Every sentence the engine makes (results, situation, dismissals). English here; the app swaps in
 // its language with setSay(), and the PDF is always made in English (inEnglish) because the club
 // website reads it in English.
+import { cleanRules } from './localrules.js';
+
 export const ENGINE_EN = {
   won_by: '{team} won by {margin}', wickets: '{n} wickets', wicket: '1 wicket', runs: '{n} runs', run: '1 run',
   balls: '{n} balls', ball: '1 ball', won_by_left: '{team} won by {margin} ({n} balls left)', won_by_left_1: '{team} won by {margin} (1 ball left)',
@@ -19,7 +21,7 @@ export const ENGINE_EN = {
   inns_1: '{team} 1st inns', inns_2: '{team} 2nd inns', ov: '{overs} ov',
   how_b: 'b {b}', how_cb: 'c & b {b}', how_c: 'c {f} b {b}', how_lbw: 'lbw b {b}', how_st: 'st {f} b {b}', how_ro: 'run out ({f})',
   how_hw: 'hit wicket b {b}', how_obs: 'obstructing the field', how_hb: 'handled the ball', how_ht: 'hit the ball twice',
-  how_rh: 'retired hurt', how_rout: 'retired out', sub: 'sub', wk: 'wk',
+  how_rh: 'retired hurt', how_rout: 'retired out', how_rlim: 'retired (limit)', sub: 'sub', wk: 'wk',
 };
 const english = (k, v) => (ENGINE_EN[k] ?? k).replace(/\{(\w+)\}/g, (m, x) => (v && v[x] !== undefined ? v[x] : m));
 let say = english;
@@ -118,7 +120,10 @@ export function targetFor(m, i) {
 
 // ---------- the replay ----------
 
-export function summarize(m, i) {
+// `trace` (optional, used by editball.js to fix an earlier ball): an array that gets one entry
+// for every event the replay really used, in order: { at: its place in inn.events, t, ... }.
+// An event that is missing from it was ignored. Nothing else changes when it is given.
+export function summarize(m, i, trace) {
   const inn = m.innings[i];
   const cfg = m.config;
   const bpo = cfg.ballsPerOver || 6;
@@ -129,6 +134,9 @@ export function summarize(m, i) {
   const limit = oversLimit(m, i);
   const maxBalls = limit ? limit * bpo : Infinity;
   const target = targetFor(m, i);
+  // Local rules (localrules.js). All off for a match without them: every branch below that
+  // reads R then does exactly what it did before the rules existed.
+  const R = cleanRules(cfg.rules, bpo);
 
   let S = null;
   let N = null;
@@ -138,6 +146,8 @@ export function summarize(m, i) {
   let wk = 0;
   let legal = 0;
   let inOver = 0;
+  let inOverAll = 0; // every delivery of this over, wides and no-balls too (rule: most balls in an over)
+  const limitQueue = []; // batters retired at the run limit, in the order they went off
   let overRuns = 0;
   let opened = false;
   let complete = false;
@@ -155,14 +165,16 @@ export function summarize(m, i) {
   const partnerships = [];
   const fielding = Object.create(null);
 
-  const swap = () => { [S, N] = [N, S]; };
   const ensureBatter = (pid) => {
     if (!batters[pid]) {
       batters[pid] = { pid, name: nameBat(pid), runs: 0, balls: 0, fours: 0, sixes: 0, status: 'batting', how: '' };
       order.push(pid);
     } else if (batters[pid].status === 'retired') {
-      batters[pid].status = 'batting';
-      batters[pid].how = '';
+      const b = batters[pid];
+      // back from the run limit: he bats on with no limit this time
+      if (b.limit) { b.limit = false; b.back = true; limitQueue.splice(limitQueue.indexOf(pid), 1); }
+      b.status = 'batting';
+      b.how = '';
     }
     return batters[pid];
   };
@@ -174,16 +186,42 @@ export function summarize(m, i) {
     }
     return bowlers[pid];
   };
-  const available = () => bt.players.filter((p) => !batters[p.pid] || batters[p.pid].status === 'retired');
-  const startPart = () => { if (S && N) part = { a: S, b: N, runs: 0, balls: 0, startScore: runs }; };
-  const closePart = () => { if (part) { partnerships.push({ ...part, aName: nameBat(part.a), bName: nameBat(part.b) }); part = null; } };
   // Players can be added while scoring, so with playersPerSide set the innings ends on
   // wickets (10 for 11-a-side), not when the typed-in list runs out. Older matches had a
   // fixed lineup and no playersPerSide.
   const pps = cfg.playersPerSide || 0;
+  // Is there a batter who has not been in yet?
+  const fresh = () => (pps ? order.length < pps : bt.players.some((p) => !batters[p.pid]));
+  // A retired batter may come back: always when hurt; from the run limit only when the rule
+  // says so, nobody new is left, and it is his turn (first off, first back).
+  const canReturn = (b) => b.status === 'retired' && (!b.limit || (R.retireBack && !fresh() && limitQueue[0] === b.pid));
+  const canCome = () => fresh() || order.some((pid) => canReturn(batters[pid]));
+  // Last man stands: one batter at the crease and nobody who could join him.
+  const alone = () => R.lastMan && (S === null) !== (N === null) && !canCome();
+  const swap = () => { if (!alone()) [S, N] = [N, S]; }; // a lone batter keeps the strike
+  const settle = () => { if (S === null && N !== null && alone()) { S = N; N = null; } };
+  const available = () => bt.players.filter((p) => !batters[p.pid] || canReturn(batters[p.pid]));
+  const startPart = () => { if (S && N) part = { a: S, b: N, runs: 0, balls: 0, startScore: runs }; };
+  const closePart = () => { if (part) { partnerships.push({ ...part, aName: nameBat(part.a), bName: nameBat(part.b) }); part = null; } };
+  // Wickets the side can lose: one fewer than its players, all of them when the last man stands.
+  const wicketsMax = (pps || bt.players.length) - (R.lastMan ? 0 : 1);
   const checkAllOut = () => {
     if (complete || (S !== null && N !== null)) return;
-    if (pps ? wk >= pps - 1 : available().length === 0) { complete = true; reason = 'allout'; }
+    const nobody = S === null && N === null;
+    if (pps ? wk >= wicketsMax : available().length === 0 && (!R.lastMan || nobody)) { complete = true; reason = 'allout'; return; }
+    // Retire-at-limit can leave nobody to come in while wickets still stand: the innings is over.
+    if (R.retireAt && !canCome() && (!R.lastMan || nobody)) { complete = true; reason = 'allout'; }
+  };
+  // Rule "retire at N runs": the striker of this ball goes off not out once he has N, when a
+  // partner is at the other end and somebody can take his place. (The ball that ends the
+  // innings retires nobody; a batter who came back from the limit bats on.)
+  const limitRetire = (b) => {
+    if (!R.retireAt || b.status !== 'batting' || b.back || b.runs < R.retireAt) return;
+    if (S === null || N === null || (S !== b.pid && N !== b.pid) || !canCome()) return;
+    b.status = 'retired'; b.limit = true; b.how = say('how_rlim');
+    limitQueue.push(b.pid);
+    closePart();
+    if (S === b.pid) S = null; else N = null;
   };
   const chip = (ev) => {
     if (ev.wicket) return { t: 'w', label: ev.runs ? `W+${ev.runs}` : 'W' };
@@ -199,43 +237,56 @@ export function summarize(m, i) {
     return { t: ev.runs ? 'run' : 'dot', label: ev.runs ? String(ev.runs) : '•' };
   };
 
-  for (const ev of inn.events) {
+  let at = -1; // the place of the event in inn.events
+  let bowlerAt = -1; // the event that named the bowler now bowling
+  const note = (ev, more) => { if (trace) trace.push({ at, t: ev.t, ...more }); };
+  const traceQuota = trace ? (bowlerQuota(m, i) || Infinity) * bpo : Infinity;
+  for (let ev of inn.events) {
+    at += 1;
     if (complete) break;
     switch (ev.t) {
       case 'open':
         S = ev.striker; N = ev.nonStriker; bowler = ev.bowler;
         ensureBatter(S); ensureBatter(N); ensureBowler(bowler);
-        opened = true; startPart();
+        opened = true; startPart(); bowlerAt = at; note(ev);
         break;
       case 'bat':
         // a batter who is out, or already at the crease, cannot come in (again)
         if (ev.pid === S || ev.pid === N || batters[ev.pid]?.status === 'out') break;
+        // retired at the run limit and not (yet) allowed back
+        if (batters[ev.pid]?.status === 'retired' && !canReturn(batters[ev.pid])) break;
+        note(ev, { vacancy: S === null || N === null });
         if (S === null) S = ev.pid; else N = ev.pid;
         ensureBatter(ev.pid); startPart();
+        { const other = batters[S === ev.pid ? N : S]; if (other) limitRetire(other); } // he passed the limit while the other end was empty
         break;
       case 'bowler': {
-        bowler = ev.pid;
+        // fresh: he starts an over; blocked: he bowled the over before, or has no overs left
+        if (trace) note(ev, { fresh: bowler === null, blocked: bowler !== null ? '' : ev.pid === lastBowler ? 'last' : (bowlers[ev.pid]?.legal || 0) >= traceQuota ? 'quota' : '' });
+        bowler = ev.pid; bowlerAt = at;
         const b = ensureBowler(ev.pid);
         if (inOver === 0) { b.overRuns = 0; b.overBalls = 0; }
         break;
       }
-      case 'swap': swap(); break;
+      case 'swap': swap(); note(ev); break;
       case 'pen':
-        extras.pen += ev.runs; runs += ev.runs;
+        extras.pen += ev.runs; runs += ev.runs; note(ev);
         break;
       case 'retire': {
         const b = batters[ev.pid];
         if (!b) break;
+        note(ev, { role: S === ev.pid ? 'S' : N === ev.pid ? 'N' : 'X' });
         if (ev.hurt) { b.status = 'retired'; b.how = say('how_rh'); } else { b.status = 'out'; b.how = say('how_rout'); wk += 1; fow.push({ wkt: wk, score: runs, pid: ev.pid, name: b.name, over: fmtOvers(legal, bpo) }); }
         closePart();
         if (S === ev.pid) S = null; else if (N === ev.pid) N = null;
         checkAllOut();
         break;
       }
-      case 'declare': complete = true; reason = 'declared'; break;
-      case 'end': complete = true; reason = 'end'; break;
+      case 'declare': complete = true; reason = 'declared'; note(ev); break;
+      case 'end': complete = true; reason = 'end'; note(ev); break;
       case 'ball': {
-        if (!opened || S === null || N === null || bowler === null) break;
+        settle();
+        if (!opened || S === null || (N === null && !alone()) || bowler === null) break;
         const wide = ev.extra === 'wd';
         const nb = ev.extra === 'nb';
         const nbOff = ev.nbOff || 'bat';
@@ -243,6 +294,15 @@ export function summarize(m, i) {
         const bw = bowlers[bowler];
         const legalBall = !wide && !nb;
         const wasFree = freeHit;
+        // for the trace: the ball as it was bowled (who faced, who bowled, where in the over)
+        const tr = trace ? { S, N, bowler, bowlerAt, over: overs.length, k: inOver + 1, n: inOverAll + 1, free: freeHit, role: !ev.wicket ? '' : (ev.wicket.out || S) === S ? 'S' : ev.wicket.out === N ? 'N' : 'X' } : null;
+        // Rule: a wide / no-ball is not bowled again, so it uses up a ball of the over (the runs
+        // are still given). Never in the last over of the innings.
+        const lastOver = maxBalls !== Infinity && legal >= maxBalls - bpo;
+        const counts = legalBall || (!lastOver && (wide ? R.wideCounts : R.nbCounts));
+        // Rule: not out on the first ball faced. The ball counts, with no run and no wicket.
+        const safe = R.firstBallSafe && !!ev.wicket && (ev.wicket.out || S) === S && striker.balls === 0;
+        if (safe) ev = { ...ev, runs: 0, boundary: undefined, wicket: undefined, extra: ev.extra === 'b' || ev.extra === 'lb' ? undefined : ev.extra };
         let total = 0;
         let bat = 0;
         let charged = 0;
@@ -260,7 +320,9 @@ export function summarize(m, i) {
         if (bat && ev.boundary === 4) striker.fours += 1;
         if (bat && ev.boundary === 6) striker.sixes += 1;
         // a dot for the bowler: nothing charged to him (byes and leg byes count as dots)
-        if (legalBall) { legal += 1; inOver += 1; bw.legal += 1; bw.overBalls += 1; if (charged === 0) bw.dots += 1; }
+        if (counts) { legal += 1; inOver += 1; bw.legal += 1; bw.overBalls += 1; }
+        if (legalBall && charged === 0) bw.dots += 1;
+        inOverAll += 1;
         if (part) { part.runs += total; if (legalBall) part.balls += 1; }
 
         const ran = ev.boundary ? 0 : ev.runs;
@@ -300,26 +362,38 @@ export function summarize(m, i) {
           if (S === outPid) S = null; else if (N === outPid) N = null;
         } else if (legalBall) bw.streak = 0;
         chips.push(chip(ev));
+        if (tr) note(ev, { ...tr, chip: chips[chips.length - 1], safe });
         freeHit = !!cfg.freeHit && (nb || (wasFree && wide));
 
-        if (legalBall && inOver === bpo) {
+        // Rule: at most N deliveries in an over. An over cut short is still one whole over: the
+        // balls not bowled are counted, so overs stay "3.0" and the innings keeps its length.
+        const capped = R.maxOverBalls > 0 && inOverAll >= R.maxOverBalls;
+        if ((counts && inOver === bpo) || capped) {
+          const short = bpo - inOver;
+          if (short > 0) { legal += short; bw.legal += short; bw.overBalls += short; }
           swap();
           if (bw.overBalls === bpo && bw.overRuns === 0) bw.maidens += 1;
           bw.overRuns = 0; bw.overBalls = 0;
           overs.push({ no: overs.length + 1, bowler: bw.name, chips, runs: overRuns });
-          chips = []; overRuns = 0; inOver = 0; lastBowler = bowler; bowler = null;
+          chips = []; overRuns = 0; inOver = 0; inOverAll = 0; lastBowler = bowler; bowler = null;
         }
         if (target !== null && runs >= target) { complete = true; reason = 'target'; }
-        else { checkAllOut(); if (!complete && legal >= maxBalls) { complete = true; reason = 'overs'; } }
+        else {
+          const oversUp = legal >= maxBalls;
+          if (!oversUp) limitRetire(striker);
+          checkAllOut();
+          if (!complete && oversUp) { complete = true; reason = 'overs'; }
+        }
         break;
       }
       default: break;
     }
+    settle();
   }
 
   let needs = null;
   if (!opened) needs = 'open';
-  else if (!complete) needs = S === null || N === null ? 'batter' : bowler === null ? 'bowler' : null;
+  else if (!complete) needs = (S === null || N === null) && !alone() ? 'batter' : bowler === null ? 'bowler' : null;
 
   const ballsLeft = limit ? Math.max(0, maxBalls - legal) : null;
   const crr = legal ? (runs * bpo) / legal : 0;
@@ -352,6 +426,7 @@ export function summarize(m, i) {
     available: available(), didNotBat: bt.players.filter((p) => !batters[p.pid]),
     bowlerOptions, battingPlayers: bt.players, fieldingPlayers: fl.players,
     declared: reason === 'declared',
+    wicketsMax, alone: !complete && alone(), // wickets the side can lose; the last man is batting alone
   };
 }
 
@@ -421,7 +496,11 @@ export function usableOvers(m, overs) {
   const bpo = m.config.ballsPerOver || 6;
   // counted against the innings as it stands now, with no limit of its own in the way
   const free = { ...m, innings: m.innings.map((inn, k) => (k === last ? { ...inn, revised: inn.revised ? { ...inn.revised, overs: null } : null } : inn)) };
-  return summarize(free, last).legal > o * bpo ? null : o;
+  const legal = summarize(free, last).legal;
+  if (legal > o * bpo) return null;
+  // with "not bowled again except in the last over" a cut can change how a ball already bowled counts: not allowed
+  const cut = { ...m, innings: m.innings.map((inn, k) => (k === last ? { ...inn, revised: { ...(inn.revised || { target: null }), overs: o } } : inn)) };
+  return summarize(cut, last).legal !== legal ? null : o;
 }
 
 // "Rain: reduce overs" in the FIRST innings of a one-innings match. The chase gets the same
@@ -515,7 +594,7 @@ export function matchResult(m) {
     const chaser = m.innings[k].team;
     const defender = 1 - chaser;
     const tgt = s.target;
-    const left = (m.config.playersPerSide || m.teams[chaser].players.length) - 1 - s.wickets;
+    const left = s.wicketsMax - s.wickets;
     if (s.runs >= tgt) {
       return { done: true, type: 'win', winner: chaser, text: s.ballsLeft ? say(s.ballsLeft === 1 ? 'won_by_left_1' : 'won_by_left', { team: teamName(m, chaser), margin: count(left, 'wicket', 'wickets'), n: s.ballsLeft }) : winText(m, chaser, count(left, 'wicket', 'wickets')) };
     }
