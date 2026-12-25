@@ -1,0 +1,69 @@
+/* Leaderboard: period filter, highlighted "that's me" row, single-innings match links,
+   the fair-minimum note and the "How points work" explainer. */
+
+.lb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 20px; }
+.section .lb-head h2 { margin-bottom: 0; }
+.lb-period {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; max-width: 100%; padding-inline: 12px 4px; border-radius: 12px;
+  border: 1px solid rgba(59,182,220,0.45); background: #1a2333; color: var(--gold-light); cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+.lb-period:hover { transform: translateY(-1px); border-color: var(--gold); }
+.lb-period:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(59,182,220,0.22); }
+.lb-period svg { flex: none; }
+.lb-period select {
+  min-width: 0; max-width: min(62vw, 280px); height: 42px; padding-inline: 2px 6px; border: none; outline: none; background: transparent;
+  color: #f4fbff; font: 700 0.9rem var(--font-body); cursor: pointer; text-overflow: ellipsis;
+}
+.lb-period :is(option, optgroup) { color: #12141c; background: #fff; font-weight: 500; }
+
+.lb-table .lb-num { display: inline-block; unicode-bidi: isolate; font-weight: 800; font-variant-numeric: tabular-nums; }
+/* a single-innings row has two links: the name opens the player (whole row), this one the match */
+.lb-table .lb-row td a.lb-match {
+  position: relative; z-index: 1; display: inline-flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 40px;
+  color: var(--gold-ink); font-weight: 600; line-height: 1.25;
+}
+.lb-table .lb-row td a.lb-match::after { content: none; }
+.lb-match span { overflow-wrap: anywhere; }
+.lb-match:hover span { text-decoration: underline; }
+.lb-match small { color: #6b7280; font-weight: 500; font-size: 0.75rem; }
+
+/* the player the page was opened for (?player=) */
+.lb-table .lb-row.lb-me td { background: #fff4c9; font-weight: 700; }
+.lb-table .lb-row.lb-me:hover td { background: #ffeeb0; }
+.lb-table .lb-row.lb-me td:first-child { border-inline-start: 4px solid #f5b700; }
+html.motion .lb-table .lb-row.lb-me.in td { animation: lb-me-glow 1.4s ease-in-out 0.7s 2; }
+@keyframes lb-me-glow { 50% { background: #ffdf7a; } }
+
+.lb-note { display: flex; align-items: flex-start; gap: 8px; margin: 14px 0 0; color: #9fb3cc; font-size: 0.85rem; line-height: 1.5; }
+.lb-note svg { flex: none; margin-top: 3px; color: var(--gold-light); }
+
+.lb-how {
+  margin-top: 16px; border-radius: 14px; border: 1px solid rgba(59,182,220,0.3); color: #d7e4f1;
+  background: radial-gradient(ellipse at 0% 0%, rgba(59,182,220,0.14), transparent 55%), linear-gradient(160deg, rgba(30,42,74,0.9), rgba(18,20,28,0.9));
+  animation: reveal-up 0.5s var(--ease-out) 0.15s backwards;
+}
+.lb-how summary {
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 16px; cursor: pointer; list-style: none;
+  font-weight: 700; color: var(--gold-light); border-radius: 14px; transition: background 0.2s ease;
+}
+.lb-how summary::-webkit-details-marker { display: none; }
+.lb-how summary:hover { background: rgba(59,182,220,0.1); }
+.lb-how summary:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 2px; }
+.lb-how summary::after {
+  content: ''; width: 8px; height: 8px; margin-inline-start: auto; border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: rotate(45deg); transition: transform 0.25s var(--ease-out);
+}
+.lb-how[open] summary::after { transform: rotate(-135deg); }
+.lb-how ul { display: grid; gap: 6px; margin: 0; padding-block: 2px 4px; padding-inline: 36px 16px; font-size: 0.9rem; line-height: 1.5; }
+.lb-how[open] li { animation: reveal-up 0.35s var(--ease-out) calc(var(--i, 0) * 60ms) backwards; }
+.lb-how li::marker { color: var(--gold-light); }
+.lb-how p { margin: 8px 16px 14px; color: #9fb3cc; font-size: 0.82rem; line-height: 1.5; }
+
+@media (max-width: 480px) {
+  .lb-table th, .lb-table td { padding: 10px 8px; }
+  .lb-table th { font-size: 0.74rem; letter-spacing: 0.2px; }
+  .lb-table .lb-row td a.lb-match { white-space: normal; max-width: 104px; font-size: 0.85rem; }
+  .lb-period { width: 100%; }
+  .lb-period select { flex: 1; max-width: none; }
+}

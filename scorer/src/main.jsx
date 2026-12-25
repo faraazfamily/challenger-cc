@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { startLanguage } from './i18n';
+import './safety'; // before React starts, so an early "can be installed" event is not missed
 import './base.css';
 import './scorer.css';
 

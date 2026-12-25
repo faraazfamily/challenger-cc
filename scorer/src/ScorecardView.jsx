@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { summarize, tossText, inningsLabel, shareText } from './engine';
+import { summarize, tossText, inningsLabel, shareText, nextStep } from './engine';
 import { t } from './i18n';
+import { SendPdfDialog } from './SendDialogs';
+import ResultCardDialog from './CardDialog';
 
 // Scoreboard: toss line, then one collapsible section per innings with
 // batting (dismissal under the name), extras, total, bowling, fall of wickets and partnerships.
@@ -99,14 +101,23 @@ export default function ScorecardView({ match }) {
   const count = match.innings.length;
   const [open, setOpen] = useState(() => new Set([count - 1]));
   const [note, setNote] = useState('');
+  const [sendPdf, setSendPdf] = useState(false);
+  const [card, setCard] = useState(false);
+  const finished = nextStep(match).kind === 'done';
   const toggle = (i) => setOpen((o) => { const n = new Set(o); if (n.has(i)) n.delete(i); else n.add(i); return n; });
 
   return (
     <div className="sc-card-view">
-      <div className="card sc-toss">
+      <div className="card sc-toss sx-toss">
         <span>{tossText(match)}</span>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={async () => setNote(await shareScorecard(match))}>{t('k_sc_share')}</button>
+        <div className="sx-toss-btns">
+          <button type="button" className="btn btn-secondary btn-sm" onClick={async () => setNote(await shareScorecard(match))}>{t('k_sc_share')}</button>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => setSendPdf(true)}>{t('k_sc_send_pdf')}</button>
+          {finished && <button type="button" className="btn btn-secondary btn-sm" onClick={() => setCard(true)}>{t('k_sc_card_share')}</button>}
+        </div>
       </div>
+      {card && <ResultCardDialog match={match} onClose={() => setCard(false)} />}
+      {sendPdf && <SendPdfDialog match={match} onClose={() => setSendPdf(false)} />}
       {note && <div className="review-note">{note}</div>}
       {match.innings.map((_, i) => (
         <Innings key={i} match={match} i={i} open={open.has(i)} onToggle={() => toggle(i)} />

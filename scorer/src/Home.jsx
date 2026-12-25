@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, Download, Upload } from 'lucide-react';
+import { Plus, Download, Upload, Send, Smartphone, MonitorDown, ShieldCheck, ShieldAlert, Repeat } from 'lucide-react';
 import { useQuery } from './useQuery';
 import { useDialog } from './Dialog';
 import { historyItem, teamRecords, playerStats } from './stats';
@@ -7,10 +7,14 @@ import * as store from './store';
 import ScorerSetup from './ScorerSetup';
 import ScorerLive from './ScorerLive';
 import { t, useWords, formatName } from './i18n';
+import { SendPdfDialog, HandoverDialog, ClashDialog } from './SendDialogs';
+import { useInstall, installApp, keepStorage } from './safety';
+import { MAX_BACKUP_FILE } from './handover';
+import { rematchSeed } from './squad';
 
 const num = (v, d = 2) => (v === null || v === undefined ? '-' : v.toFixed(d));
 
-function History({ items, archived, setArchived, onOpen, onArchive, onDelete }) {
+function History({ items, archived, setArchived, onOpen, onArchive, onDelete, onPdf, onHandover, onAgain }) {
   return (
     <>
       <div className="sc-hist-bar">
@@ -31,8 +35,11 @@ function History({ items, archived, setArchived, onOpen, onArchive, onDelete }) 
             ))}
             <div className="sc-hist-result">{h.result ?? t(h.done ? 'k_sc_match_over' : 'k_sc_in_progress')}</div>
           </button>
-          <div className="sc-hist-actions">
+          <div className="sc-hist-actions sx-hist-actions">
             <button className="btn btn-primary btn-sm" onClick={() => onOpen(h)}>{t(h.done ? 'k_sc_view' : 'k_sc_resume')}</button>
+            <button className="btn btn-secondary btn-sm btn-icon" onClick={() => onPdf(h)}><Send size={14} aria-hidden="true" /> {t('k_sc_send_pdf')}</button>
+            <button className="btn btn-secondary btn-sm btn-icon" onClick={() => onHandover(h)} title={t('k_sc_handover')}><Smartphone size={14} aria-hidden="true" /> {t('k_sc_handover_short')}</button>
+            {h.done && <button className="btn btn-secondary btn-sm btn-icon" onClick={() => onAgain(h)}><Repeat size={14} aria-hidden="true" /> {t('k_sc_same_teams')}</button>}
             <button className="btn btn-secondary btn-sm" onClick={() => onArchive(h, !archived)}>{t(archived ? 'k_sc_unarchive' : 'k_sc_archive')}</button>
             <button className="btn btn-danger btn-sm" onClick={() => onDelete(h)}>{t('k_sc_delete')}</button>
           </div>
@@ -150,6 +157,16 @@ export default function Home() {
   const [teamFilter, setTeamFilter] = useState('');
 
   useEffect(() => { if (home) setVersion((v) => v + 1); }, [home]);
+  useEffect(() => { keepStorage(); }, []); // ask the browser, once, not to clear the saved matches
+
+  const [send, setSend] = useState(null); // { kind: 'pdf' | 'hand', row }: a History card's send sheets
+  const [clashes, setClashes] = useState([]); // matches in a picked file that differ from this phone's copy
+  const install = useInstall();
+  const bk = useMemo(() => store.backupInfo(), [version]);
+  // a gentle nudge: a week since the last backup, or three matches that are in no backup yet
+  const bkDue = bk.total > 0 && (bk.fresh >= 3 || (bk.at !== null && bk.days >= 7));
+  const bkLast = bk.at === null ? t('k_sc_bk_never') : bk.days === 0 ? t('k_sc_bk_today') : bk.days === 1 ? t('k_sc_bk_1day') : t('k_sc_bk_days', { n: bk.days });
+  const bkNew = bk.fresh === 0 ? t('k_sc_bk_new_0') : bk.fresh === 1 ? t('k_sc_bk_new_1') : t('k_sc_bk_new_n', { n: bk.fresh });
 
   // A match whose saved state is broken should not take the whole screen down.
   const safe = (fn, list) => list.flatMap((r) => { try { return [fn(r)]; } catch { return []; } });
@@ -164,7 +181,7 @@ export default function Home() {
   // Throws so the setup screen can show the problem (and stay filled in).
   function start(match) {
     const id = store.createMatch(match);
-    go({ new: null, adv: null, match: id }, true);
+    go({ new: null, adv: null, from: null, match: id }, true);
   }
 
   function archive(h, on) {
@@ -180,7 +197,11 @@ export default function Home() {
     toast(t('k_sc_deleted_toast'), 'success');
   }
 
-  const exit = () => go({ new: null, adv: null, match: null }, true);
+  const exit = () => go({ new: null, adv: null, match: null, from: null }, true);
+  // "Same teams again": New match, filled in from a finished one (its id rides in the URL, so a
+  // refresh keeps it; a match that is gone just gives the usual empty form).
+  const again = (id) => go({ match: null, adv: null, new: 1, from: id });
+  const seed = useMemo(() => (isNew && params.get('from') ? rematchSeed(store.getMatch(params.get('from'))?.state) : null), [isNew, params.get('from')]);
 
   // Backup / restore: matches live on this phone only, so a file moves them to another phone.
   const fileRef = useRef(null);
@@ -193,6 +214,8 @@ export default function Home() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    store.noteBackup();
+    setVersion((v) => v + 1);
     toast(t('k_sc_backup_saved'), 'success', 5000);
   }
   async function restore(e) {
@@ -200,18 +223,32 @@ export default function Home() {
     e.target.value = '';
     if (!file) return;
     try {
-      const n = store.restoreText(await file.text());
+      if (file.size > MAX_BACKUP_FILE) throw new Error(t('k_sc_file_too_big')); // not read at all
+      const got = store.readBackup(await file.text(), file.size);
+      const n = store.addRows(got.fresh);
       setVersion((v) => v + 1);
-      toast(n ? t(n === 1 ? 'k_sc_restored_1' : 'k_sc_restored_n', { n }) : t('k_sc_restored_none'), 'success');
+      // A hand-over file whose match is already here in another state: never replaced silently,
+      // the scorer sees both copies and decides. (A whole backup leaves this phone's matches alone.)
+      if (got.single && got.clashes.length) { setClashes(got.clashes); return; }
+      if (got.single) toast(t(n ? 'k_sc_ho_added' : 'k_sc_ho_same'), 'success', 5000);
+      else toast(n ? t(n === 1 ? 'k_sc_restored_1' : 'k_sc_restored_n', { n }) : t('k_sc_restored_none'), 'success');
     } catch (err) {
-      toast(err.message, 'error', 5000);
+      toast(err.message, 'error', 6000);
     }
   }
+  function settleClash(replace) {
+    const [now, ...rest] = clashes;
+    setClashes(rest);
+    if (!replace) { toast(t('k_sc_ho_kept'), 'info'); return; }
+    if (store.replaceMatch(now.incoming)) toast(t('k_sc_ho_replaced'), 'success');
+    else toast(t('k_sc_storage_full'), 'error', 5000);
+    setVersion((v) => v + 1);
+  }
 
-  if (isNew) return <ScorerSetup onStart={start} onCancel={exit} />;
+  if (isNew) return <ScorerSetup key={params.get('from') || 'new'} onStart={start} onCancel={exit} seed={seed} />;
   if (matchId) {
     return current
-      ? <ScorerLive key={matchId} initial={current.state} matchId={matchId} onExit={exit} />
+      ? <ScorerLive key={matchId} initial={current.state} matchId={matchId} onExit={exit} onAgain={() => again(matchId)} />
       : (
         <div className="empty-state">
           <p>{t('k_sc_not_on_phone')}</p>
@@ -230,15 +267,29 @@ export default function Home() {
         {HOME_TABS.map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>)}
       </div>
       {tab === 'history' && (
-        <History items={items} archived={showArchived} setArchived={setShowArchived} onOpen={(h) => go({ match: h.id })} onArchive={archive} onDelete={discard} />
+        <History items={items} archived={showArchived} setArchived={setShowArchived} onOpen={(h) => go({ match: h.id })} onArchive={archive} onDelete={discard}
+          onPdf={(h) => setSend({ kind: 'pdf', row: h.row })} onHandover={(h) => setSend({ kind: 'hand', row: h.row })} onAgain={(h) => again(h.id)} />
       )}
       {tab === 'teams' && <Teams teams={teams} onPick={(t) => { setTeamFilter(t.key); setTab('players'); }} />}
       {tab === 'players' && <Players players={players} team={teamFilter} setTeam={setTeamFilter} />}
-      <div className="sc-backup">
+      <div className="sc-backup sx-backup">
         <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={backup} disabled={!rows.length && !showArchived}><Download size={15} aria-hidden="true" /> {t('k_sc_backup')}</button>
         <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={() => fileRef.current?.click()}><Upload size={15} aria-hidden="true" /> {t('k_sc_restore')}</button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={restore} />
+        <input ref={fileRef} type="file" accept="application/json,.json,text/plain,.txt" hidden onChange={restore} />
+        {install.canPrompt && (
+          <button type="button" className="btn btn-primary btn-sm btn-icon" onClick={installApp}><MonitorDown size={15} aria-hidden="true" /> {t('k_sc_install')}</button>
+        )}
       </div>
+      {(bk.total > 0 || bk.at !== null) && (
+        <div className={`sx-bkinfo ${bkDue ? 'due' : ''}`} role={bkDue ? 'status' : undefined}>
+          {bkDue ? <ShieldAlert size={16} aria-hidden="true" /> : <ShieldCheck size={16} aria-hidden="true" />}
+          <span>{bkLast} · {bkNew}{bkDue && <><br />{t('k_sc_bk_remind')}</>}</span>
+        </div>
+      )}
+      {install.iosHint && !install.canPrompt && <p className="sx-ios">{t('k_sc_install_ios')}</p>}
+      {send?.kind === 'pdf' && <SendPdfDialog match={send.row.state} onClose={() => setSend(null)} />}
+      {send?.kind === 'hand' && <HandoverDialog row={send.row} onClose={() => setSend(null)} />}
+      {clashes.length > 0 && <ClashDialog key={clashes[0].incoming.id} clash={clashes[0]} onReplace={() => settleClash(true)} onKeep={() => settleClash(false)} />}
       <p className="sc-small sc-foot">{t('k_sc_foot')}</p>
     </div>
   );

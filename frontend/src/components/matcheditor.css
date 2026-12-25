@@ -1,0 +1,81 @@
+/* Check and fix: the admin's match editor. A popup like the player form (bottom sheet on phones),
+   built from stacked blocks so nothing needs a wide table: it has to work at 320px. */
+.me-card { width: min(720px, 100%); }
+.me-card .modal-head h3 { overflow-wrap: anywhere; }
+.me-close { min-height: 40px; flex: none; }
+.me-block { margin: 0 0 18px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fafcfd; animation: reveal-up 0.4s var(--ease-out, ease-out) backwards; }
+.me-block:nth-of-type(2) { animation-delay: 0.05s; }
+.me-block:nth-of-type(3) { animation-delay: 0.1s; }
+.me-block h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: 700 1.2rem/1.1 var(--font-display); letter-spacing: 0.4px; color: var(--text-dark); }
+.me-count { min-width: 24px; padding: 2px 8px; border-radius: 20px; background: #e7f6fb; color: var(--gold-ink); font: 700 0.78rem/1.4 var(--font-body); text-align: center; }
+.me-empty { margin: 0 0 12px; color: var(--text-muted); font-size: 0.9rem; }
+.me-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+.me-fields .form-group { margin-bottom: 12px; min-width: 0; }
+.me-card input, .me-card select { min-height: 42px; font-family: inherit; color: var(--text-dark); background: #fff; }
+
+/* one batting or bowling line */
+.me-row { margin-bottom: 10px; padding: 10px; border: 1px solid #dfe7ee; border-radius: 12px; background: #fff; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+.me-row:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(59,182,220,0.16); }
+.me-row.fresh { animation: me-new 0.9s var(--ease-out, ease-out) backwards; }
+@keyframes me-new { from { opacity: 0; transform: translateY(10px); background: #e1f3fa; } 60% { opacity: 1; transform: none; background: #e1f3fa; } to { background: #fff; } }
+.me-row.bad { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(192,57,43,0.14); animation: me-shake 0.35s ease; }
+@keyframes me-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.me-row-top { display: flex; align-items: center; gap: 8px; }
+.me-player { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #d0cdc0; border-radius: 8px; font-size: 0.95rem; font-weight: 600; }
+.me-remove {
+  flex: none; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  border: 1px solid #f1c9c4; border-radius: 8px; background: #fdf1ef; color: var(--danger); transition: background 0.15s ease, transform 0.15s ease;
+}
+.me-remove:hover { background: #fbdedb; transform: translateY(-1px); }
+.me-nums { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.me-num { display: block; min-width: 0; }
+.me-num span { display: block; margin-bottom: 3px; color: var(--text-muted); font-size: 0.72rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.me-num input, .me-num select { width: 100%; padding: 6px 8px; border: 1px solid #d0cdc0; border-radius: 8px; font-size: 1rem; font-variant-numeric: tabular-nums; text-align: center; }
+.me-out { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.me-tick { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 10px; border: 1px solid #d0cdc0; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--text-dark); }
+.me-tick input { width: 18px; height: 18px; min-height: 0; accent-color: var(--gold-ink); }
+.me-tick:has(input:checked) { border-color: var(--gold); background: #e7f6fb; color: var(--gold-ink); }
+.me-how { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #d0cdc0; border-radius: 8px; font-size: 0.92rem; }
+.me-card input:focus, .me-card select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(59,182,220,0.22); }
+.me-add { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; }
+
+/* scorecard lines the upload did not save */
+.me-unsaved { margin: 0 0 18px; padding: 14px; border: 1px solid #f0a03c; border-inline-start-width: 5px; border-radius: 14px; background: #fff5e6; color: #6b3a00; animation: reveal-up 0.45s var(--ease-out, ease-out) backwards; }
+.me-unsaved-head { display: flex; align-items: center; gap: 8px; color: #8a4b00; }
+.me-unsaved-head svg { flex: none; }
+.me-unsaved-head strong { font-size: 1rem; }
+.me-card .me-unsaved p { margin: 6px 0 10px; color: #6b3a00; font-size: 0.88rem; }
+.me-un-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-top: 1px solid rgba(240,160,60,0.4); }
+.me-un-text { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.me-un-text strong { overflow-wrap: anywhere; }
+.me-un-text span { font-size: 0.84rem; color: #8a5a1c; }
+.me-un-acts { flex: 1 1 220px; display: flex; gap: 8px; min-width: 0; }
+.me-un-acts select { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #f0a03c; border-radius: 8px; font-size: 0.92rem; }
+.me-leave { flex: none; min-height: 42px; background: #fff; color: #8a4b00; border-color: #f0a03c; }
+
+/* on the upload result card: lines that were not saved, and the way into the editor */
+.fix-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 12px 0; padding: 12px 14px; border: 1px solid #f0a03c; border-inline-start-width: 5px; border-radius: 12px; background: #fff5e6; animation: reveal-up 0.45s var(--ease-out, ease-out) backwards; }
+.card .fix-note p { flex: 1 1 200px; margin: 0; color: #6b3a00; font-weight: 600; font-size: 0.92rem; }
+.fix-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+.fix-note .fix-btn { background: #e8890c; color: #fff; box-shadow: 0 6px 16px rgba(232,137,12,0.28); }
+
+/* Save stays in reach while the rows scroll */
+/* (the sticky edge is measured inside the scroller's padding, hence the negative offsets) */
+.me-foot { position: sticky; bottom: -40px; z-index: 2; margin: 0 -22px -22px; padding: 12px 22px 16px; background: #fff; border-top: 1px solid var(--line); border-radius: 0 0 16px 16px; }
+.me-error { margin: 0 0 10px; font-weight: 600; }
+.me-foot-acts { display: flex; justify-content: flex-end; gap: 8px; }
+.me-foot-acts .btn { min-height: 44px; min-width: 120px; }
+
+@media (max-width: 720px) {
+  .me-foot { bottom: calc(-18px - env(safe-area-inset-bottom)); margin: 0 -16px calc(-18px - env(safe-area-inset-bottom)); padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-radius: 0; }
+  .me-foot-acts .btn { flex: 1; min-width: 0; }
+  .me-block { padding: 12px 10px; }
+}
+@media (max-width: 520px) {
+  .me-fields { grid-template-columns: minmax(0, 1fr); }
+  /* five small boxes do not fit a narrow phone: innings + two, then the other two */
+  .me-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .me-out { flex-wrap: wrap; }
+  .me-how { flex-basis: 140px; }
+  .me-un-acts { flex-basis: 100%; }
+}

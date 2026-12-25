@@ -3,6 +3,10 @@ import { Link } from 'react-router-dom';
 import { Trophy, CircleX, Users, ArrowRight, CalendarDays } from 'lucide-react';
 import { api, cached } from '../api';
 import PlayerCard from '../components/PlayerCard';
+import NextMatch from '../components/NextMatch';
+import MilestoneWatch from '../components/MilestoneWatch';
+import LastMatchStar from '../components/MatchStar';
+import { NoticeStrip, ClubContact, SponsorStrip } from '../components/ClubStrips';
 import { SkeletonCards, EmptyState } from '../components/Feedback';
 import { CountUp } from '../motion';
 import { t, tx, formatDate } from '../i18n';
@@ -34,6 +38,7 @@ export default function Home() {
 
   return (
     <div>
+      <NoticeStrip />
       <div className="hero">
         <div className="container">
           <div className="hero-crest">
@@ -61,6 +66,8 @@ export default function Home() {
           ))}
         </div>
 
+        <NextMatch matches={matches} team={team} />
+
         {recent.length > 0 && (
           <>
             <div className="section-head" data-reveal>
@@ -87,12 +94,18 @@ export default function Home() {
           </>
         )}
 
+        <LastMatchStar />
+
+        <MilestoneWatch />
+
         {team?.about && (
           <div className="about-block">
             <h2 data-reveal>{t('k_about_club')}</h2>
             <p data-reveal>{team.about}</p>
           </div>
         )}
+
+        <ClubContact />
 
         <div className="section-head" data-reveal>
           <h2>{t('k_squad_highlights')}</h2>
@@ -105,6 +118,8 @@ export default function Home() {
             {squad.map((p) => <PlayerCard key={p.id} player={p} />)}
           </div>
         )}
+
+        <SponsorStrip />
       </div>
     </div>
   );

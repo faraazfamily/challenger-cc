@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -120,7 +121,11 @@ func (s *Server) UploadScorecard(c *gin.Context) {
 
 // POST /api/scorecards/upload (admin only)
 // Reads both teams from the PDF ("X v/s Y"), creates the match, and saves
-// stats only for names that exactly match the squad. Nothing is left to edit.
+// stats only for names that exactly match the squad. The lines it could not
+// place come back as "unmatched", for the admin to check in the match editor.
+// With the form field fixture_id the scorecard fills that upcoming fixture
+// instead of creating a new match. A fixture is only ever linked when the
+// admin picked it: nothing here guesses which fixture a scorecard belongs to.
 func (s *Server) ImportScorecard(c *gin.Context) {
 	file, _, err := c.Request.FormFile("scorecard")
 	if err != nil {
@@ -199,6 +204,31 @@ func (s *Server) ImportScorecard(c *gin.Context) {
 		return
 	}
 
+	// The fixture the admin said this scorecard belongs to, if any.
+	fixtureID := 0
+	var fixture matchFields
+	if raw := strings.TrimSpace(c.PostForm("fixture_id")); raw != "" && raw != "0" {
+		id, err := strconv.Atoi(raw)
+		if err != nil || id < 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "That fixture was not found."})
+			return
+		}
+		fixture, err = s.savedMatch(id)
+		if err == sql.ErrNoRows {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "That fixture was not found."})
+			return
+		}
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load the fixture"})
+			return
+		}
+		if fixture.Result != "Upcoming" {
+			c.JSON(http.StatusConflict, gin.H{"error": "That fixture already has a result. Save this scorecard as a new match."})
+			return
+		}
+		fixtureID = id
+	}
+
 	pdfURL, err := s.storePDF(fileBytes)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save uploaded file: " + err.Error()})
@@ -217,14 +247,40 @@ func (s *Server) ImportScorecard(c *gin.Context) {
 	if matchDate == "" {
 		matchDate = time.Now().Format("2006-01-02")
 	}
+	venue := result.Meta.Venue
 	var matchID int
-	err = tx.QueryRow(
-		`CALL sp_match_create(NULL, $1, $2, $3, $4, $5, $6, $7, TRUE, NULL)`,
-		opponent, matchDate, nullify(result.Meta.Venue), nullify(ourScore), nullify(oppScore), matchResult, nullify(result.Meta.ResultNote),
-	).Scan(&matchID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create match from the PDF"})
-		return
+	if fixtureID > 0 {
+		// Fill the fixture: the scorecard's date and ground when it prints them, else the fixture's.
+		// The opponent, tournament and start time the admin entered for the fixture stay.
+		var affected int
+		err = tx.QueryRow(
+			`CALL sp_fixture_fill($1, $2, $3, $4, $5, $6, $7, 0)`,
+			fixtureID, nullify(result.Meta.Date), nullify(result.Meta.Venue), nullify(ourScore), nullify(oppScore), matchResult, nullify(result.Meta.ResultNote),
+		).Scan(&affected)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save the result of the fixture"})
+			return
+		}
+		if affected == 0 {
+			c.JSON(http.StatusConflict, gin.H{"error": "That fixture already has a result. Save this scorecard as a new match."})
+			return
+		}
+		matchID, opponent = fixtureID, fixture.Opponent
+		if result.Meta.Date == "" {
+			matchDate = fixture.MatchDate
+		}
+		if venue == "" {
+			venue = fixture.Venue
+		}
+	} else {
+		err = tx.QueryRow(
+			`CALL sp_match_create(NULL, $1, $2, $3, $4, $5, $6, $7, TRUE, NULL)`,
+			opponent, matchDate, nullify(result.Meta.Venue), nullify(ourScore), nullify(oppScore), matchResult, nullify(result.Meta.ResultNote),
+		).Scan(&matchID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create match from the PDF"})
+			return
+		}
 	}
 	if _, err := tx.Exec(`CALL sp_scorecard_insert($1, $2, $3, true, $4)`, matchID, pdfURL, result.RawText, contentHash); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save scorecard record"})
@@ -255,8 +311,11 @@ func (s *Server) ImportScorecard(c *gin.Context) {
 		"our_score":      ourScore,
 		"opponent_score": oppScore,
 		"match_date":     matchDate,
-		"venue":          result.Meta.Venue,
+		"venue":          venue,
 		"saved":          saved,
+		"unmatched":      unmatchedRows(result, squadNames),
+		"linked_fixture": fixtureID > 0,
+		"tournament_id":  fixture.TournamentID,
 	})
 }
 

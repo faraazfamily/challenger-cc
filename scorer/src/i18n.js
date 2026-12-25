@@ -13,7 +13,7 @@ export const LANGS = [
   { code: 'ar', name: 'العربية', font: 'Noto+Sans+Arabic', rtl: true },
   { code: 'ur', name: 'اردو', font: 'Noto+Sans+Arabic', rtl: true },
 ];
-const API = import.meta.env.DEV ? '' : 'https://challenger-cc.onrender.com'; // dev: vite proxy
+export const API = import.meta.env.DEV ? '' : 'https://challenger-cc.onrender.com'; // dev: vite proxy
 const KEY = 'cs_lang';
 const SAVED = (code) => `cs_words_${code}`;
 

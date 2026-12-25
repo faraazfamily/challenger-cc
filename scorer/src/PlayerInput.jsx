@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { t } from './i18n';
+import { ScriptHint } from './SquadTools';
 
 // Player box: a compact dropdown with the players already in this match, names from this
 // team's earlier matches on this phone, and "+ Add" for a typed name. Typing filters it;
@@ -56,6 +57,7 @@ export default function PlayerInput({ options = [], squad = [], onPick, placehol
           onFocus={() => setFocused(true)} onClick={() => setFocused(true)} onBlur={() => setFocused(false)} />
         {!alwaysOpen && <span className="sc-pin-caret" aria-hidden="true">▾</span>}
       </div>
+      <ScriptHint name={q} />
       {open && (
         <div className="sc-drop" role="listbox">
           {items.length === 0 && <div className="sc-drop-empty">{t(needle ? 'k_sc_no_match_found' : 'k_sc_type_to_add')}</div>}

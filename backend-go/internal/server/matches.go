@@ -2,7 +2,9 @@ package server
 
 import (
 	"database/sql"
+	"encoding/json"
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -23,8 +25,8 @@ func (s *Server) GetMatches(c *gin.Context) {
 		var opponent, result string
 		var inRecords bool
 		var matchDate sql.NullTime
-		var venue, ourScore, oppScore, tournamentName sql.NullString
-		if err := rows.Scan(&id, &tournamentID, &opponent, &matchDate, &venue, &ourScore, &oppScore, &result, &tournamentName, &inRecords); err != nil {
+		var venue, ourScore, oppScore, tournamentName, matchTime sql.NullString
+		if err := rows.Scan(&id, &tournamentID, &opponent, &matchDate, &venue, &ourScore, &oppScore, &result, &tournamentName, &inRecords, &matchTime); err != nil {
 			continue
 		}
 		matches = append(matches, gin.H{
@@ -32,6 +34,7 @@ func (s *Server) GetMatches(c *gin.Context) {
 			"match_date": nullableDate(matchDate), "venue": nullableString(venue),
 			"our_score": nullableString(ourScore), "opponent_score": nullableString(oppScore),
 			"result": result, "tournament_name": nullableString(tournamentName), "in_records": inRecords,
+			"match_time": nullableString(matchTime),
 		})
 	}
 	c.JSON(http.StatusOK, matches)
@@ -45,11 +48,11 @@ func (s *Server) GetMatch(c *gin.Context) {
 	var tournamentID sql.NullInt32
 	var opponent, result string
 	var matchDate sql.NullTime
-	var venue, ourScore, oppScore, tournamentName, noteVal sql.NullString
+	var venue, ourScore, oppScore, tournamentName, noteVal, matchTime sql.NullString
 	var inRecords bool
 
 	err := s.DB.QueryRow(`SELECT * FROM fn_match($1)`, id).
-		Scan(&mid, &tournamentID, &opponent, &matchDate, &venue, &ourScore, &oppScore, &result, &tournamentName, &noteVal, &inRecords)
+		Scan(&mid, &tournamentID, &opponent, &matchDate, &venue, &ourScore, &oppScore, &result, &tournamentName, &noteVal, &inRecords, &matchTime)
 	if err == sql.ErrNoRows {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Match not found"})
 		return
@@ -108,6 +111,7 @@ func (s *Server) GetMatch(c *gin.Context) {
 		"our_score": nullableString(ourScore), "opponent_score": nullableString(oppScore),
 		"result": result, "tournament_name": nullableString(tournamentName),
 		"batting": batting, "bowling": bowling, "result_note": nullableString(noteVal), "in_records": inRecords,
+		"match_time": nullableString(matchTime), "potm": s.matchStars(mid),
 	})
 }
 
@@ -119,24 +123,44 @@ type matchRequest struct {
 	OurScore      string `json:"our_score"`
 	OpponentScore string `json:"opponent_score"`
 	Result        string `json:"result"`
+	MatchTime     string `json:"match_time"`
 }
 
 // POST /api/matches (admin only)
+// Without a result this adds a fixture: a match still to be played, with an optional start time.
 func (s *Server) CreateMatch(c *gin.Context) {
 	var req matchRequest
-	if err := c.ShouldBindJSON(&req); err != nil || req.Opponent == "" || req.MatchDate == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Opponent and match_date are required"})
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
 		return
 	}
 	if req.Result == "" {
 		req.Result = "Upcoming"
 	}
+	if req.TournamentID != nil && *req.TournamentID <= 0 {
+		req.TournamentID = nil
+	}
+	f := matchFields{
+		TournamentID: req.TournamentID, Opponent: clip(req.Opponent, 150), MatchDate: strings.TrimSpace(req.MatchDate),
+		Venue: clip(req.Venue, 150), OurScore: clip(req.OurScore, 50), OpponentScore: clip(req.OpponentScore, 50),
+		Result: req.Result, MatchTime: req.MatchTime,
+	}
+	if msg := checkMatchFields(&f); msg != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": msg})
+		return
+	}
 
 	var id int
-	err := s.DB.QueryRow(
-		`CALL sp_match_create($1, $2, $3, $4, $5, $6, $7, NULL, TRUE, NULL)`,
-		req.TournamentID, req.Opponent, req.MatchDate, nullify(req.Venue), nullify(req.OurScore), nullify(req.OpponentScore), req.Result,
-	).Scan(&id)
+	var err error
+	if f.Result == "Upcoming" {
+		err = s.DB.QueryRow(`CALL sp_fixture_create($1, $2, $3, $4, $5, NULL)`,
+			f.TournamentID, f.Opponent, f.MatchDate, nullify(f.Venue), nullify(f.MatchTime)).Scan(&id)
+	} else {
+		err = s.DB.QueryRow(
+			`CALL sp_match_create($1, $2, $3, $4, $5, $6, $7, NULL, TRUE, NULL)`,
+			f.TournamentID, f.Opponent, f.MatchDate, nullify(f.Venue), nullify(f.OurScore), nullify(f.OpponentScore), f.Result,
+		).Scan(&id)
+	}
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create match"})
 		return
@@ -144,18 +168,58 @@ func (s *Server) CreateMatch(c *gin.Context) {
 	c.JSON(http.StatusCreated, gin.H{"id": id})
 }
 
+// savedMatch reads the editable fields of one match. sql.ErrNoRows when there is no such match.
+func (s *Server) savedMatch(id interface{}) (matchFields, error) {
+	var f matchFields
+	var tournamentID sql.NullInt32
+	var matchDate sql.NullTime
+	var venue, ourScore, oppScore, note, matchTime sql.NullString
+	err := s.DB.QueryRow(
+		`SELECT tournament_id, opponent, match_date, venue, our_score, opponent_score, result, result_note, match_time FROM fn_match($1)`, id,
+	).Scan(&tournamentID, &f.Opponent, &matchDate, &venue, &ourScore, &oppScore, &f.Result, &note, &matchTime)
+	if err != nil {
+		return f, err
+	}
+	if tournamentID.Valid {
+		tid := int(tournamentID.Int32)
+		f.TournamentID = &tid
+	}
+	if matchDate.Valid {
+		f.MatchDate = matchDate.Time.Format("2006-01-02")
+	}
+	f.Venue, f.OurScore, f.OpponentScore, f.ResultNote, f.MatchTime = venue.String, ourScore.String, oppScore.String, note.String, matchTime.String
+	return f, nil
+}
+
 // PUT /api/matches/:id (admin only)
+// Changes only the fields that are in the request: {"tournament_id": 3} moves the match into a
+// tournament and leaves the date, ground, scores, result line and start time as they were.
 func (s *Server) UpdateMatch(c *gin.Context) {
-	var req matchRequest
-	if err := c.ShouldBindJSON(&req); err != nil {
+	var body map[string]json.RawMessage
+	if err := c.ShouldBindJSON(&body); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		return
+	}
+	cur, err := s.savedMatch(c.Param("id"))
+	if err == sql.ErrNoRows {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Match not found"})
+		return
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update match"})
+		return
+	}
+	f, msg := applyMatchPatch(cur, body)
+	if msg != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": msg})
 		return
 	}
 
 	var affected int
-	err := s.DB.QueryRow(
-		`CALL sp_match_update($1, $2, $3, $4, $5, $6, $7, $8, 0)`,
-		c.Param("id"), req.TournamentID, req.Opponent, req.MatchDate, nullify(req.Venue), nullify(req.OurScore), nullify(req.OpponentScore), req.Result,
+	err = s.DB.QueryRow(
+		`CALL sp_match_update($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 0)`,
+		c.Param("id"), f.TournamentID, f.Opponent, f.MatchDate, nullify(f.Venue), nullify(f.OurScore), nullify(f.OpponentScore), f.Result,
+		nullify(f.ResultNote), nullify(f.MatchTime),
 	).Scan(&affected)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to update match"})
@@ -185,6 +249,7 @@ type battingStatInput struct {
 	Sixes         int    `json:"sixes"`
 	IsOut         *bool  `json:"is_out"`
 	DismissalType string `json:"dismissal_type"`
+	InningsNo     int    `json:"innings_no"` // 1 when left out
 }
 
 type bowlingStatInput struct {
@@ -193,6 +258,7 @@ type bowlingStatInput struct {
 	Maidens      int     `json:"maidens"`
 	RunsConceded int     `json:"runs_conceded"`
 	Wickets      int     `json:"wickets"`
+	InningsNo    int     `json:"innings_no"` // 1 when left out
 }
 
 type saveStatsRequest struct {
@@ -201,13 +267,37 @@ type saveStatsRequest struct {
 }
 
 // PUT /api/matches/:id/stats (admin only) — overwrites this match's batting/bowling
-// rows inside a transaction. Career averages on player profiles are computed live
+// rows inside a transaction. Each row may carry innings_no (1 when left out); the rows are
+// checked first (see checkStats) and nothing is saved when one of them is wrong. Career averages on player profiles are computed live
 // from these rows, so saving here is what makes stats show up everywhere else.
 func (s *Server) SaveMatchStats(c *gin.Context) {
 	matchID := c.Param("id")
 	var req saveStatsRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body"})
+		return
+	}
+
+	saved, err := s.savedMatch(matchID)
+	if err == sql.ErrNoRows {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Match not found"})
+		return
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to save match stats"})
+		return
+	}
+	if saved.Result == "Upcoming" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Set the result of this match before saving its scorecard."})
+		return
+	}
+	known, err := s.squadIDs()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to load players"})
+		return
+	}
+	if msg := checkStats(&req, known); msg != "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": msg})
 		return
 	}
 
@@ -232,16 +322,16 @@ func (s *Server) SaveMatchStats(c *gin.Context) {
 		if b.IsOut != nil {
 			isOut = *b.IsOut
 		}
-		if _, err := tx.Exec(`CALL sp_batting_insert($1, $2, 1, $3, $4, $5, $6, $7, $8)`,
-			matchID, b.PlayerID, b.Runs, b.BallsFaced, b.Fours, b.Sixes, isOut, nullify(b.DismissalType)); err != nil {
+		if _, err := tx.Exec(`CALL sp_batting_insert($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+			matchID, b.PlayerID, b.InningsNo, b.Runs, b.BallsFaced, b.Fours, b.Sixes, isOut, nullify(b.DismissalType)); err != nil {
 			fail("Failed to save match stats")
 			return
 		}
 	}
 
 	for _, bw := range req.Bowling {
-		if _, err := tx.Exec(`CALL sp_bowling_insert($1, $2, 1, $3, $4, $5, $6)`,
-			matchID, bw.PlayerID, bw.Overs, bw.Maidens, bw.RunsConceded, bw.Wickets); err != nil {
+		if _, err := tx.Exec(`CALL sp_bowling_insert($1, $2, $3, $4, $5, $6, $7)`,
+			matchID, bw.PlayerID, bw.InningsNo, bw.Overs, bw.Maidens, bw.RunsConceded, bw.Wickets); err != nil {
 			fail("Failed to save match stats")
 			return
 		}
@@ -258,6 +348,24 @@ func (s *Server) SaveMatchStats(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"success": true})
+}
+
+// squadIDs is the id of every player on the squad.
+func (s *Server) squadIDs() (map[int]bool, error) {
+	rows, err := s.DB.Query(`SELECT id FROM fn_player_names()`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	known := map[int]bool{}
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		known[id] = true
+	}
+	return known, rows.Err()
 }
 
 // PUT /api/matches/:id/in-records

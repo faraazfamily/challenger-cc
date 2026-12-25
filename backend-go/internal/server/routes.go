@@ -38,6 +38,16 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 	r.GET("/api/team", s.GetTeam)
 	r.PUT("/api/team", auth, s.UpdateTeam)
 
+	// Club desk (club.go): details, home-page notices and sponsors
+	r.GET("/api/club", s.GetClub)
+	r.PUT("/api/club", auth, s.UpdateClub)
+	r.GET("/api/club/notices", auth, s.GetClubNotices)
+	r.POST("/api/club/notices", auth, s.CreateClubNotice)
+	r.DELETE("/api/club/notices/:id", auth, s.DeleteClubNotice)
+	r.POST("/api/club/sponsors", auth, s.CreateClubSponsor)
+	r.PUT("/api/club/sponsors/:id", auth, s.UpdateClubSponsor)
+	r.DELETE("/api/club/sponsors/:id", auth, s.DeleteClubSponsor)
+
 	r.GET("/api/players", s.GetPlayers)
 	r.GET("/api/players/:id", s.GetPlayer)
 	r.POST("/api/players", auth, s.CreatePlayer)
@@ -64,4 +74,7 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 
 	r.GET("/api/stats/leaderboard", s.GetLeaderboard)
 	r.GET("/api/stats/team-record", s.GetTeamRecord)
+	r.GET("/api/stats/milestones", s.GetMilestones)
+	r.GET("/api/stats/records", s.GetRecords)
+	r.GET("/api/stats/mvp", s.GetMvp)
 }

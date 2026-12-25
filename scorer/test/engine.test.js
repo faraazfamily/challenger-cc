@@ -431,3 +431,237 @@ test('a result picked by hand with no note is worded in the current language', (
   g.m = E.setOverride(g.m, { type: 'noresult', winner: null, text: 'rain stopped play' });
   assert.equal(E.matchResult(g.m).text, 'rain stopped play');
 });
+
+// ---------------------------------------------------------------- rain: fewer overs
+const over = (g, ...runs) => g.balls(...(runs.length ? runs : [0, 0, 0, 0, 0, 0]));
+
+test('rain in the first innings: the innings closes at the new overs, and the chase gets the same', () => {
+  const g = match({ overs: 5 }).open('A', 'B', 'X');
+  over(g, 6, 0, 0, 0, 0, 0);
+  g.m = E.reduceOvers(g.m, 2);
+  assert.equal(g.s.limit, 2);
+  assert.equal(g.s.ballsLeft, 6);
+  assert.equal(g.m.config.overs, 5); // the match's own setting is never rewritten
+  g.bowler('Y');
+  over(g);
+  assert.equal(g.s.complete, true);
+  assert.equal(g.s.reason, 'overs');
+  assert.equal(g.s.overs, '2.0');
+  g.next().open('P', 'Q', 'A1');
+  assert.equal(g.s.limit, 2);
+  assert.equal(g.s.target, 7);
+  assert.equal(g.s.ballsLeft, 12);
+  assert.equal(E.situation(g.m), 'Hamid need 7 runs from 12 balls');
+  over(g, 1, 0, 0, 0, 0, 0);
+  g.bowler('A2');
+  over(g);
+  assert.equal(g.s.complete, true);
+  assert.equal(E.matchResult(g.m).text, 'Asad won by 5 runs');
+});
+
+test('rain: cutting to the overs already bowled closes the innings there', () => {
+  const g = match({ overs: 5 }).open('A', 'B', 'X');
+  over(g, 4, 0, 0, 0, 0, 0);
+  assert.equal(g.s.needs, 'bowler');
+  g.m = E.reduceOvers(g.m, 1);
+  assert.equal(g.s.complete, true);
+  assert.equal(g.s.reason, 'overs');
+  assert.equal(g.s.runs, 4);
+  assert.equal(E.nextStep(g.m).kind, 'next');
+});
+
+test('rain: overs cannot go below what is bowled, above the match, or be a part over', () => {
+  const g = match({ overs: 5 }).open('A', 'B', 'X');
+  over(g);
+  g.bowler('Y').balls(1);
+  for (const bad of [1, 0, -2, 6, 2.5, '', 'x', null]) {
+    assert.equal(E.usableOvers(g.m, bad), null, String(bad));
+    assert.equal(E.reduceOvers(g.m, bad), g.m, String(bad)); // the very same match: nothing changed
+  }
+  assert.equal(E.usableOvers(g.m, 2), 2);
+  assert.equal(E.usableOvers(g.m, '3'), 3);
+  // a second, deeper cut is measured against the balls bowled, not against the first cut
+  g.m = E.reduceOvers(g.m, 4);
+  assert.equal(E.usableOvers(g.m, 2), 2);
+  assert.equal(E.usableOvers(g.m, 1), null);
+});
+
+test('rain: typing the full overs again takes the cut away', () => {
+  const g = match({ overs: 5 }).open('A', 'B', 'X');
+  g.m = E.reduceOvers(g.m, 3);
+  assert.equal(g.s.limit, 3);
+  g.m = E.reduceOvers(g.m, 5);
+  assert.equal(g.m.innings[0].revised, null);
+  assert.equal(g.s.limit, 5);
+  g.balls(0, 0, 0, 0, 0, 0).next();
+  assert.equal(g.m.innings[1].revised, null);
+});
+
+test('rain: "reduce overs" is for the first innings of a one-innings match only', () => {
+  const g = match({ overs: 2 }).open('A', 'B', 'X');
+  over(g); g.bowler('Y'); over(g);
+  g.next().open('P', 'Q', 'A1');
+  assert.equal(E.reduceOvers(g.m, 1), g.m); // the chase uses reviseTarget
+  const test = match({ format: 'Test' }).open('A', 'B', 'X');
+  assert.equal(E.reduceOvers(test.m, 10), test.m);
+  assert.equal(E.usableOvers(test.m, 10), null);
+});
+
+test('rain: the bowler limit shrinks with the overs, the way setup works it out', () => {
+  const cfg = (overs, maxBowlerOvers) => ({ overs, maxBowlerOvers });
+  assert.equal(E.scaledBowlerOvers(cfg(20, 4), 12), 3); // one fifth, rounded up
+  assert.equal(E.scaledBowlerOvers(cfg(20, 4), 10), 2);
+  assert.equal(E.scaledBowlerOvers(cfg(20, 4), 5), 1);
+  assert.equal(E.scaledBowlerOvers(cfg(50, 10), 31), 7);
+  assert.equal(E.scaledBowlerOvers(cfg(20, 4), 20), 4); // no cut, no change
+  assert.equal(E.scaledBowlerOvers(cfg(20, null), 10), null); // no limit stays no limit
+  assert.equal(E.scaledBowlerOvers(cfg(20, 6), 10), 3); // a limit typed by hand: same proportion
+  assert.equal(E.scaledBowlerOvers(cfg(20, 10), 3), 2);
+  assert.equal(E.scaledBowlerOvers(cfg(6, 1), 2), 1); // never below one over
+
+  const g = match({ overs: 20, maxBowlerOvers: 4 }).open('A', 'B', 'X');
+  assert.equal(g.s.bowlerQuota, 4);
+  g.m = E.reduceOvers(g.m, 5);
+  assert.equal(g.s.bowlerQuota, 1);
+  over(g); g.bowler('Y'); over(g);
+  assert.match(g.s.bowlerOptions.find((p) => p.name === 'X').blocked, /quota/);
+  // the chase carries the same limit
+  g.bowler('Z'); over(g); g.bowler('V'); over(g); g.bowler('W'); over(g);
+  g.next().open('P', 'Q', 'A1');
+  assert.equal(g.s.bowlerQuota, 1);
+  assert.equal(g.s.limit, 5);
+});
+
+test('rain in the chase: target suggested by run rate, one more than the par score', () => {
+  const g = match({ overs: 4 }).open('A', 'B', 'X');
+  over(g, 6, 6, 6, 4, 4, 4); g.bowler('Y'); over(g, 6, 0, 0, 0, 0, 0); g.bowler('X'); over(g); g.bowler('Y'); over(g, 1, 0, 0, 0, 0, 0);
+  assert.equal(g.s.runs, 37);
+  assert.equal(E.suggestTarget(g.m, 2), null); // no chase yet
+  g.next().open('P', 'Q', 'A1');
+  assert.equal(g.s.target, 38);
+  assert.equal(E.suggestTarget(g.m, 2), 19); // par 37 / 4 x 2 = 18.5: 19 wins
+  assert.equal(E.suggestTarget(g.m, 3), 28); // par 27.75: 28 wins
+  assert.equal(E.suggestTarget(g.m, 4), 38); // all the overs: the real target
+  assert.equal(E.suggestTarget(g.m, 0), null);
+  assert.equal(E.suggestTarget(g.m, ''), null);
+});
+
+test('rain in the chase: the suggestion uses the overs the first innings was ALLOTTED', () => {
+  // all out in 1 over of a 4-over innings: 12 runs over 4 overs, not over 1
+  const g = match({ overs: 4, pps: 2 }).open('A', 'B', 'X').balls(6, 6).out('bowled');
+  assert.equal(g.s.complete, true);
+  g.next().open('P', 'Q', 'A1');
+  assert.equal(E.suggestTarget(g.m, 2), 7); // 12 / 4 x 2 = 6, + 1
+  // and when rain had already cut the first innings, its cut overs are the allotted ones
+  const h = match({ overs: 10 }).open('A', 'B', 'X');
+  h.m = E.reduceOvers(h.m, 2);
+  over(h, 6, 6, 0, 0, 0, 0); h.bowler('Y'); over(h, 4, 0, 0, 0, 0, 0);
+  h.next().open('P', 'Q', 'A1');
+  assert.equal(h.s.target, 17);
+  assert.equal(E.suggestTarget(h.m, 1), 9); // 16 / 2 x 1 = 8, + 1
+});
+
+test('rain in the chase: a first innings stopped by rain counts only the overs it got', () => {
+  const g = match({ overs: 20 }).open('A', 'B', 'X');
+  over(g, 6, 6, 0, 0, 0, 0); g.bowler('Y'); over(g, 6, 2, 0, 0, 0, 0);
+  g.ev({ t: 'end' }).next().open('P', 'Q', 'A1');
+  assert.equal(E.suggestTarget(g.m, 2), 21); // 20 in 2 overs: the same 2 overs need 21, not 3
+  assert.equal(E.suggestTarget(g.m, 1), 11);
+  assert.equal(E.suggestTarget(g.m, 10), 21); // never above the full target
+});
+
+test('rain in the chase: the typed target wins, the overs and bowler limit follow', () => {
+  const g = match({ overs: 20, maxBowlerOvers: 4 }).open('A', 'B', 'X');
+  over(g, 6, 6, 6, 6, 6, 6);
+  g.ev({ t: 'end' }).next().open('P', 'Q', 'A1');
+  g.m = E.reviseTarget(g.m, 25, 10); // overtyped: not the suggestion
+  assert.equal(g.s.target, 25);
+  assert.equal(g.s.limit, 10);
+  assert.equal(g.s.bowlerQuota, 2);
+  assert.equal(g.s.ballsLeft, 60);
+  // only the target changed later: overs and limit stay
+  g.m = E.reviseTarget(g.m, 30, '');
+  assert.equal(g.s.target, 30);
+  assert.equal(g.s.limit, 10);
+  assert.equal(g.s.bowlerQuota, 2);
+});
+
+test('rain: a chase stopped for good is still no result, also after a cut', () => {
+  const g = match({ overs: 5 }).open('A', 'B', 'X');
+  g.m = E.reduceOvers(g.m, 1);
+  over(g, 6, 0, 0, 0, 0, 0);
+  g.next().open('P', 'Q', 'A1').ball(1).ev({ t: 'end' });
+  const r = E.matchResult(g.m);
+  assert.equal(r.type, 'noresult');
+  assert.equal(r.text, 'No result');
+});
+
+test('rain: undo to the first innings and starting again keeps the cut; labels and overs unchanged', () => {
+  const g = match({ overs: 5 }).open('A', 'B', 'X');
+  g.m = E.reduceOvers(g.m, 1);
+  over(g, 2, 0, 0, 0, 0, 0);
+  g.next();
+  g.m = E.undo(g.m);
+  assert.equal(g.m.innings.length, 1);
+  g.next().open('P', 'Q', 'A1');
+  assert.equal(g.s.limit, 1);
+  assert.equal(E.inningsLabel(g.m, 0), 'Asad');
+  assert.equal(E.inningsLabel(g.m, 1), 'Hamid');
+  g.balls(0, 0, 0);
+  assert.equal(g.s.overs, '0.3');
+  assert.equal(E.scoreString(g.m, 0), '2/0 (1.0)');
+});
+
+test('old saved matches replay exactly as before (no rain fields anywhere)', () => {
+  // a match as an older version of the app saved it: revised is null, or { target, overs } only
+  const g = match({ overs: 2, maxBowlerOvers: 1 }).open('A', 'B', 'X');
+  over(g, 6, 6, 6, 0, 0, 0); g.bowler('Y'); over(g);
+  g.next().open('P', 'Q', 'A1');
+  const old = JSON.parse(JSON.stringify(g.m));
+  assert.deepEqual(old.innings.map((x) => x.revised), [null, null]);
+  let s = E.summarize(old, 1);
+  assert.equal(s.limit, 2);
+  assert.equal(s.bowlerQuota, 1);
+  assert.equal(s.target, 19);
+  old.innings[1].revised = { target: 10, overs: 1 }; // the old "Revise target" shape
+  s = E.summarize(old, 1);
+  assert.equal(s.target, 10);
+  assert.equal(s.limit, 1);
+  assert.equal(s.bowlerQuota, 1); // the limit from setup, as it always was
+  old.innings[1].revised = { target: 10, overs: null };
+  assert.equal(E.summarize(old, 1).limit, 2);
+});
+
+// ---------------------------------------------------------------- hat-trick
+test('hat-trick: three wickets in three legal balls by one bowler, also across his overs', () => {
+  const g = match({ overs: 5, pps: 11 }).open('A', 'B', 'X').balls(0, 0, 0, 0);
+  g.out('bowled').batter('C').out('lbw').batter('D');
+  assert.equal(g.bowlerRow('X').hatTricks, 0);
+  g.bowler('Y'); over(g);
+  g.bowler('X').out('caught', { fielder: 'F' });
+  assert.equal(g.bowlerRow('X').hatTricks, 1);
+  assert.equal(g.bowlerRow('X').wk, 3);
+  g.batter('E').out('bowled'); // four in four is still one hat-trick
+  assert.equal(g.bowlerRow('X').hatTricks, 1);
+  assert.equal(g.bowlerRow('Y').hatTricks, 0);
+});
+
+test('hat-trick: a run out is not the bowler\'s, and a ball without a wicket breaks the run', () => {
+  const g = match({ overs: 5 }).open('A', 'B', 'X');
+  g.out('bowled').batter('C').out('run out', { fielder: 'F' }).batter('D').out('bowled').batter('E').out('bowled').batter('G');
+  assert.equal(g.bowlerRow('X').hatTricks, 0); // bowled, run out, bowled, bowled
+  const h = match({ overs: 5 }).open('A', 'B', 'X');
+  h.out('bowled').batter('C').out('bowled').batter('D').ball(0).out('bowled');
+  assert.equal(h.bowlerRow('X').hatTricks, 0); // W W 0 W
+});
+
+test('hat-trick: a wide or no-ball in between is not a legal ball, so the run goes on', () => {
+  const g = match({ overs: 5 }).open('A', 'B', 'X');
+  g.out('bowled').batter('C').out('bowled').batter('D').wd().nb(0).out('lbw');
+  assert.equal(g.bowlerRow('X').hatTricks, 1);
+  // a stumping off a wide is a wicket, but not one of the three legal balls
+  const h = match({ overs: 5 }).open('A', 'B', 'X');
+  h.out('bowled').batter('C').out('bowled').batter('D').out('stumped', { fielder: 'K', extra: 'wd' });
+  assert.equal(h.bowlerRow('X').wk, 3);
+  assert.equal(h.bowlerRow('X').hatTricks, 0);
+});

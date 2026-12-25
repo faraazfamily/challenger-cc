@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { api, cached } from '../api';
-import { UserX } from 'lucide-react';
+import { UserX, Trophy, ArrowRight } from 'lucide-react';
 import PlayerStage from '../components/PlayerStage';
+import PlayerLog from '../components/PlayerLog';
+import ShareButton from '../components/ShareButton';
+import { useClub, clubName } from '../club';
 import { SkeletonStage, EmptyState } from '../components/Feedback';
 import { t, tx } from '../i18n';
 
@@ -10,6 +13,7 @@ export default function PlayerProfile() {
   const { id } = useParams();
   const [player, setPlayer] = useState(() => cached(`/api/players/${id}`));
   const [error, setError] = useState('');
+  const club = useClub();
 
   useEffect(() => {
     setPlayer(cached(`/api/players/${id}`));
@@ -22,6 +26,12 @@ export default function PlayerProfile() {
   return (
     <div className="container section">
       <PlayerStage player={player} />
+      <div className="share-row">
+        <ShareButton fileName={`player-${player.id}.png`}
+          card={() => ({ kind: 'player', player, clubName: clubName(club) })}
+          text={() => t('k_sh_player_text', { name: player.name, team: clubName(club) })} />
+        <Link to={`/leaderboard?player=${player.id}`} className="section-link"><Trophy size={15} aria-hidden="true" /> {t('k_lb_see_rank')} <ArrowRight size={15} aria-hidden="true" /></Link>
+      </div>
 
       <h2 data-reveal>{t('k_career_batting')}</h2>
       <div className="card" style={{ padding: 20, marginBottom: 32 }}>
@@ -61,6 +71,8 @@ export default function PlayerProfile() {
           </tbody>
         </table>
       </div>
+
+      {Array.isArray(player.match_log) && <PlayerLog player={player} />}
     </div>
   );
 }

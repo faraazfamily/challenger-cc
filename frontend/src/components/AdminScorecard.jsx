@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { ClipboardCheck } from 'lucide-react';
 import { api } from '../api';
+import MatchEditor from './MatchEditor';
+import { splitMatches, formatDay, formatTime } from '../fixtures';
 import { t, tx, formatDate } from '../i18n';
+import './fixtures.css';
+import './matcheditor.css';
 
 export default function AdminScorecard() {
   const [file, setFile] = useState(null);
@@ -15,6 +20,11 @@ export default function AdminScorecard() {
   const [rereading, setRereading] = useState(false);
   const [reread, setReread] = useState(null);
   const [rereadError, setRereadError] = useState('');
+  const [fixtures, setFixtures] = useState([]); // matches still to be played
+  const [fixtureId, setFixtureId] = useState(''); // '' = a new match (never picked for the admin)
+  const [fixing, setFixing] = useState(false); // the match editor is open on the uploaded match
+
+  const loadFixtures = () => api.getMatches().then((list) => setFixtures(splitMatches(list).upcoming)).catch(() => {});
 
   async function handleReread() {
     if (rereading) return;
@@ -41,11 +51,17 @@ export default function AdminScorecard() {
     setLoading(true);
     const fd = new FormData();
     fd.append('scorecard', file);
+    // Only when the admin chose a fixture; left out, the scorecard is saved as a new match.
+    if (fixtureId && fixtures.some((f) => String(f.id) === fixtureId)) fd.append('fixture_id', fixtureId);
     try {
-      setResult(await api.importScorecard(fd));
-      setAsked(false);
+      const saved = await api.importScorecard(fd);
+      const tournament = tournaments.find((x) => x.id === saved.tournament_id);
+      setResult({ ...saved, tournament_name: tournament?.name || '' });
+      setAsked(!!tournament); // a fixture that already sits in a tournament needs no question
       setTournamentId('');
       setFile(null);
+      setFixtureId('');
+      loadFixtures();
     } catch (err) {
       setError(tx(err.message));
     } finally {
@@ -55,7 +71,24 @@ export default function AdminScorecard() {
 
   useEffect(() => {
     api.getTournaments().then(setTournaments).catch(() => {});
+    loadFixtures();
   }, []);
+
+  // After "Check and fix" was saved: show the match as it is now.
+  async function afterFix() {
+    try {
+      const m = await api.getMatch(result.match_id);
+      setResult((r) => ({
+        ...r, opponent: m.opponent, result: m.result, result_note: m.result_note, our_score: m.our_score, opponent_score: m.opponent_score,
+        match_date: m.match_date, venue: m.venue, tournament_name: m.tournament_name || '', checked: true,
+        saved: [
+          ...m.batting.map((b) => ({ name: b.player_name, kind: 'batting', runs: b.runs, balls: b.balls_faced, not_out: !b.is_out, innings: b.innings_no })),
+          ...m.bowling.map((b) => ({ name: b.player_name, kind: 'bowling', overs: b.overs, wickets: b.wickets, innings: b.innings_no })),
+        ],
+      }));
+      setAsked(true);
+    } catch { /* the card keeps what the upload said */ }
+  }
 
   async function markFriendly() {
     setAsked(true);
@@ -69,15 +102,8 @@ export default function AdminScorecard() {
     }
     const chosen = tournaments.find((x) => String(x.id) === String(tournamentId));
     try {
-      await api.updateMatch(result.match_id, {
-        opponent: result.opponent,
-        match_date: result.match_date,
-        our_score: result.our_score || '',
-        opponent_score: result.opponent_score || '',
-        result: result.result,
-        tournament_id: Number(tournamentId),
-        venue: result.venue || '',
-      });
+      // Only the tournament is sent; the server leaves every other field of the match alone.
+      await api.updateMatch(result.match_id, { tournament_id: Number(tournamentId) });
       setResult({ ...result, tournament_name: chosen?.name || '' });
       setAsked(true);
     } catch (err) {
@@ -87,6 +113,7 @@ export default function AdminScorecard() {
 
   // A two-innings match saves a line per innings: say which is which.
   const twoInnings = (result?.saved || []).some((row) => row.innings > 1);
+  const unmatched = result?.unmatched || [];
 
   return (
     <div>
@@ -115,6 +142,21 @@ export default function AdminScorecard() {
             <button className="btn btn-secondary" type="button" onClick={() => fileInput.current?.click()}>{t('k_choose_pdf')}</button>
             <input ref={fileInput} type="file" accept="application/pdf" hidden onChange={(e) => setFile(e.target.files?.[0] || null)} />
           </div>
+          {fixtures.length > 0 && (
+            <fieldset className="fx-choose">
+              <legend>{t('k_fx_which_match')}</legend>
+              <label className={`fx-choice ${fixtureId === '' ? 'on' : ''}`}>
+                <input type="radio" name="fixture" checked={fixtureId === ''} onChange={() => setFixtureId('')} />
+                <span>{t('k_fx_new_match')}</span>
+              </label>
+              {fixtures.map((f) => (
+                <label key={f.id} className={`fx-choice ${fixtureId === String(f.id) ? 'on' : ''}`}>
+                  <input type="radio" name="fixture" checked={fixtureId === String(f.id)} onChange={() => setFixtureId(String(f.id))} />
+                  <span>{t('k_fx_is_fixture', { name: f.opponent, date: formatDay(f) + (f.match_time ? `, ${formatTime(f.match_time)}` : '') })}</span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <button className="btn btn-primary" type="submit" disabled={loading || !file} style={{ marginTop: 16 }}>
             {t(loading ? 'k_reading_pdf' : 'k_save_scorecard')}
           </button>
@@ -128,6 +170,15 @@ export default function AdminScorecard() {
           <p>{result.our_score || '—'} {t('k_vs')} {result.opponent_score || '—'}</p>
           <p style={{ color: '#4b5563' }}>{formatDate(result.match_date)} · {result.venue || t('k_venue_tbd')}</p>
           {result.result_note && <p style={{ color: '#4b5563' }}>{result.result_note}</p>}
+          {result.linked_fixture && <p style={{ color: '#4b5563' }}>{t('k_fx_filled')}</p>}
+          {unmatched.length > 0 && !result.checked ? (
+            <div className="fix-note">
+              <p>{t('k_me_unsaved_count', { count: unmatched.length })}</p>
+              <button className="btn fix-btn" type="button" onClick={() => setFixing(true)}><ClipboardCheck size={17} aria-hidden="true" /> {t('k_me_check_fix')}</button>
+            </div>
+          ) : (
+            <p><button className="btn btn-secondary fix-btn" type="button" onClick={() => setFixing(true)}><ClipboardCheck size={17} aria-hidden="true" /> {t('k_me_check_fix')}</button></p>
+          )}
           {!asked && (
             <form onSubmit={linkTournament} className="tournament-ask">
               <p>{t('k_part_of_tournament')}</p>
@@ -152,6 +203,9 @@ export default function AdminScorecard() {
             ))}
           </ul>
         </div>
+      )}
+      {fixing && result && (
+        <MatchEditor matchId={result.match_id} unmatched={result.checked ? [] : unmatched} onClose={() => setFixing(false)} onSaved={afterFix} />
       )}
       <div className="card" style={{ padding: 24, marginTop: 20 }}>
         <h3 style={{ marginTop: 0 }}>{t('k_reread_title')}</h3>

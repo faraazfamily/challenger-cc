@@ -1,0 +1,85 @@
+/* Player of the Match banner (match page) and "Star of the last match" (home page).
+   Dark glass like the other home panels, trimmed in trophy gold, with a slow shine. */
+
+.star-block { margin-bottom: 44px; }
+.potm {
+  position: relative; overflow: hidden; margin-bottom: 24px; border-radius: 18px; border: 1px solid rgba(245,183,0,0.45); color: #e7eef8;
+  background: radial-gradient(ellipse at 0% 0%, rgba(245,183,0,0.2), transparent 55%), linear-gradient(160deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95));
+  box-shadow: 0 14px 34px rgba(0,0,0,0.3); transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+[dir="rtl"] .potm { background: radial-gradient(ellipse at 100% 0%, rgba(245,183,0,0.2), transparent 55%), linear-gradient(200deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95)); }
+.potm:hover { transform: translateY(-2px); border-color: rgba(245,183,0,0.7); box-shadow: 0 18px 40px rgba(0,0,0,0.36), 0 0 0 1px rgba(245,183,0,0.15); }
+.potm::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 38%, rgba(255,224,138,0.13) 50%, transparent 62%) 160% 0 / 250% 100% no-repeat;
+  animation: potm-shine 5s ease-in-out 1s infinite;
+}
+@keyframes potm-shine { 0% { background-position: 160% 0; } 45%, 100% { background-position: -60% 0; } }
+.star-block .potm { margin-bottom: 0; }
+
+.potm-main { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 18px 20px; }
+.potm-photo { position: relative; flex: none; display: block; border-radius: 50%; }
+.potm-avatar, .potm-avatar.player-photo-placeholder {
+  display: flex; width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid #f5b700; font-size: 1.6rem;
+  box-shadow: 0 0 24px rgba(245,183,0,0.4); transition: transform 0.3s var(--ease-spring);
+}
+.potm-photo:hover .potm-avatar { transform: scale(1.06) rotate(-2deg); }
+.potm-medal {
+  position: absolute; inset-inline-end: -4px; bottom: -2px; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: #4a3500; background: linear-gradient(135deg, #ffe08a, #f5b700); border: 2px solid #12141c; box-shadow: 0 0 12px rgba(245,183,0,0.45);
+}
+.potm-info { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.potm-kicker { display: inline-flex; align-items: center; gap: 6px; font: 700 0.74rem/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.8px; color: #ffd766; }
+.potm-name { max-width: 100%; font: 700 1.9rem/1.1 var(--font-display); letter-spacing: 0.4px; color: #fff; overflow-wrap: anywhere; transition: color 0.2s ease; }
+.potm-name:hover { color: #ffd766; }
+
+.star-figs { display: flex; flex-wrap: wrap; gap: 6px; }
+.star-fig { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); font-size: 0.82rem; white-space: nowrap; }
+.star-fig em { font-style: normal; color: #9fb3cc; font-size: 0.74rem; }
+.star-fig b { unicode-bidi: isolate; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.potm-points { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 92px; padding: 10px 14px; border-radius: 14px; background: rgba(245,183,0,0.12); border: 1px solid rgba(245,183,0,0.35); }
+.potm-points strong { font: 800 2.4rem/1 var(--font-display); font-variant-numeric: tabular-nums; color: #ffd34d; }
+.potm-points span { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.6px; color: #d9c58a; }
+
+.potm-rest { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 10px 14px 6px; border-top: 1px solid rgba(255,255,255,0.08); }
+.potm-sub { grid-column: 1 / -1; padding-inline: 6px; font: 700 0.72rem/1.3 var(--font-body); text-transform: uppercase; letter-spacing: 0.7px; color: #9fb3cc; }
+.potm-row { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 56px; padding: 6px; border-radius: 12px; color: #e7eef8; transition: background 0.2s ease, transform 0.2s var(--ease-out); }
+.potm-row:hover { background: rgba(245,183,0,0.1); transform: translateY(-1px); }
+.potm-row:active { transform: scale(0.99); }
+.potm-mini, .potm-mini.player-photo-placeholder { flex: none; display: flex; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); font-size: 0.85rem; }
+.potm-row-text { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.potm-row-text strong { font: 700 1.1rem/1.15 var(--font-display); letter-spacing: 0.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.potm-row .star-fig { padding: 2px 8px; font-size: 0.76rem; }
+.potm-pts { flex: none; font-weight: 800; font-size: 0.85rem; color: #ffd34d; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.potm-note { position: relative; display: flex; align-items: flex-start; gap: 7px; margin: 0; padding: 10px 20px 14px; color: #8fa3bb; font-size: 0.78rem; line-height: 1.5; }
+.potm-note svg { flex: none; margin-top: 2px; }
+
+.potm-match { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; min-height: 40px; margin-top: 2px; color: var(--gold-light); font-weight: 600; font-size: 0.9rem; }
+.potm-match span { overflow-wrap: anywhere; }
+.potm-match small { display: inline-flex; align-items: center; gap: 4px; color: #9fb3cc; font-weight: 500; font-size: 0.78rem; }
+.potm-match svg:last-child { transition: transform 0.2s var(--ease-out); }
+.potm-match:hover svg:last-child { transform: translateX(3px); }
+[dir="rtl"] .potm-match svg:last-child { transform: scaleX(-1); }
+[dir="rtl"] .potm-match:hover svg:last-child { transform: scaleX(-1) translateX(3px); }
+
+/* entrance: the photo pops, the medal lands on it, the runners-up follow one by one */
+html.motion .potm.in .potm-avatar { animation: pop-in 0.6s var(--ease-spring) calc(var(--rd, 0ms) + 150ms) backwards; }
+html.motion .potm.in .potm-medal { animation: pop-in 0.5s var(--ease-spring) calc(var(--rd, 0ms) + 550ms) backwards; }
+html.motion .potm.in .potm-points { animation: reveal-up 0.5s var(--ease-out) calc(var(--rd, 0ms) + 300ms) backwards; }
+html.motion .potm.in .potm-row { animation: reveal-up 0.45s var(--ease-out) calc(var(--rd, 0ms) + 400ms + var(--i) * 90ms) backwards; }
+
+@media (max-width: 720px) {
+  .star-block { margin-bottom: 32px; }
+  .potm-main { gap: 12px; padding: 14px; }
+  .potm-avatar, .potm-avatar.player-photo-placeholder { width: 68px; height: 68px; font-size: 1.3rem; }
+  .potm-name { font-size: 1.55rem; }
+  .potm-rest { grid-template-columns: minmax(0, 1fr); padding: 8px 8px 4px; }
+  .potm-note { padding: 8px 14px 12px; }
+}
+@media (max-width: 480px) {
+  .potm-main { grid-template-columns: auto minmax(0, 1fr); }
+  .potm-points { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 8px; padding: 6px 14px; }
+  .potm-points strong { font-size: 1.8rem; }
+}

@@ -15,7 +15,8 @@ type scanner interface {
 	Scan(dest ...interface{}) error
 }
 
-func scanPlayerRow(row scanner) (gin.H, error) {
+// extra: further scan targets for columns that follow the player's own (career totals).
+func scanPlayerRow(row scanner, extra ...interface{}) (gin.H, error) {
 	var id int
 	var name, role string
 	var battingStyle, bowlingStyle, bio, fieldingNotes, photoURL, introVideoURL sql.NullString
@@ -23,8 +24,9 @@ func scanPlayerRow(row scanner) (gin.H, error) {
 	var isCaptain, isViceCaptain, isWicketkeeper bool
 	var joinedDate sql.NullTime
 
-	err := row.Scan(&id, &name, &role, &battingStyle, &bowlingStyle, &jerseyNumber,
-		&bio, &fieldingNotes, &photoURL, &isCaptain, &isViceCaptain, &isWicketkeeper, &joinedDate, &introVideoURL)
+	dest := append([]interface{}{&id, &name, &role, &battingStyle, &bowlingStyle, &jerseyNumber,
+		&bio, &fieldingNotes, &photoURL, &isCaptain, &isViceCaptain, &isWicketkeeper, &joinedDate, &introVideoURL}, extra...)
+	err := row.Scan(dest...)
 	if err != nil {
 		return nil, err
 	}
@@ -45,9 +47,9 @@ func scanPlayerRow(row scanner) (gin.H, error) {
 	}, nil
 }
 
-// GET /api/players
+// GET /api/players — each player also carries a small "totals" block (for the squad card's badge)
 func (s *Server) GetPlayers(c *gin.Context) {
-	rows, err := s.DB.Query(`SELECT * FROM fn_players()`)
+	rows, err := s.DB.Query(`SELECT * FROM fn_players_with_totals()`)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch players"})
 		return
@@ -56,9 +58,14 @@ func (s *Server) GetPlayers(c *gin.Context) {
 
 	players := []gin.H{}
 	for rows.Next() {
-		p, err := scanPlayerRow(rows)
+		var runs, wickets, matches, highest, bestWickets, sixes int
+		p, err := scanPlayerRow(rows, &runs, &wickets, &matches, &highest, &bestWickets, &sixes)
 		if err != nil {
 			continue
+		}
+		p["totals"] = gin.H{
+			"runs": runs, "wickets": wickets, "matches": matches,
+			"highest": highest, "best_wickets": bestWickets, "sixes": sixes,
 		}
 		players = append(players, p)
 	}
@@ -84,6 +91,12 @@ func (s *Server) GetPlayer(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch career stats"})
 		return
 	}
+	matchLog, err := s.playerMatchLog(id)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to fetch match log"})
+		return
+	}
+	player["match_log"] = matchLog
 	c.JSON(http.StatusOK, player)
 }
 

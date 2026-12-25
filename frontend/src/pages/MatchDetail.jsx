@@ -3,12 +3,16 @@ import { useParams } from 'react-router-dom';
 import { CalendarDays, MapPin, Trophy, SearchX } from 'lucide-react';
 import { api, cached } from '../api';
 import { SkeletonStage, EmptyState } from '../components/Feedback';
+import { PotmBanner } from '../components/MatchStar';
+import ShareButton from '../components/ShareButton';
+import { useClub, clubName } from '../club';
 import { t, tx, formatDate } from '../i18n';
 
 export default function MatchDetail() {
   const { id } = useParams();
   const [match, setMatch] = useState(() => cached(`/api/matches/${id}`));
   const [error, setError] = useState('');
+  const club = useClub();
 
   useEffect(() => {
     setMatch(cached(`/api/matches/${id}`));
@@ -34,7 +38,7 @@ export default function MatchDetail() {
         </div>
         <div className="match-teams">
           <div className={`match-team ${match.result === 'Won' ? 'winner' : ''}`}>
-            <span>The Challengers</span>
+            <span>{clubName(club)}</span>
             <strong>{match.our_score || '—'}</strong>
           </div>
           <div className="match-vs">VS</div>
@@ -45,9 +49,16 @@ export default function MatchDetail() {
         </div>
         {match.result_note && <p className="match-note">{match.result_note}</p>}
       </section>
+      <div className="share-row match">
+        <ShareButton fileName={`match-${match.id}.png`}
+          card={() => ({ kind: 'match', match, clubName: clubName(club) })}
+          text={() => t('k_sh_match_text', { team: clubName(club), name: match.opponent, result: match.result_note || tx(match.result) })} />
+      </div>
       {match.in_records === false && (
         <div className="review-note">{t('k_not_in_records')}</div>
       )}
+
+      <PotmBanner stars={match.potm} />
 
       <h3 data-reveal>{t('k_batting')}</h3>
       <div className="card" style={{ marginBottom: 24 }}>

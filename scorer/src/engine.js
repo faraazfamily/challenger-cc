@@ -126,7 +126,7 @@ export function summarize(m, i) {
   const fl = m.teams[1 - inn.team];
   const nameBat = (pid) => bt.players.find((p) => p.pid === pid)?.name || '?';
   const nameBowl = (pid) => fl.players.find((p) => p.pid === pid)?.name || '?';
-  const limit = (inn.revised?.overs ?? cfg.overs) || null;
+  const limit = oversLimit(m, i);
   const maxBalls = limit ? limit * bpo : Infinity;
   const target = targetFor(m, i);
 
@@ -146,14 +146,14 @@ export function summarize(m, i) {
   let chips = [];
   let part = null;
   const extras = { wd: 0, nb: 0, b: 0, lb: 0, pen: 0 };
-  const batters = {};
+  const batters = Object.create(null); // no prototype: a pid from a file is only ever a key
   const order = [];
-  const bowlers = {};
+  const bowlers = Object.create(null);
   const bOrder = [];
   const fow = [];
   const overs = [];
   const partnerships = [];
-  const fielding = {};
+  const fielding = Object.create(null);
 
   const swap = () => { [S, N] = [N, S]; };
   const ensureBatter = (pid) => {
@@ -168,7 +168,8 @@ export function summarize(m, i) {
   };
   const ensureBowler = (pid) => {
     if (!bowlers[pid]) {
-      bowlers[pid] = { pid, name: nameBowl(pid), legal: 0, runs: 0, wk: 0, maidens: 0, wd: 0, nb: 0, dots: 0, overRuns: 0, overBalls: 0 };
+      // streak: wickets on this bowler's last legal balls in a row (run-outs are not his); three make a hat-trick
+      bowlers[pid] = { pid, name: nameBowl(pid), legal: 0, runs: 0, wk: 0, maidens: 0, wd: 0, nb: 0, dots: 0, overRuns: 0, overBalls: 0, streak: 0, hatTricks: 0 };
       bOrder.push(pid);
     }
     return bowlers[pid];
@@ -287,6 +288,8 @@ export function summarize(m, i) {
           }
           wk += 1;
           if (BOWLER_WICKETS.has(w.type)) bw.wk += 1;
+          if (legalBall && BOWLER_WICKETS.has(w.type)) { bw.streak += 1; if (bw.streak === 3) bw.hatTricks += 1; }
+          else if (legalBall) bw.streak = 0;
           const field = { caught: 'catches', stumped: 'stumpings', 'run out': 'runOuts' }[w.type];
           if (field && w.fielder) {
             const fd = fielding[w.fielder] || (fielding[w.fielder] = { pid: w.fielder, catches: 0, stumpings: 0, runOuts: 0 });
@@ -295,7 +298,7 @@ export function summarize(m, i) {
           fow.push({ wkt: wk, score: runs, pid: outPid, name: nameBat(outPid), over: fmtOvers(legal, bpo) });
           closePart();
           if (S === outPid) S = null; else if (N === outPid) N = null;
-        }
+        } else if (legalBall) bw.streak = 0;
         chips.push(chip(ev));
         freeHit = !!cfg.freeHit && (nb || (wasFree && wide));
 
@@ -330,7 +333,8 @@ export function summarize(m, i) {
     const b = bowlers[pid];
     return { ...b, overs: fmtOvers(b.legal, bpo), econ: b.legal ? (b.runs * bpo) / b.legal : 0 };
   });
-  const maxB = cfg.maxBowlerOvers ? cfg.maxBowlerOvers * bpo : Infinity;
+  const quota = bowlerQuota(m, i);
+  const maxB = quota ? quota * bpo : Infinity;
   const bowlerOptions = fl.players.map((p) => {
     const b = bowlers[p.pid];
     let blocked = '';
@@ -344,7 +348,7 @@ export function summarize(m, i) {
     extras, extrasTotal: extras.wd + extras.nb + extras.b + extras.lb + extras.pen,
     batters: batList, bowlers: bowlList, fow, completedOvers: overs, currentChips: chips,
     partnership: part, partnerships, fielding: Object.values(fielding), striker: S, nonStriker: N, bowler, lastBowler,
-    opened, complete, reason, needs, freeHit, target, need, ballsLeft, crr, rrr, limit,
+    opened, complete, reason, needs, freeHit, target, need, ballsLeft, crr, rrr, limit, bowlerQuota: quota,
     available: available(), didNotBat: bt.players.filter((p) => !batters[p.pid]),
     bowlerOptions, battingPlayers: bt.players, fieldingPlayers: fl.players,
     declared: reason === 'declared',
@@ -377,12 +381,89 @@ export function startNext(m, followOn = false) {
   const i = m.innings.length;
   const fo = i === 2 ? followOn : m.followOn;
   const next = { ...m, followOn: fo };
-  next.innings = [...m.innings, { team: battingTeamOf(next, i, fo), events: [], revised: null }];
+  // Rain in the first innings of a one-innings match: the chase gets the same reduced overs.
+  const cut = i === 1 && (m.config.inningsPerSide || 1) === 1 ? m.innings[0].revised : null;
+  const revised = cut?.overs ? { target: null, overs: cut.overs, ...('maxBowlerOvers' in cut ? { maxBowlerOvers: cut.maxBowlerOvers } : {}) } : null;
+  next.innings = [...m.innings, { team: battingTeamOf(next, i, fo), events: [], revised }];
   return next;
 }
 
+// ---------- rain: fewer overs ----------
+// The cut lives on the innings (inn.revised), never in config, so a match saved before this
+// existed replays exactly as it did: no `revised` means the overs and bowler limit from setup.
+
+// Overs this innings may last (null: no limit).
+export const oversLimit = (m, i) => (m.innings[i]?.revised?.overs ?? m.config.overs) || null;
+
+// Most overs one bowler may bowl in this innings (null: no limit).
+export function bowlerQuota(m, i) {
+  const r = m.innings[i]?.revised;
+  return (r && 'maxBowlerOvers' in r ? r.maxBowlerOvers : m.config.maxBowlerOvers) || null;
+}
+
+// The bowler limit after a cut. Setup gives one fifth of the overs, rounded up; a limit typed by
+// hand shrinks in the same proportion. No limit stays no limit, and a cut never raises it.
+export function scaledBowlerOvers(config, overs) {
+  const max = config.maxBowlerOvers;
+  const full = config.overs;
+  if (!max || !full || !overs) return max || null;
+  if (overs >= full) return max;
+  const cut = max === Math.ceil(full / 5) ? Math.ceil(overs / 5) : Math.ceil((max * overs) / full);
+  return Math.max(1, Math.min(max, cut));
+}
+
+// Whole overs only, never more than the match started with, never fewer than already bowled.
+// Returns the number, or null when it cannot be used.
+export function usableOvers(m, overs) {
+  const o = Number(overs);
+  const last = m.innings.length - 1;
+  if (!m.config.overs || !Number.isInteger(o) || o < 1 || o > m.config.overs) return null;
+  const bpo = m.config.ballsPerOver || 6;
+  // counted against the innings as it stands now, with no limit of its own in the way
+  const free = { ...m, innings: m.innings.map((inn, k) => (k === last ? { ...inn, revised: inn.revised ? { ...inn.revised, overs: null } : null } : inn)) };
+  return summarize(free, last).legal > o * bpo ? null : o;
+}
+
+// "Rain: reduce overs" in the FIRST innings of a one-innings match. The chase gets the same
+// overs (startNext). Asking for the full overs again takes the cut away. Unusable: same match back.
+export function reduceOvers(m, overs) {
+  if ((m.config.inningsPerSide || 1) !== 1 || m.innings.length !== 1) return m;
+  const o = usableOvers(m, overs);
+  if (!o) return m;
+  if (o === m.config.overs) return withLast(m, (inn) => ({ ...inn, revised: null }));
+  return withLast(m, (inn) => ({ ...inn, revised: { target: null, overs: o, maxBowlerOvers: scaledBowlerOvers(m.config, o) } }));
+}
+
+// The overs the first innings counts for in a run-rate target: what it was allotted (all out early
+// still used them), or what it really got when it was stopped by hand (rain, time).
+export function firstInningsOvers(m) {
+  const s = summarize(m, 0);
+  return s.reason === 'end' && s.legal > 0 ? fmtOvers(s.legal, m.config.ballsPerOver || 6) : oversLimit(m, 0);
+}
+
+// A target for a shortened chase by plain run rate: one more than the first innings' runs scaled
+// to the new overs (37 in 4 overs is 18.5 in 2, so 19 wins), and never more than the full target.
+// NOT Duckworth-Lewis; the scorer may type any other.
+export function suggestTarget(m, overs) {
+  const o = Number(overs);
+  if ((m.config.inningsPerSide || 1) !== 1 || m.innings.length < 2 || !(o > 0)) return null;
+  const bpo = m.config.ballsPerOver || 6;
+  const first = summarize(m, 0);
+  const balls = first.reason === 'end' && first.legal > 0 ? first.legal : (oversLimit(m, 0) || 0) * bpo;
+  if (!balls) return null;
+  return Math.min(Math.floor((first.runs * o * bpo) / balls), first.runs) + 1;
+}
+
+// The chase: a new target and / or fewer overs. The bowler limit shrinks with the overs.
 export const reviseTarget = (m, target, overs) =>
-  withLast(m, (inn) => ({ ...inn, revised: { target: Number(target) || null, overs: Number(overs) || null } }));
+  withLast(m, (inn) => {
+    const was = (inn.revised?.overs ?? m.config.overs) || null;
+    const o = Number(overs) || was; // box left empty: the overs stay as they are
+    const revised = { target: Number(target) || null, overs: o };
+    if (inn.revised && 'maxBowlerOvers' in inn.revised) revised.maxBowlerOvers = inn.revised.maxBowlerOvers;
+    if (o && o !== was) revised.maxBowlerOvers = scaledBowlerOvers(m.config, o);
+    return { ...inn, revised };
+  });
 
 // Change a player's display name while scoring (tap the name).
 export const renamePlayer = (m, team, pid, name) => {

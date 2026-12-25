@@ -7,6 +7,7 @@ import PlayerProfile from './pages/PlayerProfile';
 import Matches from './pages/Matches';
 import MatchDetail from './pages/MatchDetail';
 import Leaderboard from './pages/Leaderboard';
+import Records from './pages/Records';
 import Login from './pages/Login';
 import Compare from './pages/Compare';
 import Admin from './pages/Admin';
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="/matches" element={<Matches />} />
         <Route path="/matches/:id" element={<MatchDetail />} />
         <Route path="/leaderboard" element={<Leaderboard />} />
+        <Route path="/records" element={<Records />} />
         <Route path="/login" element={<Login />} />
         <Route path="/compare" element={<Compare />} />
         {/* old links */}

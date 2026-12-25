@@ -39,7 +39,9 @@ async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
   // any of our caches (the install step saved some files too); ignoreVary because a <script crossorigin>
   // and the install step ask for the same file with different headers
-  const hit = await caches.match(request, { ignoreVary: true });
+  const found = await caches.match(request, { ignoreVary: true });
+  // an opaque copy (a video poster) cannot answer a CORS request (the photo on a share card)
+  const hit = found && found.type === 'opaque' && request.mode !== 'no-cors' ? undefined : found;
   const refresh = fetch(request).then((res) => {
     if (res.ok || res.type === 'opaque') cache.put(request, res.clone());
     return res;

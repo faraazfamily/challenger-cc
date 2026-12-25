@@ -4,6 +4,8 @@ import { useQuery } from './useQuery';
 import { defaultConfig, createMatch, newPid } from './engine';
 import { knownPlayers, knownTeams } from './store';
 import { t, formatName } from './i18n';
+import { useSquad, SquadCard, SquadTicks, ScriptHint } from './SquadTools';
+import { otherScript } from './squad';
 
 // today on this phone's calendar (toISOString would give the UTC date: yesterday before 5:30 am in India)
 const today = () => {
@@ -23,11 +25,14 @@ const typeForOvers = (o) => ({ 20: 'T20', 50: 'ODI' }[o] || 'Custom');
 
 // Optional: players in batting order before the match. Names from this team's earlier
 // matches on this phone are offered first.
-function TeamPicker({ label, team, setTeam }) {
+function TeamPicker({ label, team, setTeam, squad, otherTeam }) {
   const [name, setName] = useState('');
   const earlier = useMemo(() => knownPlayers(team.name), [team.name]);
   const taken = new Set(team.players.map((p) => p.name.toLowerCase()));
   const free = earlier.filter((n) => !taken.has(n.toLowerCase()));
+  const other = new Set(otherTeam.players.map((p) => p.name.toLowerCase()));
+  const drop = (n) => setTeam({ ...team, players: team.players.filter((p) => p.name.toLowerCase() !== n.toLowerCase()) });
+  const oddNames = team.players.some((p) => otherScript(p.name));
 
   function add(raw) {
     const n = String(raw || '').trim();
@@ -62,7 +67,9 @@ function TeamPicker({ label, team, setTeam }) {
             </li>
           ))}
         </ol>
+        {oddNames && !otherScript(name) && <ScriptHint name={team.players.find((p) => otherScript(p.name)).name} />}
       </div>
+      <SquadTicks squad={squad} taken={taken} other={other} onAdd={add} onRemove={drop} open={/challenger/i.test(team.name)} />
       {free.length > 0 && (
         <div className="form-group">
           <select value="" onChange={(e) => add(e.target.value)}>
@@ -73,9 +80,11 @@ function TeamPicker({ label, team, setTeam }) {
       )}
       <div className="form-group sc-inline">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t('k_sc_player_name')} aria-label={t('k_sc_player_name')}
+          list={squad ? 'sc-squad-names' : undefined} autoComplete="off"
           onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(name); } }} />
         <button type="button" className="btn btn-secondary" onClick={() => add(name)}>{t('k_sc_add')}</button>
       </div>
+      <ScriptHint name={name} />
     </div>
   );
 }
@@ -92,14 +101,18 @@ function Radio({ name, value, options, onChange }) {
   );
 }
 
-export default function ScorerSetup({ onStart, onCancel }) {
-  const [format, setFormat] = useState('T20');
-  const [cfg, setCfg] = useState(defaultConfig('T20'));
-  const [teams, setTeams] = useState([blankTeam(), blankTeam()]);
+// seed: "Same teams again" (rematchSeed of a finished match): the same sides, players, rules and ground.
+export default function ScorerSetup({ onStart, onCancel, seed = null }) {
+  const [format, setFormat] = useState(seed?.format || 'T20');
+  const [cfg, setCfg] = useState(() => (seed ? { ...defaultConfig(seed.format), ...seed.config } : defaultConfig('T20')));
+  const [teams, setTeams] = useState(() => (seed
+    ? seed.teams.map((x) => ({ name: x.name, players: x.players.map((p) => ({ pid: newPid(p.playerId ? 'p' : 'g'), playerId: p.playerId, name: p.name })) }))
+    : [blankTeam(), blankTeam()]));
   const [tossWinner, setTossWinner] = useState(0);
   const [elected, setElected] = useState('bat');
   const [date, setDate] = useState(today());
-  const [venue, setVenue] = useState('');
+  const [venue, setVenue] = useState(seed?.venue || '');
+  const club = useSquad();
   const teamNames = useMemo(() => knownTeams(), []);
   // Advanced settings is its own screen (?adv=1), so the phone's back button closes it.
   // Both screens live in this one form, so nothing typed is lost when switching.
@@ -156,6 +169,7 @@ export default function ScorerSetup({ onStart, onCancel }) {
   return (
     <form onSubmit={start} className={`sc-quick ${advanced ? 'sc-quick-wide' : ''}`}>
       <datalist id="sc-team-names">{teamNames.map((n) => <option key={n} value={n} />)}</datalist>
+      {club.squad && <datalist id="sc-squad-names">{club.squad.names.map((n) => <option key={n} value={n} />)}</datalist>}
       {!advanced && (
       <>
       <h3 className="sc-title">{t('k_sc_new_match')}</h3>
@@ -163,6 +177,7 @@ export default function ScorerSetup({ onStart, onCancel }) {
       <div className="card sc-panel">
         <div className="form-group"><input list="sc-team-names" value={teams[0].name} onChange={(e) => setName(0, e.target.value)} placeholder={t('k_sc_host_team')} aria-label={t('k_sc_host_team_name')} /></div>
         <div className="form-group" style={{ marginBottom: 0 }}><input list="sc-team-names" value={teams[1].name} onChange={(e) => setName(1, e.target.value)} placeholder={t('k_sc_visitor_team')} aria-label={t('k_sc_visitor_team_name')} /></div>
+        <ScriptHint name={otherScript(teams[0].name) ? teams[0].name : teams[1].name} />
       </div>
 
       <div className="sc-qlabel">{t('k_sc_toss_won_by')}</div>
@@ -268,9 +283,10 @@ export default function ScorerSetup({ onStart, onCancel }) {
       </div>
 
       <div className="review-note">{t('k_sc_optional_players')}</div>
+      <SquadCard {...club} />
       <div className="sc-two">
-        <TeamPicker label={label(0)} team={teams[0]} setTeam={setTeam(0)} />
-        <TeamPicker label={label(1)} team={teams[1]} setTeam={setTeam(1)} />
+        <TeamPicker label={label(0)} team={teams[0]} setTeam={setTeam(0)} squad={club.squad} otherTeam={teams[1]} />
+        <TeamPicker label={label(1)} team={teams[1]} setTeam={setTeam(1)} squad={club.squad} otherTeam={teams[0]} />
       </div>
       {error && <div className="error-text" style={{ margin: '12px 0' }}>{error}</div>}
       <div className="sc-qactions sc-advdone">

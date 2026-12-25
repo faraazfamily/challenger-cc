@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Users, CalendarDays, Trophy, FileUp, LogOut, KeyRound } from 'lucide-react';
+import { Users, CalendarDays, Trophy, FileUp, LogOut, KeyRound, Building2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api, isLoggedIn } from '../api';
 import { CountUp } from '../motion';
@@ -8,11 +8,12 @@ import AdminMatches from '../components/AdminMatches';
 import AdminTournaments from '../components/AdminTournaments';
 import AdminScorecard from '../components/AdminScorecard';
 import AdminAccount from '../components/AdminAccount';
+import AdminClub from '../components/AdminClub';
 import { t } from '../i18n';
 
-const TABS = ['Players', 'Matches', 'Tournaments', 'Upload Scorecard', 'Account'];
-const ICONS = { Players: Users, Matches: CalendarDays, Tournaments: Trophy, 'Upload Scorecard': FileUp, Account: KeyRound };
-const LABELS = { Players: 'k_players', Matches: 'k_matches', Tournaments: 'k_tournaments', 'Upload Scorecard': 'k_upload_scorecard', Account: 'k_account' };
+const TABS = ['Players', 'Matches', 'Tournaments', 'Upload Scorecard', 'Club', 'Account'];
+const ICONS = { Players: Users, Matches: CalendarDays, Tournaments: Trophy, 'Upload Scorecard': FileUp, Club: Building2, Account: KeyRound };
+const LABELS = { Players: 'k_players', Matches: 'k_matches', Tournaments: 'k_tournaments', 'Upload Scorecard': 'k_upload_scorecard', Club: 'k_cd_club', Account: 'k_account' };
 const slug = (name) => name.toLowerCase().replace(/ /g, '-');
 const TabIcon = ({ name, ...rest }) => { const Icon = ICONS[name]; return <Icon aria-hidden="true" {...rest} />; };
 
@@ -33,7 +34,7 @@ function Summary({ setTab }) {
     const put = (k) => (v) => setN((o) => ({ ...o, [k]: v }));
     api.getPlayers().then((p) => put('players')(p.length)).catch(() => {});
     api.getMatches().then((m) => {
-      put('matches')(m.length);
+      put('matches')(m.filter((x) => x.result !== 'Upcoming').length); // played ones; fixtures are not matches yet
       put('won')(m.filter((x) => x.result === 'Won').length);
     }).catch(() => {});
     api.getTournaments().then((list) => put('tournaments')(list.length)).catch(() => {});
@@ -105,6 +106,7 @@ export default function Admin() {
         {tab === 'Matches' && <AdminMatches />}
         {tab === 'Tournaments' && <AdminTournaments />}
         {tab === 'Upload Scorecard' && <AdminScorecard />}
+        {tab === 'Club' && <AdminClub />}
         {tab === 'Account' && <AdminAccount />}
       </div>
     </div>

@@ -1,12 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useDialog } from './Dialog';
 import * as E from './engine';
-import { saveMatch, knownPlayers } from './store';
+import { saveMatch, knownPlayers, getMatch } from './store';
 import ScorecardView, { shareScorecard } from './ScorecardView';
 import Analysis from './Analysis';
-import { ArrowLeft, LineChart, TableProperties, FileDown, Share2 } from 'lucide-react';
+import { ArrowLeft, LineChart, TableProperties, FileDown, Share2, Send, Image as ImageIcon, Repeat } from 'lucide-react';
 import PlayerInput from './PlayerInput';
 import { t } from './i18n';
+import { SendPdfDialog, HandoverDialog, UploadLink } from './SendDialogs';
+import OverStrip, { stripWanted, setStripWanted } from './OverStrip';
+import { liveScoreText } from './livetext';
+import { shareMessage } from './share';
+import { useWakeLock } from './safety';
+import { milestones, progress } from './milestones';
+import MilestoneBanner, { alertsWanted, setAlertsWanted, cheer } from './MilestoneBanner';
+import ResultCardDialog from './CardDialog';
+import { savedSquad } from './squad';
+import './matchday.css';
 
 function Modal({ title, onClose, children }) {
   return (
@@ -68,8 +78,8 @@ const EXTRA_BOXES = [['wd', 'k_sc_wide'], ['nb', 'k_sc_no_ball'], ['b', 'k_sc_by
 const buzz = () => { try { navigator.vibrate?.(12); } catch { /* not supported */ } };
 const NO_EXTRAS = { wd: false, nb: false, b: false, lb: false, w: false };
 
-export default function ScorerLive({ initial, matchId, onExit }) {
-  const { confirm, prompt: ask } = useDialog();
+export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
+  const { confirm, prompt: ask, toast } = useDialog();
   const [match, setMatch] = useState(initial);
   const [ex, setEx] = useState(NO_EXTRAS);
   const [shareNote, setShareNote] = useState('');
@@ -80,6 +90,11 @@ export default function ScorerLive({ initial, matchId, onExit }) {
   const [wk, setWk] = useState(null);
   const [more, setMore] = useState({ view: 'menu', pen: 5, rt: '', ro: '', note: '' });
   const first = useRef(true);
+  const [send, setSend] = useState(null); // 'pdf' | 'hand': the Send PDF / other-phone sheets
+  const [strip, setStrip] = useState(null); // the over that has just ended, for the thin strip
+  const [stripOn, setStripOn] = useState(stripWanted);
+  const [alertsOn, setAlertsOn] = useState(alertsWanted);
+  const [cheerNow, setCheerNow] = useState(null); // { items, stamp }: the milestone line on screen
 
   const last = match.innings.length - 1;
   const cfg = match.config;
@@ -88,6 +103,32 @@ export default function ScorerLive({ initial, matchId, onExit }) {
   const tn = (t) => match.teams[t].name;
   const playable = step.kind === 'play' && !sum.needs;
 
+  // The phone's screen stays on while this match is being scored.
+  useWakeLock(step.kind !== 'done');
+
+  // Over-end strip: shown when one more over has just been completed in this innings; taken
+  // away again by the next ball, an undo or a new innings.
+  const seen = useRef({ inn: last, overs: sum.completedOvers.length });
+  useEffect(() => {
+    const was = seen.current;
+    const n = sum.completedOvers.length;
+    seen.current = { inn: last, overs: n };
+    if (stripOn && was.inn === last && n === was.overs + 1) setStrip({ inn: last, no: n, legal: sum.legal, chips: sum.completedOvers[n - 1].chips });
+    else setStrip((cur) => (cur && (cur.inn !== last || cur.legal !== sum.legal || cur.no !== n) ? null : cur));
+  }, [match]);
+  // Milestones (50, 100, 3 / 5 wickets, hat-trick, partnerships): the summary before an entry
+  // against the one after it. Opening a saved match has no "before"; an Undo only takes the line away.
+  const reached = useRef({ inn: last, sum });
+  useEffect(() => {
+    const was = reached.current;
+    reached.current = { inn: last, sum };
+    if (was.inn !== last || progress(sum) < progress(was.sum)) { setCheerNow(null); return; }
+    if (!alertsOn || progress(sum) === progress(was.sum)) return;
+    const items = milestones(was.sum, sum);
+    if (items.length) { cheer(); setCheerNow({ items, stamp: Date.now() }); }
+  }, [match]);
+  const shareScore = (overNo) => { shareMessage(liveScoreText(match, t, { overNo })).then((how) => { if (how === 'failed') setError(t('k_sc_share_fail')); }); };
+
   // ---- save to this phone after every change
   useEffect(() => {
     if (first.current) { first.current = false; return; }
@@ -95,7 +136,13 @@ export default function ScorerLive({ initial, matchId, onExit }) {
   }, [match]);
 
   // Names from this team's earlier matches on this phone, minus anyone already in this match.
-  const earlier = useMemo(() => [0, 1].map((t) => knownPlayers(initial.teams[t].name)), [initial]);
+  // The club's own side also gets the squad loaded from the club website (exact spelling).
+  const earlier = useMemo(() => [0, 1].map((k) => {
+    const name = initial.teams[k].name;
+    const names = [...knownPlayers(name), ...(/challenger/i.test(name) ? savedSquad()?.names || [] : [])];
+    const seenNames = new Set();
+    return names.filter((n) => !seenNames.has(n.toLowerCase()) && seenNames.add(n.toLowerCase()));
+  }), [initial]);
   const earlierFor = (t) => {
     const inMatch = new Set(match.teams[t].players.map((p) => p.name.toLowerCase()));
     return earlier[t].filter((n) => !inMatch.has(n.toLowerCase()));
@@ -183,7 +230,25 @@ export default function ScorerLive({ initial, matchId, onExit }) {
     setError('');
     pushWith([[fieldTeam, pick]], (pid) => ({ t: 'bowler', pid }));
   }
-  const openMore = () => { setMore({ view: 'menu', pen: 5, rt: sum.target ?? '', ro: sum.limit ?? '', note: '' }); setModal('more'); };
+  const openMore = () => { setMore({ view: 'menu', pen: 5, rt: sum.target ?? '', ro: sum.limit ?? '', note: '', rtTyped: false }); setModal('more'); };
+  // ---- rain: fewer overs (first innings: both innings; chase: with a target suggested by run rate)
+  const bpo = cfg.ballsPerOver || 6;
+  const rainMin = Math.max(1, Math.ceil(sum.legal / bpo));
+  const rainOvers = E.usableOvers(match, more.ro); // null: cannot be used
+  const firstRain = !!cfg.overs && cfg.inningsPerSide !== 2 && last === 0;
+  const firstAllotted = last > 0 ? E.firstInningsOvers(match) : null;
+  const suggested = modal === 'more' && more.view === 'revise' && rainOvers && rainOvers < Number(firstAllotted) ? E.suggestTarget(match, rainOvers) : null;
+  // typing new overs fills the target with the run-rate figure, until the scorer types a target
+  const typeChaseOvers = (v) => setMore((cur) => {
+    const o = E.usableOvers(match, v);
+    return { ...cur, ro: v, rt: cur.rtTyped || !o ? cur.rt : E.suggestTarget(match, o) ?? cur.rt };
+  });
+  function applyRain() {
+    if (!rainOvers) return;
+    commit(E.reduceOvers(match, rainOvers));
+    toast(t(rainOvers === cfg.overs ? 'k_sc_rain_full' : 'k_sc_rain_done', { n: rainOvers }), 'success', 4500);
+    closeModal();
+  }
   const closeModal = () => { setModal(null); setError(''); };
 
   async function downloadPdf() {
@@ -340,11 +405,15 @@ export default function ScorerLive({ initial, matchId, onExit }) {
           </p>
           <div className="sc-done-actions">
             <button className="btn btn-primary btn-icon" onClick={downloadPdf}><FileDown size={17} aria-hidden="true" /> {t('k_sc_download_pdf')}</button>
+            <button className="btn btn-secondary btn-icon" onClick={() => setSend('pdf')}><Send size={16} aria-hidden="true" /> {t('k_sc_send_pdf')}</button>
             <button className="btn btn-secondary btn-icon" onClick={async () => setShareNote(await shareScorecard(match))}><Share2 size={16} aria-hidden="true" /> {t('k_sc_share')}</button>
+            <button className="btn btn-secondary btn-icon md-wide" onClick={() => setSend('card')}><ImageIcon size={16} aria-hidden="true" /> {t('k_sc_card_share')}</button>
             <button className="btn btn-secondary" onClick={() => setView('card')}>{t('k_sc_scoreboard')}</button>
+            {onAgain && <button className="btn btn-secondary btn-icon md-again" onClick={onAgain}><Repeat size={16} aria-hidden="true" /> {t('k_sc_same_teams')}</button>}
             <button className="btn btn-secondary" onClick={undo}>{t(match.resultOverride ? 'k_sc_cancel_result' : 'k_sc_undo_last')}</button>
             <button className="btn btn-secondary" onClick={onExit}>{t('k_sc_back_matches')}</button>
           </div>
+          <div className="sx-done-link"><UploadLink /></div>
         </div>
       )}
       {shareNote && view === 'score' && step.kind === 'done' && <div className="review-note">{shareNote}</div>}
@@ -435,7 +504,7 @@ export default function ScorerLive({ initial, matchId, onExit }) {
 
       {/* ---- more ---- */}
       {modal === 'more' && (
-        <Modal title={t(more.view === 'retire' ? 'k_sc_retire_batsman' : 'k_sc_more')} onClose={closeModal}>
+        <Modal title={t({ retire: 'k_sc_retire_batsman', rain: 'k_sc_rain_reduce' }[more.view] || 'k_sc_more')} onClose={closeModal}>
           {more.view === 'menu' && (
             <div className="sc-list">
               <button className="sc-pick" onClick={() => setMore({ ...more, view: 'pen' })}>{t('k_sc_penalty_runs')}</button>
@@ -446,7 +515,18 @@ export default function ScorerLive({ initial, matchId, onExit }) {
               )}
               <button className="sc-pick" onClick={async () => { if (await confirm({ title: t('k_sc_end_innings_q'), message: t(last === E.totalInnings(match) - 1 && cfg.inningsPerSide === 2 ? 'k_sc_end_draw_msg' : 'k_sc_end_rain_msg'), confirmLabel: t('k_sc_end_innings'), danger: true })) { push({ t: 'end' }); closeModal(); } }}>{t('k_sc_end_innings_rain')}</button>
               {sum.target !== null && cfg.overs && <button className="sc-pick" onClick={() => setMore({ ...more, view: 'revise' })}>{t('k_sc_revise_target')}</button>}
+              {firstRain && <button className="sc-pick" onClick={() => setMore({ ...more, view: 'rain' })}>{t('k_sc_rain_reduce')}</button>}
               <button className="sc-pick" onClick={() => setMore({ ...more, view: 'endmatch' })}>{t('k_sc_end_match')}</button>
+              <div className="sx-more-sep" />
+              <button className="sc-pick" onClick={() => { shareScore(); closeModal(); }}>{t('k_sc_share_score')}</button>
+              <button className="sc-pick" onClick={() => { closeModal(); setSend('pdf'); }}>{t('k_sc_send_pdf')}</button>
+              <button className="sc-pick" onClick={() => { closeModal(); setSend('hand'); }}>{t('k_sc_handover')}</button>
+              <button className="sc-pick" role="switch" aria-checked={stripOn} onClick={() => { setStripWanted(!stripOn); setStripOn(!stripOn); if (stripOn) setStrip(null); }}>
+                {t('k_sc_strip_setting')} <span className={`sx-switch ${stripOn ? 'on' : ''}`}>{t(stripOn ? 'k_sc_on' : 'k_sc_off')}</span>
+              </button>
+              <button className="sc-pick" role="switch" aria-checked={alertsOn} onClick={() => { setAlertsWanted(!alertsOn); setAlertsOn(!alertsOn); if (alertsOn) setCheerNow(null); }}>
+                {t('k_sc_ms_setting')} <span className={`sx-switch ${alertsOn ? 'on' : ''}`}>{t(alertsOn ? 'k_sc_on' : 'k_sc_off')}</span>
+              </button>
             </div>
           )}
           {more.view === 'pen' && (
@@ -474,10 +554,39 @@ export default function ScorerLive({ initial, matchId, onExit }) {
           {more.view === 'revise' && (
             <>
               <div className="form-row">
-                <div className="form-group"><label>{t('k_sc_revised_target')}</label><input type="number" value={more.rt} onChange={(e) => setMore({ ...more, rt: e.target.value })} /></div>
-                <div className="form-group"><label>{t('k_sc_revised_overs')}</label><input type="number" value={more.ro} onChange={(e) => setMore({ ...more, ro: e.target.value })} /></div>
+                <div className="form-group"><label>{t('k_sc_revised_target')}</label><input type="number" inputMode="numeric" min="1" value={more.rt} onChange={(e) => setMore({ ...more, rt: e.target.value, rtTyped: true })} /></div>
+                <div className="form-group"><label>{t('k_sc_revised_overs')}</label><input type="number" inputMode="numeric" min={rainMin} max={cfg.overs} value={more.ro} onChange={(e) => typeChaseOvers(e.target.value)} /></div>
               </div>
-              <button className="btn btn-primary" onClick={() => { commit(E.reviseTarget(match, more.rt, more.ro)); closeModal(); }}>{t('k_sc_apply')}</button>
+              {suggested && (
+                <div className="sx-note md-suggest">
+                  <div className="md-suggest-top">
+                    <strong>{t('k_sc_rain_suggest', { n: suggested })}</strong>
+                    {String(more.rt) !== String(suggested) && (
+                      <button type="button" className="btn btn-secondary btn-sm sx-tap" onClick={() => setMore({ ...more, rt: suggested, rtTyped: false })}>{t('k_sc_rain_use', { n: suggested })}</button>
+                    )}
+                  </div>
+                  <div className="md-suggest-how">{t('k_sc_rain_how', { calc: `\u2066${E.summarize(match, 0).runs} ÷ ${firstAllotted} × ${rainOvers}\u2069` })}</div>
+                </div>
+              )}
+              {rainOvers && rainOvers !== sum.limit && cfg.maxBowlerOvers ? <p className="sc-small md-rain-line">{t('k_sc_rain_quota', { n: E.scaledBowlerOvers(cfg, rainOvers) })}</p> : null}
+              {!rainOvers && <div className="error-text md-rain-line">{t('k_sc_rain_err', { min: rainMin, max: cfg.overs })}</div>}
+              <button className="btn btn-primary sx-tap" disabled={!rainOvers} onClick={() => { commit(E.reviseTarget(match, more.rt, rainOvers)); closeModal(); }}>{t('k_sc_apply')}</button>
+            </>
+          )}
+          {more.view === 'rain' && (
+            <>
+              <p className="sc-small md-rain-line">{t('k_sc_rain_bowled', { overs: sum.overs })}</p>
+              <div className="form-group"><label>{t('k_sc_rain_new_overs')}</label>
+                <input type="number" inputMode="numeric" min={rainMin} max={cfg.overs} value={more.ro} onChange={(e) => setMore({ ...more, ro: e.target.value })} /></div>
+              {rainOvers ? (
+                <div className="sx-note md-suggest">
+                  <strong>{t('k_sc_rain_both', { n: rainOvers })}</strong>
+                  {cfg.maxBowlerOvers ? <div>{t('k_sc_rain_quota', { n: E.scaledBowlerOvers(cfg, rainOvers) })}</div> : null}
+                  {rainOvers * bpo === sum.legal && <div className="md-rain-warn">{t('k_sc_rain_closes')}</div>}
+                </div>
+              ) : <div className="error-text md-rain-line">{t('k_sc_rain_err', { min: rainMin, max: cfg.overs })}</div>}
+              {rainOvers && rainOvers < cfg.overs ? <p className="sc-small md-rain-line">{t('k_sc_rain_back', { n: cfg.overs })}</p> : null}
+              <button className="btn btn-primary sx-tap" disabled={!rainOvers || rainOvers === sum.limit} onClick={applyRain}>{t('k_sc_apply')}</button>
             </>
           )}
           {more.view === 'endmatch' && (
@@ -496,6 +605,17 @@ export default function ScorerLive({ initial, matchId, onExit }) {
             </>
           )}
         </Modal>
+      )}
+
+      {/* ---- send PDF / hand the match to another phone / over-end strip ---- */}
+      {send === 'pdf' && <SendPdfDialog match={match} onClose={() => setSend(null)} />}
+      {send === 'hand' && <HandoverDialog row={{ ...(getMatch(matchId) || { id: matchId }), state: match }} onClose={() => setSend(null)} />}
+      {strip && view === 'score' && (
+        <OverStrip over={strip} sum={sum} onShare={() => shareScore(strip.no)} onClose={() => setStrip(null)} />
+      )}
+      {send === 'card' && <ResultCardDialog match={match} onClose={() => setSend(null)} />}
+      {cheerNow && view === 'score' && (
+        <MilestoneBanner items={cheerNow.items} stamp={cheerNow.stamp} low={!!strip} onDone={() => setCheerNow(null)} />
       )}
     </div>
   );

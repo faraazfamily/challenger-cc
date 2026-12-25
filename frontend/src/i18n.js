@@ -71,4 +71,5 @@ const byEnglish = {};
 Object.entries(en).forEach(([k, v]) => { byEnglish[v] ??= k; });
 export const tx = (text) => (byEnglish[text] ? t(byEnglish[text]) : text);
 
-export const formatDate = (d) => new Date(d).toLocaleDateString(lang.locale);
+// A bare day ("2026-11-16") is that day everywhere, not midnight UTC.
+export const formatDate = (d) => new Date(/^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d}T00:00:00` : d).toLocaleDateString(lang.locale);

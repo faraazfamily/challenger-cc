@@ -1,0 +1,78 @@
+/* Club records: a wall of trophy cards. Dark glass on the navy page, gold figures. */
+
+.rec-intro { margin: -8px 0 22px; max-width: 640px; color: #c9d3e8; line-height: 1.6; }
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+
+.rec-card {
+  position: relative; overflow: hidden; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 8px; border-radius: 18px;
+  border: 1px solid rgba(245,183,0,0.35); color: #e7eef8;
+  background: radial-gradient(ellipse at 100% 0%, rgba(245,183,0,0.16), transparent 55%), linear-gradient(160deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95));
+  box-shadow: 0 14px 34px rgba(0,0,0,0.28); transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.rec-card.team { border-color: rgba(59,182,220,0.4); background: radial-gradient(ellipse at 100% 0%, rgba(59,182,220,0.18), transparent 55%), linear-gradient(160deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95)); }
+.rec-card:hover { transform: translateY(-5px); border-color: rgba(245,183,0,0.75); box-shadow: 0 20px 40px rgba(0,0,0,0.38), 0 0 26px rgba(245,183,0,0.14); }
+.rec-card.team:hover { border-color: var(--gold-light); box-shadow: 0 20px 40px rgba(0,0,0,0.38), 0 0 26px rgba(59,182,220,0.18); }
+/* a slow shine crossing each card, one after another */
+.rec-card::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, transparent 38%, rgba(255,224,138,0.12) 50%, transparent 62%) 160% 0 / 250% 100% no-repeat;
+  animation: rec-shine 6s ease-in-out calc(1.2s + var(--i) * 350ms) infinite;
+}
+@keyframes rec-shine { 0% { background-position: 160% 0; } 40%, 100% { background-position: -60% 0; } }
+
+.rec-top { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rec-icon {
+  flex: none; width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+  color: #4a3500; background: linear-gradient(135deg, #ffe08a, #f5b700); box-shadow: 0 0 14px rgba(245,183,0,0.35); transition: transform 0.3s var(--ease-spring);
+}
+.rec-card.team .rec-icon { color: #06222c; background: linear-gradient(135deg, var(--gold-light), var(--gold)); box-shadow: 0 0 14px rgba(59,182,220,0.35); }
+.rec-card:hover .rec-icon { transform: scale(1.12) rotate(-8deg); }
+.section .rec-card h3 { min-width: 0; margin: 0; padding: 0; border: none; font: 700 0.8rem/1.35 var(--font-body); text-transform: uppercase; letter-spacing: 0.7px; color: #ffd766; overflow-wrap: anywhere; }
+.section .rec-card.team h3 { color: var(--gold-light); }
+
+.rec-figure { position: relative; display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-height: 58px; }
+.rec-figure strong {
+  unicode-bidi: isolate; font: 800 3.4rem/1 var(--font-display); letter-spacing: 0.5px; font-variant-numeric: tabular-nums;
+  background: linear-gradient(180deg, #fff3c4, #f5b700); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rec-figure strong.long { font-size: 2.3rem; line-height: 1.3; }
+.rec-card.team .rec-figure strong { background-image: linear-gradient(180deg, #e3f8ff, var(--gold)); }
+.rec-figure span { font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.6px; color: #9fb3cc; }
+
+.rec-lines { position: relative; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.rec-lines li { padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.09); color: #b9c8db; font-size: 0.78rem; }
+.rec-lines b { unicode-bidi: isolate; color: #fff; font-variant-numeric: tabular-nums; }
+.rec-lines .rec-min { background: none; border-style: dashed; color: #8fa3bb; }
+
+.rec-who { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 52px; margin-top: auto; padding: 4px; border-radius: 12px; color: #fff; transition: background 0.2s ease; }
+a.rec-who:hover { background: rgba(255,255,255,0.07); }
+.rec-avatar, .rec-avatar.player-photo-placeholder { flex: none; display: flex; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid #f5b700; font-size: 0.9rem; transition: transform 0.25s var(--ease-spring); }
+.rec-avatar.crest { border: none; border-radius: 0; object-fit: contain; }
+a.rec-who:hover .rec-avatar { transform: scale(1.08); }
+.rec-who strong { min-width: 0; font: 700 1.3rem/1.15 var(--font-display); letter-spacing: 0.3px; overflow-wrap: anywhere; }
+
+.rec-match {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; margin-inline: -8px; padding: 6px 12px;
+  border-top: 1px solid rgba(255,255,255,0.08); color: var(--gold-light); font-weight: 600; font-size: 0.9rem; transition: color 0.2s ease;
+}
+.rec-match:hover { color: #fff; }
+.rec-match-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.rec-match-text > span { overflow-wrap: anywhere; }
+.rec-match small { display: inline-flex; align-items: center; gap: 4px; color: #9fb3cc; font-weight: 500; font-size: 0.76rem; }
+.rec-match > svg { flex: none; transition: transform 0.2s var(--ease-out); }
+.rec-match:hover > svg { transform: translateX(4px); }
+[dir="rtl"] .rec-match > svg { transform: scaleX(-1); }
+[dir="rtl"] .rec-match:hover > svg { transform: scaleX(-1) translateX(4px); }
+[dir="rtl"] .rec-card { background: radial-gradient(ellipse at 0% 0%, rgba(245,183,0,0.16), transparent 55%), linear-gradient(200deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95)); }
+[dir="rtl"] .rec-card.team { background: radial-gradient(ellipse at 0% 0%, rgba(59,182,220,0.18), transparent 55%), linear-gradient(200deg, rgba(30,42,74,0.95), rgba(18,20,28,0.95)); }
+
+/* entrance: the card rises (data-reveal), then its figure and icon pop */
+html.motion .rec-card.in .rec-figure strong { animation: pop-in 0.6s var(--ease-spring) calc(var(--rd, 0ms) + 200ms) backwards; }
+html.motion .rec-card.in .rec-icon { animation: pop-in 0.5s var(--ease-spring) calc(var(--rd, 0ms) + 100ms) backwards; }
+html.motion .rec-card.in .rec-who { animation: reveal-up 0.45s var(--ease-out) calc(var(--rd, 0ms) + 320ms) backwards; }
+
+@media (max-width: 720px) {
+  .rec-grid { gap: 12px; }
+  .rec-figure strong { font-size: 2.9rem; }
+  .rec-figure strong.long { font-size: 2rem; }
+}

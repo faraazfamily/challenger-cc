@@ -125,6 +125,9 @@ ALTER TABLE matches ADD COLUMN IF NOT EXISTS result_note TEXT;
 -- Switch a match in/out of player stats, leaderboard and team record without deleting it.
 ALTER TABLE matches ADD COLUMN IF NOT EXISTS in_records BOOLEAN NOT NULL DEFAULT TRUE;
 
+-- Fixtures: a match with result 'Upcoming' can carry its start time, "HH:MM" on the 24-hour clock.
+ALTER TABLE matches ADD COLUMN IF NOT EXISTS match_time TEXT;
+
 -- ===== Scorer (removed from the website) =====
 -- Ball-by-ball matches from the old admin scorer, one JSON document each. Nothing reads this
 -- any more; the table is kept so those matches are not lost (and the backup still saves it).
@@ -153,4 +156,26 @@ CREATE TABLE IF NOT EXISTS translations (
     lang TEXT NOT NULL CHECK (lang IN ('en','hi','mr','ar','ur')),
     value TEXT NOT NULL,
     PRIMARY KEY (key, lang)
+);
+
+-- ===== Club desk =====
+-- Extra club details kept next to team_info (ground_address, maps_url, whatsapp), one row per key.
+CREATE TABLE IF NOT EXISTS club_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+-- Short notices for the top of the home page, shown up to and including ends_on.
+CREATE TABLE IF NOT EXISTS club_notices (
+    id SERIAL PRIMARY KEY,
+    body TEXT NOT NULL,
+    ends_on DATE NOT NULL,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+-- Sponsors strip on the home page (at most 8, enforced by sp_club_sponsor_create).
+CREATE TABLE IF NOT EXISTS club_sponsors (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    link_url TEXT,
+    logo_url TEXT,
+    created_at TIMESTAMP DEFAULT NOW()
 );

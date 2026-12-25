@@ -89,7 +89,7 @@ CREATE OR REPLACE FUNCTION fn_player_career_batting(p_id INT)
 RETURNS TABLE(innings INT, runs INT, balls INT, highest INT, times_out INT, fours INT, sixes INT) LANGUAGE sql STABLE AS $$
     SELECT COUNT(*)::int, COALESCE(SUM(runs),0)::int, COALESCE(SUM(balls_faced),0)::int, COALESCE(MAX(runs),0)::int,
            (COUNT(*) FILTER (WHERE is_out = true))::int, COALESCE(SUM(fours),0)::int, COALESCE(SUM(sixes),0)::int
-    FROM batting_stats WHERE player_id = p_id AND match_id IN (SELECT id FROM matches WHERE in_records)
+    FROM batting_stats WHERE player_id = p_id AND match_id IN (SELECT id FROM matches WHERE in_records AND result <> 'Upcoming')
 $$;
 
 -- Overs are kept in cricket notation: 8.5 means 8 overs and 5 balls, not eight and a half.
@@ -108,7 +108,62 @@ CREATE OR REPLACE FUNCTION fn_player_career_bowling(p_id INT)
 RETURNS TABLE(innings INT, overs DOUBLE PRECISION, runs_conceded DOUBLE PRECISION, wickets INT, maidens INT) LANGUAGE sql STABLE AS $$
     SELECT COUNT(*)::int, fn_balls_overs(COALESCE(SUM(fn_overs_balls(overs)),0)), COALESCE(SUM(runs_conceded),0)::double precision,
            COALESCE(SUM(wickets),0)::int, COALESCE(SUM(maidens),0)::int
-    FROM bowling_stats WHERE player_id = p_id AND match_id IN (SELECT id FROM matches WHERE in_records)
+    FROM bowling_stats WHERE player_id = p_id AND match_id IN (SELECT id FROM matches WHERE in_records AND result <> 'Upcoming')
+$$;
+
+-- The squad list with the few career totals a squad card needs for its badge, in one query.
+-- (A separate function from fn_players, so a server still running the older code keeps working
+-- while a new one starts.)
+CREATE OR REPLACE FUNCTION fn_players_with_totals()
+RETURNS TABLE(id INT, name TEXT, role TEXT, batting_style TEXT, bowling_style TEXT, jersey_number INT, bio TEXT, fielding_notes TEXT,
+              photo_url TEXT, is_captain BOOLEAN, is_vice_captain BOOLEAN, is_wicketkeeper BOOLEAN, joined_date DATE, intro_video_url TEXT,
+              runs INT, wickets INT, matches INT, highest INT, best_wickets INT, sixes INT)
+LANGUAGE sql STABLE AS $$
+    WITH counted AS (SELECT m.id FROM matches m WHERE m.in_records AND m.result IS DISTINCT FROM 'Upcoming'),
+    bat AS (SELECT bs.player_id, SUM(bs.runs)::int AS runs, MAX(bs.runs)::int AS highest, SUM(bs.sixes)::int AS sixes
+            FROM batting_stats bs WHERE bs.match_id IN (SELECT c.id FROM counted c) GROUP BY bs.player_id),
+    bowl AS (SELECT bw.player_id, SUM(bw.wickets)::int AS wickets, MAX(bw.wickets)::int AS best
+             FROM bowling_stats bw WHERE bw.match_id IN (SELECT c.id FROM counted c) GROUP BY bw.player_id),
+    played AS (SELECT u.player_id, COUNT(DISTINCT u.match_id)::int AS matches
+               FROM (SELECT bs.player_id, bs.match_id FROM batting_stats bs UNION ALL SELECT bw.player_id, bw.match_id FROM bowling_stats bw) u
+               WHERE u.match_id IN (SELECT c.id FROM counted c) GROUP BY u.player_id)
+    SELECT p.id, p.name::text, p.role::text, p.batting_style::text, p.bowling_style::text, p.jersey_number, p.bio::text, p.fielding_notes::text,
+           p.photo_url::text, p.is_captain, p.is_vice_captain, p.is_wicketkeeper, p.joined_date, p.intro_video_url::text,
+           COALESCE(bat.runs, 0), COALESCE(bowl.wickets, 0), COALESCE(played.matches, 0),
+           COALESCE(bat.highest, 0), COALESCE(bowl.best, 0), COALESCE(bat.sixes, 0)
+    FROM players p
+    LEFT JOIN bat ON bat.player_id = p.id
+    LEFT JOIN bowl ON bowl.player_id = p.id
+    LEFT JOIN played ON played.player_id = p.id
+    ORDER BY p.is_captain DESC, p.is_vice_captain DESC, p.name ASC
+$$;
+
+-- One row per match innings the player batted or bowled in, newest first: the match log on the
+-- profile, and what the browser works the badges and extra tiles out from.
+-- two_innings is true when the match had a second innings per side (innings number is shown then).
+CREATE OR REPLACE FUNCTION fn_player_match_log(p_id INT)
+RETURNS TABLE(match_id INT, match_date DATE, opponent TEXT, innings_no INT, two_innings BOOLEAN,
+              batted BOOLEAN, runs INT, balls INT, fours INT, sixes INT, is_out BOOLEAN,
+              bowled BOOLEAN, overs DOUBLE PRECISION, maidens INT, runs_conceded INT, wickets INT)
+LANGUAGE sql STABLE AS $$
+    SELECT m.id, m.match_date, m.opponent::text, r.innings_no,
+           (EXISTS (SELECT 1 FROM batting_stats x WHERE x.match_id = m.id AND x.innings_no > 1)
+            OR EXISTS (SELECT 1 FROM bowling_stats y WHERE y.match_id = m.id AND y.innings_no > 1)),
+           r.batted, r.runs, r.balls, r.fours, r.sixes, r.is_out,
+           r.bowled, r.overs, r.maidens, r.runs_conceded, r.wickets
+    FROM (
+        SELECT COALESCE(b.match_id, w.match_id) AS match_id, COALESCE(b.innings_no, w.innings_no) AS innings_no,
+               b.id IS NOT NULL AS batted, COALESCE(b.runs, 0) AS runs, COALESCE(b.balls_faced, 0) AS balls,
+               COALESCE(b.fours, 0) AS fours, COALESCE(b.sixes, 0) AS sixes, COALESCE(b.is_out, false) AS is_out,
+               w.id IS NOT NULL AS bowled, COALESCE(w.overs, 0)::double precision AS overs, COALESCE(w.maidens, 0) AS maidens,
+               COALESCE(w.runs_conceded, 0) AS runs_conceded, COALESCE(w.wickets, 0) AS wickets
+        FROM (SELECT * FROM batting_stats WHERE player_id = p_id) b
+        FULL JOIN (SELECT * FROM bowling_stats WHERE player_id = p_id) w
+               ON w.match_id = b.match_id AND w.innings_no = b.innings_no
+    ) r
+    JOIN matches m ON m.id = r.match_id
+    WHERE m.in_records AND m.result IS DISTINCT FROM 'Upcoming'
+    ORDER BY m.match_date DESC, m.id DESC, r.innings_no DESC
 $$;
 
 -- Who else already holds a role (captain / vice-captain / wicketkeeper)? NULL when nobody.
@@ -179,18 +234,20 @@ BEGIN
 END $$;
 
 -- ===================================================================== matches
+DROP FUNCTION IF EXISTS fn_matches();
 CREATE OR REPLACE FUNCTION fn_matches()
-RETURNS TABLE(id INT, tournament_id INT, opponent TEXT, match_date DATE, venue TEXT, our_score TEXT, opponent_score TEXT, result TEXT, tournament_name TEXT, in_records BOOLEAN)
+RETURNS TABLE(id INT, tournament_id INT, opponent TEXT, match_date DATE, venue TEXT, our_score TEXT, opponent_score TEXT, result TEXT, tournament_name TEXT, in_records BOOLEAN, match_time TEXT)
 LANGUAGE sql STABLE AS $$
-    SELECT m.id, m.tournament_id, m.opponent::text, m.match_date, m.venue::text, m.our_score::text, m.opponent_score::text, m.result::text, t.name::text, m.in_records
+    SELECT m.id, m.tournament_id, m.opponent::text, m.match_date, m.venue::text, m.our_score::text, m.opponent_score::text, m.result::text, t.name::text, m.in_records, m.match_time::text
     FROM matches m LEFT JOIN tournaments t ON m.tournament_id = t.id
     ORDER BY m.match_date DESC, m.id DESC
 $$;
 
+DROP FUNCTION IF EXISTS fn_match(INT);
 CREATE OR REPLACE FUNCTION fn_match(p_id INT)
-RETURNS TABLE(id INT, tournament_id INT, opponent TEXT, match_date DATE, venue TEXT, our_score TEXT, opponent_score TEXT, result TEXT, tournament_name TEXT, result_note TEXT, in_records BOOLEAN)
+RETURNS TABLE(id INT, tournament_id INT, opponent TEXT, match_date DATE, venue TEXT, our_score TEXT, opponent_score TEXT, result TEXT, tournament_name TEXT, result_note TEXT, in_records BOOLEAN, match_time TEXT)
 LANGUAGE sql STABLE AS $$
-    SELECT m.id, m.tournament_id, m.opponent::text, m.match_date, m.venue::text, m.our_score::text, m.opponent_score::text, m.result::text, t.name::text, m.result_note::text, m.in_records
+    SELECT m.id, m.tournament_id, m.opponent::text, m.match_date, m.venue::text, m.our_score::text, m.opponent_score::text, m.result::text, t.name::text, m.result_note::text, m.in_records, m.match_time::text
     FROM matches m LEFT JOIN tournaments t ON m.tournament_id = t.id WHERE m.id = p_id
 $$;
 
@@ -218,13 +275,41 @@ BEGIN
     RETURNING id INTO p_id;
 END $$;
 
+-- Saves every editable field of a match. The API fills the fields a request left out with the
+-- saved values first, so a caller that sends only the tournament does not wipe the rest.
+DROP PROCEDURE IF EXISTS sp_match_update(INT, INT, TEXT, DATE, TEXT, TEXT, TEXT, TEXT, INT);
 CREATE OR REPLACE PROCEDURE sp_match_update(
     p_id INT, p_tournament_id INT, p_opponent TEXT, p_match_date DATE, p_venue TEXT, p_our_score TEXT, p_opponent_score TEXT, p_result TEXT,
-    INOUT p_affected INT DEFAULT 0)
+    p_result_note TEXT, p_match_time TEXT, INOUT p_affected INT DEFAULT 0)
 LANGUAGE plpgsql AS $$
 BEGIN
     UPDATE matches SET tournament_id = p_tournament_id, opponent = p_opponent, match_date = p_match_date, venue = p_venue,
-        our_score = p_our_score, opponent_score = p_opponent_score, result = p_result WHERE id = p_id;
+        our_score = p_our_score, opponent_score = p_opponent_score, result = p_result,
+        result_note = p_result_note, match_time = p_match_time WHERE id = p_id;
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+END $$;
+
+-- A fixture: a match still to be played (result 'Upcoming'), with an optional start time "HH:MM".
+CREATE OR REPLACE PROCEDURE sp_fixture_create(
+    p_tournament_id INT, p_opponent TEXT, p_match_date DATE, p_venue TEXT, p_match_time TEXT, INOUT p_id INT DEFAULT NULL)
+LANGUAGE plpgsql AS $$
+BEGIN
+    INSERT INTO matches (tournament_id, opponent, match_date, venue, match_time, result, in_records)
+    VALUES (p_tournament_id, p_opponent, p_match_date, p_venue, p_match_time, 'Upcoming', TRUE)
+    RETURNING id INTO p_id;
+END $$;
+
+-- The scorecard of a fixture arrived: fill in the result. The date and ground printed on the
+-- scorecard win; where it prints none the fixture's own stay. Only a match that is still
+-- 'Upcoming' is filled, so a played match can never be overwritten this way.
+CREATE OR REPLACE PROCEDURE sp_fixture_fill(
+    p_id INT, p_match_date DATE, p_venue TEXT, p_our_score TEXT, p_opponent_score TEXT, p_result TEXT, p_result_note TEXT,
+    INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE matches SET match_date = COALESCE(p_match_date, match_date), venue = COALESCE(p_venue, venue),
+        our_score = p_our_score, opponent_score = p_opponent_score, result = p_result, result_note = p_result_note
+    WHERE id = p_id AND result = 'Upcoming';
     GET DIAGNOSTICS p_affected = ROW_COUNT;
 END $$;
 
@@ -319,7 +404,7 @@ CREATE OR REPLACE FUNCTION fn_leaderboard_runs()
 RETURNS TABLE(id INT, name TEXT, photo_url TEXT, runs INT, innings INT) LANGUAGE sql STABLE AS $$
     SELECT p.id, p.name::text, p.photo_url::text, SUM(bs.runs)::int, COUNT(*)::int
     FROM batting_stats bs JOIN players p ON bs.player_id = p.id
-    WHERE bs.match_id IN (SELECT id FROM matches WHERE in_records)
+    WHERE bs.match_id IN (SELECT id FROM matches WHERE in_records AND result <> 'Upcoming')
     GROUP BY p.id, p.name, p.photo_url ORDER BY SUM(bs.runs) DESC LIMIT 10
 $$;
 
@@ -327,7 +412,7 @@ CREATE OR REPLACE FUNCTION fn_leaderboard_wickets()
 RETURNS TABLE(id INT, name TEXT, photo_url TEXT, wickets INT, innings INT) LANGUAGE sql STABLE AS $$
     SELECT p.id, p.name::text, p.photo_url::text, SUM(bw.wickets)::int, COUNT(*)::int
     FROM bowling_stats bw JOIN players p ON bw.player_id = p.id
-    WHERE bw.match_id IN (SELECT id FROM matches WHERE in_records)
+    WHERE bw.match_id IN (SELECT id FROM matches WHERE in_records AND result <> 'Upcoming')
     GROUP BY p.id, p.name, p.photo_url ORDER BY SUM(bw.wickets) DESC LIMIT 10
 $$;
 
@@ -336,7 +421,7 @@ RETURNS TABLE(id INT, name TEXT, photo_url TEXT, runs INT, balls INT, strike_rat
     SELECT p.id, p.name::text, p.photo_url::text, SUM(bs.runs)::int, SUM(bs.balls_faced)::int,
            ROUND((SUM(bs.runs)::numeric / NULLIF(SUM(bs.balls_faced), 0)) * 100, 2)::double precision
     FROM batting_stats bs JOIN players p ON bs.player_id = p.id
-    WHERE bs.match_id IN (SELECT id FROM matches WHERE in_records)
+    WHERE bs.match_id IN (SELECT id FROM matches WHERE in_records AND result <> 'Upcoming')
     GROUP BY p.id, p.name, p.photo_url HAVING SUM(bs.balls_faced) > 0
     ORDER BY 6 DESC NULLS LAST LIMIT 10
 $$;
@@ -346,7 +431,7 @@ RETURNS TABLE(id INT, name TEXT, photo_url TEXT, runs_conceded INT, overs DOUBLE
     SELECT p.id, p.name::text, p.photo_url::text, SUM(bw.runs_conceded)::int, fn_balls_overs(SUM(fn_overs_balls(bw.overs))),
            ROUND((SUM(bw.runs_conceded)::numeric * 6 / NULLIF(SUM(fn_overs_balls(bw.overs)), 0)), 2)::double precision
     FROM bowling_stats bw JOIN players p ON bw.player_id = p.id
-    WHERE bw.match_id IN (SELECT id FROM matches WHERE in_records)
+    WHERE bw.match_id IN (SELECT id FROM matches WHERE in_records AND result <> 'Upcoming')
     GROUP BY p.id, p.name, p.photo_url HAVING SUM(fn_overs_balls(bw.overs)) > 0
     ORDER BY 6 ASC NULLS LAST LIMIT 10
 $$;
@@ -354,6 +439,208 @@ $$;
 CREATE OR REPLACE FUNCTION fn_team_record()
 RETURNS TABLE(result TEXT, count INT) LANGUAGE sql STABLE AS $$
     SELECT result::text, COUNT(*)::int FROM matches WHERE result != 'Upcoming' AND in_records GROUP BY result
+$$;
+
+-- Milestone watch on the home page: each player's career runs / wickets / sixes now, and what
+-- they were before the latest two counted matches (newest by date, then id), so the server can
+-- tell which milestones are close and which were just crossed.
+CREATE OR REPLACE FUNCTION fn_milestone_totals()
+RETURNS TABLE(id INT, name TEXT, runs INT, wickets INT, sixes INT, prev_runs INT, prev_wickets INT, prev_sixes INT)
+LANGUAGE sql STABLE AS $$
+    WITH counted AS (
+        SELECT m.id, ROW_NUMBER() OVER (ORDER BY m.match_date DESC, m.id DESC) <= 2 AS latest
+        FROM matches m WHERE m.in_records AND m.result IS DISTINCT FROM 'Upcoming'),
+    bat AS (SELECT bs.player_id, SUM(bs.runs)::int AS runs, SUM(bs.sixes)::int AS sixes,
+                   COALESCE(SUM(bs.runs) FILTER (WHERE NOT c.latest), 0)::int AS prev_runs,
+                   COALESCE(SUM(bs.sixes) FILTER (WHERE NOT c.latest), 0)::int AS prev_sixes
+            FROM batting_stats bs JOIN counted c ON c.id = bs.match_id GROUP BY bs.player_id),
+    bowl AS (SELECT bw.player_id, SUM(bw.wickets)::int AS wickets,
+                    COALESCE(SUM(bw.wickets) FILTER (WHERE NOT c.latest), 0)::int AS prev_wickets
+             FROM bowling_stats bw JOIN counted c ON c.id = bw.match_id GROUP BY bw.player_id)
+    SELECT p.id, p.name::text, COALESCE(bat.runs, 0), COALESCE(bowl.wickets, 0), COALESCE(bat.sixes, 0),
+           COALESCE(bat.prev_runs, 0), COALESCE(bowl.prev_wickets, 0), COALESCE(bat.prev_sixes, 0)
+    FROM players p
+    LEFT JOIN bat ON bat.player_id = p.id
+    LEFT JOIN bowl ON bowl.player_id = p.id
+    WHERE bat.player_id IS NOT NULL OR bowl.player_id IS NOT NULL
+    ORDER BY p.name
+$$;
+
+-- ---- leaderboard filter, single-innings boards, club records, player of the match
+-- The matches a stat may count: in the records and played. p_tournament / p_year narrow it down
+-- (0 or NULL = no filter), which is how the leaderboard's "All time / tournament / year" works.
+CREATE OR REPLACE FUNCTION fn_counted_matches(p_tournament INT, p_year INT)
+RETURNS TABLE(id INT, match_date DATE, opponent TEXT) LANGUAGE sql STABLE AS $$
+    SELECT m.id, m.match_date, m.opponent::text FROM matches m
+    WHERE m.in_records AND m.result IS DISTINCT FROM 'Upcoming'
+      AND (COALESCE(p_tournament, 0) = 0 OR m.tournament_id = p_tournament)
+      AND (COALESCE(p_year, 0) = 0 OR EXTRACT(YEAR FROM m.match_date)::int = p_year)
+$$;
+
+-- What the filter can offer: only tournaments and years that have a counted match.
+CREATE OR REPLACE FUNCTION fn_leaderboard_filters()
+RETURNS TABLE(kind TEXT, id INT, label TEXT) LANGUAGE sql STABLE AS $$
+    SELECT f.kind, f.id, f.label FROM (
+        SELECT 'tournament'::text AS kind, t.id, t.name::text AS label FROM tournaments t
+        WHERE EXISTS (SELECT 1 FROM matches m WHERE m.tournament_id = t.id AND m.in_records AND m.result IS DISTINCT FROM 'Upcoming')
+        UNION ALL
+        SELECT DISTINCT 'year'::text, EXTRACT(YEAR FROM m.match_date)::int, EXTRACT(YEAR FROM m.match_date)::int::text
+        FROM matches m WHERE m.in_records AND m.result IS DISTINCT FROM 'Upcoming'
+    ) f ORDER BY f.kind, f.id DESC
+$$;
+
+-- One row per batter / bowler with the totals every leaderboard table is cut from (the server
+-- sorts them and applies the minimums, see leaderboard.go). Bowling is totalled in balls.
+CREATE OR REPLACE FUNCTION fn_leaderboard_batting(p_tournament INT, p_year INT)
+RETURNS TABLE(id INT, name TEXT, photo_url TEXT, innings INT, outs INT, runs INT, balls INT, fours INT, sixes INT)
+LANGUAGE sql STABLE AS $$
+    SELECT p.id, p.name::text, p.photo_url::text, COUNT(*)::int, (COUNT(*) FILTER (WHERE bs.is_out))::int,
+           COALESCE(SUM(bs.runs), 0)::int, COALESCE(SUM(bs.balls_faced), 0)::int, COALESCE(SUM(bs.fours), 0)::int, COALESCE(SUM(bs.sixes), 0)::int
+    FROM batting_stats bs JOIN players p ON p.id = bs.player_id
+    WHERE bs.match_id IN (SELECT c.id FROM fn_counted_matches(p_tournament, p_year) c)
+    GROUP BY p.id, p.name, p.photo_url
+$$;
+
+CREATE OR REPLACE FUNCTION fn_leaderboard_bowling(p_tournament INT, p_year INT)
+RETURNS TABLE(id INT, name TEXT, photo_url TEXT, innings INT, balls INT, runs_conceded INT, wickets INT, maidens INT)
+LANGUAGE sql STABLE AS $$
+    SELECT p.id, p.name::text, p.photo_url::text, COUNT(*)::int, COALESCE(SUM(fn_overs_balls(bw.overs)), 0)::int,
+           COALESCE(SUM(bw.runs_conceded), 0)::int, COALESCE(SUM(bw.wickets), 0)::int, COALESCE(SUM(bw.maidens), 0)::int
+    FROM bowling_stats bw JOIN players p ON p.id = bw.player_id
+    WHERE bw.match_id IN (SELECT c.id FROM fn_counted_matches(p_tournament, p_year) c)
+    GROUP BY p.id, p.name, p.photo_url
+$$;
+
+-- Each player's best single innings with the bat (a not-out beats the same score out, then
+-- fewer balls), best first.
+CREATE OR REPLACE FUNCTION fn_leaderboard_highest(p_tournament INT, p_year INT)
+RETURNS TABLE(id INT, name TEXT, photo_url TEXT, runs INT, balls INT, not_out BOOLEAN, match_id INT, opponent TEXT, match_date DATE)
+LANGUAGE sql STABLE AS $$
+    SELECT x.id, x.name, x.photo_url, x.runs, x.balls, x.not_out, x.match_id, x.opponent, x.match_date FROM (
+        SELECT DISTINCT ON (p.id) p.id, p.name::text AS name, p.photo_url::text AS photo_url, bs.runs, bs.balls_faced AS balls,
+               NOT COALESCE(bs.is_out, true) AS not_out, c.id AS match_id, c.opponent, c.match_date
+        FROM batting_stats bs JOIN fn_counted_matches(p_tournament, p_year) c ON c.id = bs.match_id JOIN players p ON p.id = bs.player_id
+        WHERE bs.runs > 0
+        ORDER BY p.id, bs.runs DESC, COALESCE(bs.is_out, true) ASC, bs.balls_faced ASC, c.match_date DESC, c.id DESC
+    ) x ORDER BY x.runs DESC, x.not_out DESC, x.balls ASC, x.name
+$$;
+
+-- Each player's best single-innings bowling figures (most wickets, then fewest runs), best first.
+CREATE OR REPLACE FUNCTION fn_leaderboard_best_bowling(p_tournament INT, p_year INT)
+RETURNS TABLE(id INT, name TEXT, photo_url TEXT, wickets INT, runs_conceded INT, overs DOUBLE PRECISION, match_id INT, opponent TEXT, match_date DATE)
+LANGUAGE sql STABLE AS $$
+    SELECT x.id, x.name, x.photo_url, x.wickets, x.runs_conceded, x.overs, x.match_id, x.opponent, x.match_date FROM (
+        SELECT DISTINCT ON (p.id) p.id, p.name::text AS name, p.photo_url::text AS photo_url, bw.wickets, bw.runs_conceded,
+               bw.overs::double precision AS overs, c.id AS match_id, c.opponent, c.match_date
+        FROM bowling_stats bw JOIN fn_counted_matches(p_tournament, p_year) c ON c.id = bw.match_id JOIN players p ON p.id = bw.player_id
+        WHERE bw.wickets > 0
+        ORDER BY p.id, bw.wickets DESC, bw.runs_conceded ASC, fn_overs_balls(bw.overs) ASC, c.match_date DESC, c.id DESC
+    ) x ORDER BY x.wickets DESC, x.runs_conceded ASC, fn_overs_balls(x.overs) ASC, x.name
+$$;
+
+-- THE points formula, for one innings. Player of the match, the home page star and the MVP
+-- table all go through this one function, so they can never disagree.
+--   batting: 1 a run, +1 a four, +2 a six; bonus +10 for 30, +20 for 50, +40 for 100 (highest one only)
+--   bowling: 20 a wicket, +5 a maiden; bonus +10 for 3 wickets, +25 for 5 (highest one only)
+-- A batting row passes 0 for the bowling numbers and the other way round.
+CREATE OR REPLACE FUNCTION fn_mvp_points(p_runs INT, p_fours INT, p_sixes INT, p_wickets INT, p_maidens INT)
+RETURNS INT LANGUAGE sql IMMUTABLE AS $$
+    SELECT (COALESCE(p_runs, 0) + COALESCE(p_fours, 0) + 2 * COALESCE(p_sixes, 0)
+            + CASE WHEN COALESCE(p_runs, 0) >= 100 THEN 40 WHEN COALESCE(p_runs, 0) >= 50 THEN 20 WHEN COALESCE(p_runs, 0) >= 30 THEN 10 ELSE 0 END
+            + 20 * COALESCE(p_wickets, 0) + 5 * COALESCE(p_maidens, 0)
+            + CASE WHEN COALESCE(p_wickets, 0) >= 5 THEN 25 WHEN COALESCE(p_wickets, 0) >= 3 THEN 10 ELSE 0 END)::int
+$$;
+
+-- Everybody who batted or bowled in one match with their figures and points, best first.
+-- (A two-innings match adds both innings; the bonuses are worked out per innings.)
+CREATE OR REPLACE FUNCTION fn_match_points(p_match_id INT)
+RETURNS TABLE(player_id INT, name TEXT, photo_url TEXT, batted BOOLEAN, runs INT, balls INT, fours INT, sixes INT, not_out BOOLEAN,
+              bowled BOOLEAN, bowl_balls INT, maidens INT, runs_conceded INT, wickets INT, bat_points INT, bowl_points INT)
+LANGUAGE sql STABLE AS $$
+    WITH bat AS (SELECT bs.player_id, SUM(bs.runs)::int AS runs, SUM(bs.balls_faced)::int AS balls, SUM(bs.fours)::int AS fours, SUM(bs.sixes)::int AS sixes,
+                        BOOL_AND(NOT COALESCE(bs.is_out, true)) AS not_out, SUM(fn_mvp_points(bs.runs, bs.fours, bs.sixes, 0, 0))::int AS pts
+                 FROM batting_stats bs WHERE bs.match_id = p_match_id GROUP BY bs.player_id),
+    bowl AS (SELECT bw.player_id, SUM(fn_overs_balls(bw.overs))::int AS balls, SUM(bw.maidens)::int AS maidens, SUM(bw.runs_conceded)::int AS runs_conceded,
+                    SUM(bw.wickets)::int AS wickets, SUM(fn_mvp_points(0, 0, 0, bw.wickets, bw.maidens))::int AS pts
+             FROM bowling_stats bw WHERE bw.match_id = p_match_id GROUP BY bw.player_id)
+    SELECT p.id, p.name::text, p.photo_url::text,
+           bat.player_id IS NOT NULL, COALESCE(bat.runs, 0), COALESCE(bat.balls, 0), COALESCE(bat.fours, 0), COALESCE(bat.sixes, 0), COALESCE(bat.not_out, false),
+           bowl.player_id IS NOT NULL, COALESCE(bowl.balls, 0), COALESCE(bowl.maidens, 0), COALESCE(bowl.runs_conceded, 0), COALESCE(bowl.wickets, 0),
+           COALESCE(bat.pts, 0), COALESCE(bowl.pts, 0)
+    FROM players p LEFT JOIN bat ON bat.player_id = p.id LEFT JOIN bowl ON bowl.player_id = p.id
+    WHERE bat.player_id IS NOT NULL OR bowl.player_id IS NOT NULL
+    ORDER BY COALESCE(bat.pts, 0) + COALESCE(bowl.pts, 0) DESC, COALESCE(bowl.wickets, 0) DESC, COALESCE(bat.runs, 0) DESC, p.name
+$$;
+
+-- MVP table: the same points added up over the counted matches (with the leaderboard filter).
+CREATE OR REPLACE FUNCTION fn_mvp(p_tournament INT, p_year INT)
+RETURNS TABLE(id INT, name TEXT, photo_url TEXT, points INT, bat_points INT, bowl_points INT, matches INT)
+LANGUAGE sql STABLE AS $$
+    WITH counted AS (SELECT c.id FROM fn_counted_matches(p_tournament, p_year) c),
+    pts AS (
+        SELECT bs.player_id, bs.match_id, fn_mvp_points(bs.runs, bs.fours, bs.sixes, 0, 0) AS bat, 0 AS bowl
+        FROM batting_stats bs WHERE bs.match_id IN (SELECT id FROM counted)
+        UNION ALL
+        SELECT bw.player_id, bw.match_id, 0, fn_mvp_points(0, 0, 0, bw.wickets, bw.maidens)
+        FROM bowling_stats bw WHERE bw.match_id IN (SELECT id FROM counted))
+    SELECT p.id, p.name::text, p.photo_url::text, SUM(pts.bat + pts.bowl)::int, SUM(pts.bat)::int, SUM(pts.bowl)::int, COUNT(DISTINCT pts.match_id)::int
+    FROM pts JOIN players p ON p.id = pts.player_id
+    GROUP BY p.id, p.name, p.photo_url
+    HAVING SUM(pts.bat + pts.bowl) > 0
+    ORDER BY 4 DESC, 7 ASC, p.name
+$$;
+
+-- The newest counted match that has a scorecard: the home page's "Star of the last match".
+CREATE OR REPLACE FUNCTION fn_last_scored_match()
+RETURNS TABLE(id INT, opponent TEXT, match_date DATE, result TEXT) LANGUAGE sql STABLE AS $$
+    SELECT m.id, m.opponent::text, m.match_date, m.result::text FROM matches m
+    WHERE m.in_records AND m.result IS DISTINCT FROM 'Upcoming'
+      AND (EXISTS (SELECT 1 FROM batting_stats bs WHERE bs.match_id = m.id) OR EXISTS (SELECT 1 FROM bowling_stats bw WHERE bw.match_id = m.id))
+    ORDER BY m.match_date DESC, m.id DESC LIMIT 1
+$$;
+
+-- Club records set by one player in one innings: at most one row per kind (none when nobody
+-- qualifies). n1..n3 and rate mean, per kind:
+--   highest_score     n1 runs, n2 balls, flag = not out
+--   best_bowling      n1 wickets, n2 runs conceded, n3 balls bowled
+--   most_sixes        n1 sixes, n2 runs, n3 balls, flag = not out
+--   best_strike_rate  rate, n1 runs, n2 balls (at least p_min_faced), flag = not out
+--   best_economy      rate, n1 runs conceded, n2 wickets, n3 balls bowled (at least p_min_bowled)
+CREATE OR REPLACE FUNCTION fn_records_innings(p_min_faced INT, p_min_bowled INT)
+RETURNS TABLE(kind TEXT, player_id INT, name TEXT, photo_url TEXT, match_id INT, opponent TEXT, match_date DATE,
+              n1 INT, n2 INT, n3 INT, rate DOUBLE PRECISION, flag BOOLEAN)
+LANGUAGE sql STABLE AS $$
+    WITH bat AS (SELECT p.id AS player_id, p.name::text AS name, p.photo_url::text AS photo_url, c.id AS match_id, c.opponent, c.match_date,
+                        bs.runs, bs.balls_faced AS balls, bs.sixes, NOT COALESCE(bs.is_out, true) AS not_out
+                 FROM batting_stats bs JOIN fn_counted_matches(0, 0) c ON c.id = bs.match_id JOIN players p ON p.id = bs.player_id),
+    bowl AS (SELECT p.id AS player_id, p.name::text AS name, p.photo_url::text AS photo_url, c.id AS match_id, c.opponent, c.match_date,
+                    bw.wickets, bw.runs_conceded, fn_overs_balls(bw.overs) AS balls
+             FROM bowling_stats bw JOIN fn_counted_matches(0, 0) c ON c.id = bw.match_id JOIN players p ON p.id = bw.player_id)
+    (SELECT 'highest_score'::text, b.player_id, b.name, b.photo_url, b.match_id, b.opponent, b.match_date, b.runs, b.balls, 0, 0::double precision, b.not_out
+     FROM bat b WHERE b.runs > 0 ORDER BY b.runs DESC, b.not_out DESC, b.balls ASC, b.match_date ASC, b.match_id ASC LIMIT 1)
+    UNION ALL
+    (SELECT 'best_bowling', w.player_id, w.name, w.photo_url, w.match_id, w.opponent, w.match_date, w.wickets, w.runs_conceded, w.balls, 0, false
+     FROM bowl w WHERE w.wickets > 0 ORDER BY w.wickets DESC, w.runs_conceded ASC, w.balls ASC, w.match_date ASC, w.match_id ASC LIMIT 1)
+    UNION ALL
+    (SELECT 'most_sixes', b.player_id, b.name, b.photo_url, b.match_id, b.opponent, b.match_date, b.sixes, b.runs, b.balls, 0, b.not_out
+     FROM bat b WHERE b.sixes > 0 ORDER BY b.sixes DESC, b.balls ASC, b.match_date ASC, b.match_id ASC LIMIT 1)
+    UNION ALL
+    (SELECT 'best_strike_rate', b.player_id, b.name, b.photo_url, b.match_id, b.opponent, b.match_date, b.runs, b.balls, 0,
+            ROUND(b.runs::numeric * 100 / b.balls, 2)::double precision, b.not_out
+     FROM bat b WHERE b.balls >= GREATEST(p_min_faced, 1) AND b.runs > 0 ORDER BY b.runs::numeric / b.balls DESC, b.runs DESC, b.match_date ASC, b.match_id ASC LIMIT 1)
+    UNION ALL
+    (SELECT 'best_economy', w.player_id, w.name, w.photo_url, w.match_id, w.opponent, w.match_date, w.runs_conceded, w.wickets, w.balls,
+            ROUND(w.runs_conceded::numeric * 6 / w.balls, 2)::double precision, false
+     FROM bowl w WHERE w.balls >= GREATEST(p_min_bowled, 1) ORDER BY w.runs_conceded::numeric / w.balls ASC, w.wickets DESC, w.balls DESC, w.match_date ASC, w.match_id ASC LIMIT 1)
+$$;
+
+-- The counted matches with their score lines: the server reads the team records (highest
+-- total, biggest wins) out of our_score and result_note (records.go).
+CREATE OR REPLACE FUNCTION fn_records_matches()
+RETURNS TABLE(id INT, opponent TEXT, match_date DATE, our_score TEXT, result TEXT, result_note TEXT) LANGUAGE sql STABLE AS $$
+    SELECT m.id, m.opponent::text, m.match_date, m.our_score::text, m.result::text, m.result_note::text
+    FROM matches m WHERE m.in_records AND m.result IS DISTINCT FROM 'Upcoming'
+    ORDER BY m.match_date, m.id
 $$;
 
 -- ===================================================================== scorer (removed)
@@ -388,4 +675,126 @@ BEGIN
     INSERT INTO translations (key, lang, value)
     SELECT r.key, r.lang, r.value FROM jsonb_to_recordset(p_rows::jsonb) AS r(key TEXT, lang TEXT, value TEXT)
     ON CONFLICT (key, lang) DO NOTHING;
+END $$;
+
+-- ===================================================================== club desk
+-- Club details: name, tagline, founded year and About live in team_info (as before); the ground
+-- address, map link and contact number are rows of club_settings. Always exactly one row.
+CREATE OR REPLACE FUNCTION fn_club()
+RETURNS TABLE(name TEXT, tagline TEXT, founded_year INT, about TEXT, ground_address TEXT, maps_url TEXT, whatsapp TEXT)
+LANGUAGE sql STABLE AS $$
+    SELECT ti.name::text, ti.tagline::text, ti.founded_year, ti.about::text,
+           (SELECT value FROM club_settings WHERE key = 'ground_address'),
+           (SELECT value FROM club_settings WHERE key = 'maps_url'),
+           (SELECT value FROM club_settings WHERE key = 'whatsapp')
+    FROM (SELECT 1) one
+    LEFT JOIN LATERAL (SELECT * FROM team_info ORDER BY id LIMIT 1) ti ON TRUE
+$$;
+
+-- Saves all club details at once. The team logo is kept; a NULL setting removes its row.
+CREATE OR REPLACE PROCEDURE sp_club_save(p_name TEXT, p_tagline TEXT, p_founded_year INT, p_about TEXT,
+                                         p_ground TEXT, p_maps TEXT, p_whatsapp TEXT)
+LANGUAGE plpgsql AS $$
+DECLARE v_id INT;
+BEGIN
+    SELECT id INTO v_id FROM team_info ORDER BY id LIMIT 1;
+    IF v_id IS NULL THEN
+        INSERT INTO team_info (name, tagline, founded_year, about) VALUES (p_name, p_tagline, p_founded_year, p_about);
+    ELSE
+        UPDATE team_info SET name = p_name, tagline = p_tagline, founded_year = p_founded_year, about = p_about WHERE id = v_id;
+    END IF;
+    DELETE FROM club_settings WHERE key IN ('ground_address', 'maps_url', 'whatsapp');
+    INSERT INTO club_settings (key, value)
+    SELECT s.key, s.value FROM (VALUES ('ground_address', p_ground), ('maps_url', p_maps), ('whatsapp', p_whatsapp)) AS s(key, value)
+    WHERE s.value IS NOT NULL;
+END $$;
+
+-- p_active: only notices still to be shown. One day of slack because the server clock is UTC
+-- and the club is not; the website hides a notice by the visitor's own date.
+CREATE OR REPLACE FUNCTION fn_club_notices(p_active BOOLEAN)
+RETURNS TABLE(id INT, body TEXT, ends_on DATE) LANGUAGE sql STABLE AS $$
+    SELECT id, body, ends_on FROM club_notices
+    WHERE NOT p_active OR ends_on >= CURRENT_DATE - 1
+    ORDER BY id DESC LIMIT 20
+$$;
+
+-- Notices that ended over a month ago are cleared out here, so the table stays tiny.
+-- p_id comes back 0 when there are already 10 notices.
+CREATE OR REPLACE PROCEDURE sp_club_notice_create(p_body TEXT, p_ends_on DATE, INOUT p_id INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    DELETE FROM club_notices WHERE ends_on < CURRENT_DATE - 30;
+    IF (SELECT COUNT(*) FROM club_notices) >= 10 THEN
+        p_id := 0;
+        RETURN;
+    END IF;
+    INSERT INTO club_notices (body, ends_on) VALUES (p_body, p_ends_on) RETURNING id INTO p_id;
+END $$;
+
+CREATE OR REPLACE PROCEDURE sp_club_notice_delete(p_id INT, INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    DELETE FROM club_notices WHERE id = p_id;
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+END $$;
+
+CREATE OR REPLACE FUNCTION fn_club_sponsors()
+RETURNS TABLE(id INT, name TEXT, link_url TEXT, logo_url TEXT) LANGUAGE sql STABLE AS $$
+    SELECT id, name, link_url, logo_url FROM club_sponsors ORDER BY id LIMIT 8
+$$;
+
+-- Removes one uploaded file ("/uploads/<name>") and its resized copies ("w200-<name>").
+CREATE OR REPLACE PROCEDURE sp_club_file_delete(p_url TEXT)
+LANGUAGE plpgsql AS $$
+DECLARE v_name TEXT;
+BEGIN
+    IF p_url IS NULL OR p_url NOT LIKE '/uploads/%' THEN
+        RETURN;
+    END IF;
+    v_name := substr(p_url, 10);
+    IF v_name !~ '^[0-9]+\.[a-z0-9]{1,5}$' THEN
+        RETURN;
+    END IF;
+    DELETE FROM files WHERE name = v_name OR (right(name, length(v_name) + 1) = '-' || v_name AND name ~ '^w[0-9]+-');
+END $$;
+
+-- p_id comes back 0 when there are already 8 sponsors.
+CREATE OR REPLACE PROCEDURE sp_club_sponsor_create(p_name TEXT, p_link TEXT, p_logo TEXT, INOUT p_id INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    LOCK TABLE club_sponsors IN SHARE ROW EXCLUSIVE MODE;
+    IF (SELECT COUNT(*) FROM club_sponsors) >= 8 THEN
+        p_id := 0;
+        RETURN;
+    END IF;
+    INSERT INTO club_sponsors (name, link_url, logo_url) VALUES (p_name, p_link, p_logo) RETURNING id INTO p_id;
+END $$;
+
+-- p_logo NULL keeps the logo; p_drop_logo removes it. A replaced or removed logo file is deleted.
+CREATE OR REPLACE PROCEDURE sp_club_sponsor_update(p_id INT, p_name TEXT, p_link TEXT, p_logo TEXT, p_drop_logo BOOLEAN,
+                                                   INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+DECLARE v_old TEXT;
+BEGIN
+    SELECT logo_url INTO v_old FROM club_sponsors WHERE id = p_id;
+    IF NOT FOUND THEN
+        p_affected := 0;
+        RETURN;
+    END IF;
+    UPDATE club_sponsors SET name = p_name, link_url = p_link,
+           logo_url = CASE WHEN p_logo IS NOT NULL THEN p_logo WHEN p_drop_logo THEN NULL ELSE logo_url END
+    WHERE id = p_id;
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+    IF v_old IS NOT NULL AND (p_logo IS NOT NULL OR p_drop_logo) THEN
+        CALL sp_club_file_delete(v_old);
+    END IF;
+END $$;
+
+CREATE OR REPLACE PROCEDURE sp_club_sponsor_delete(p_id INT, INOUT p_affected INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+DECLARE v_old TEXT;
+BEGIN
+    DELETE FROM club_sponsors WHERE id = p_id RETURNING logo_url INTO v_old;
+    GET DIAGNOSTICS p_affected = ROW_COUNT;
+    CALL sp_club_file_delete(v_old);
 END $$;

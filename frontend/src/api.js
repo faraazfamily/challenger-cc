@@ -86,6 +86,30 @@ export const api = {
   updateTeam: (formData) =>
     fetch(`${BASE}/api/team`, { method: 'PUT', headers: { ...authHeaders() }, body: formData }).then(handle),
 
+  // Club desk: details, notices and sponsors (one small answer for the public pages)
+  getClub: () => getCached('/api/club'),
+  saveClub: (payload) =>
+    fetch(`${BASE}/api/club`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(payload),
+    }).then(handle),
+  getClubNotices: () => fetch(`${BASE}/api/club/notices`, { headers: authHeaders() }).then(handle),
+  addClubNotice: (payload) =>
+    fetch(`${BASE}/api/club/notices`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(payload),
+    }).then(handle),
+  deleteClubNotice: (id) =>
+    fetch(`${BASE}/api/club/notices/${id}`, { method: 'DELETE', headers: { ...authHeaders() } }).then(handle),
+  addClubSponsor: (formData) =>
+    fetch(`${BASE}/api/club/sponsors`, { method: 'POST', headers: { ...authHeaders() }, body: formData }).then(handle),
+  updateClubSponsor: (id, formData) =>
+    fetch(`${BASE}/api/club/sponsors/${id}`, { method: 'PUT', headers: { ...authHeaders() }, body: formData }).then(handle),
+  deleteClubSponsor: (id) =>
+    fetch(`${BASE}/api/club/sponsors/${id}`, { method: 'DELETE', headers: { ...authHeaders() } }).then(handle),
+
   // Players
   getPlayers: () => getCached('/api/players'),
   getPlayer: (id) => getCached(`/api/players/${id}`),
@@ -153,8 +177,12 @@ export const api = {
     fetch(`${BASE}/api/scorecards/${matchId}/upload`, { method: 'POST', headers: { ...authHeaders() }, body: formData }).then(handle),
 
   // Stats
-  getLeaderboard: () => getCached('/api/stats/leaderboard'),
+  // query: '' or '?tournament=1&year=2026&player=4' (see pages/Leaderboard.jsx)
+  getLeaderboard: (query = '') => getCached(`/api/stats/leaderboard${query}`),
+  getMvp: (query = '') => getCached(`/api/stats/mvp${query}`),
+  getRecords: () => getCached('/api/stats/records'),
   getTeamRecord: () => getCached('/api/stats/team-record'),
+  getMilestones: () => getCached('/api/stats/milestones'),
 };
 
 // Reads the expiry inside the token, so an expired login goes to the login page right away.
