@@ -148,7 +148,7 @@ class Understanding(unittest.TestCase):
         self.assertEqual(nlu.understand("top 10 dikhao", MATCH, "sabse zyada chhakke")["topics"], ["sixes"])
 
     def test_language(self):
-        for q, want in {"match report likho": "hx", "write a report": "en", "रिपोर्ट लिखो": "hi", "अहवाल लिहा": "mr", "اكتب تقرير المباراة": "ar", "میچ رپورٹ لکھو": "ur"}.items():
+        for q, want in {"match report likho": "hx", "salah do": "hx", "lbw ka rule": "hx", "stumping kab hoti": "hx", "score batao": "hx", "kon jitega": "hx", "best player kaun": "hx", "run out pe bat line par": "hx", "who will win": "en", "top 5 run scorers": "en", "best player": "en", "what is a no ball": "en", "write a report": "en", "रिपोर्ट लिखो": "hi", "अहवाल लिहा": "mr", "اكتب تقرير المباراة": "ar", "میچ رپورٹ لکھو": "ur"}.items():
             self.assertEqual(nlu.language(q, "en"), want, q)
 
     def test_every_idea_button_works_in_every_language(self):
