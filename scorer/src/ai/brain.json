@@ -778,6 +778,314 @@
    }
   },
   {
+   "id": "noball_wide",
+   "law": "21.13",
+   "sure": true,
+   "words": "(?=.*(no.?ball|नो बॉल|نو بال|نو بول))(?=.*(\\bwide\\b|वाइड|वाईड|وائیڈ|وايد))",
+   "text": {
+    "en": "No ball and wide together: the No ball wins. It is scored as a No ball, not a wide, so the batter cannot be stumped.",
+    "hx": "No ball aur wide ek saath: No ball maani jaati hai. Score mein No ball likhi jaati hai, wide nahi, isliye stumping nahi ho sakti.",
+    "hi": "नो बॉल और वाइड एक साथ: नो बॉल मानी जाती है। स्कोर में नो बॉल लिखी जाती है, वाइड नहीं, इसलिए स्टंपिंग नहीं हो सकती।",
+    "mr": "नो बॉल आणि वाइड एकत्र: नो बॉल धरला जातो. धावफलकात नो बॉल लिहितात, वाइड नाही, म्हणून यष्टिचीत होऊ शकत नाही.",
+    "ar": "نو بول ووايد معًا: تُحتسب نو بول. تُسجَّل نو بول لا وايد، فلا يجوز الستامبنغ.",
+    "ur": "نو بال اور وائیڈ ایک ساتھ: نو بال مانی جاتی ہے۔ اسکور میں نو بال لکھی جاتی ہے، وائیڈ نہیں، اس لیے اسٹمپنگ نہیں ہو سکتی۔"
+   }
+  },
+  {
+   "id": "bat_dropped",
+   "law": "30.1",
+   "sure": true,
+   "words": "(?=.*(\\bbat\\b|बल्ला|बॅट|بلا|المضرب))(?=.*(chhoot|chhut|chhot|gir gaya|drop|slip|छूट|गिर|सुट|چھوٹ|گر|سقط))(?=.*(\\brun|daud|crease|kreej|दौड़|रन|क्रीज|धाव|کریز|رن|دوڑ|ركض))",
+   "text": {
+    "en": "Bat dropped while running: only a bat held in the hand counts. If the bat has slipped out of the hand, some part of the body must be grounded behind the crease; otherwise OUT, run out.",
+    "hx": "Daudte hue bat chhoot gaya: sirf haath mein pakda bat ginta hai. Bat haath se chhoot gaya to body ka koi hissa crease ke peeche zameen par hona chahiye; warna OUT, run out.",
+    "hi": "दौड़ते हुए बल्ला छूट गया: सिर्फ़ हाथ में पकड़ा बल्ला गिनता है। बल्ला हाथ से छूट गया तो शरीर का कोई हिस्सा क्रीज़ के पीछे ज़मीन पर होना चाहिए; वरना आउट, रन आउट।",
+    "mr": "धावताना बॅट सुटली: फक्त हातात धरलेली बॅट मोजतात. बॅट हातातून सुटली तर शरीराचा काही भाग क्रीजच्या मागे जमिनीवर हवा; नाहीतर धावबाद.",
+    "ar": "سقوط المضرب أثناء الركض: يُحتسب فقط المضرب الممسوك باليد. إذا أفلت المضرب فيجب أن يكون جزء من الجسم على الأرض خلف الكريس؛ وإلا فهو خارج (رن آوت).",
+    "ur": "دوڑتے ہوئے بلا چھوٹ گیا: صرف ہاتھ میں پکڑا بلا گنا جاتا ہے۔ بلا ہاتھ سے چھوٹ گیا تو جسم کا کوئی حصہ کریز کے پیچھے زمین پر ہونا چاہیے؛ ورنہ آؤٹ، رن آؤٹ۔"
+   }
+  },
+  {
+   "id": "deflect_six",
+   "law": "19.7",
+   "sure": true,
+   "words": "(?=.*(fielder|haath|hath|hand|फील्डर|फ़ील्डर|हाथ|क्षेत्ररक्षक|हात|فیلڈر|ہاتھ|لاعب|يد))(?=.*(lag|touch|deflect|chhu|लग|छू|لگ|چھو|لمس))(?=.*(\\bsix\\b|chhakka|chakka|छक्का|षटकार|چھکا|ست))",
+   "text": {
+    "en": "Off a fielder and over the boundary: if the ball touches a fielder and then lands beyond the boundary without touching the ground inside, it is SIX. If it touched the ground first, it is FOUR.",
+    "hx": "Fielder se lag kar boundary paar: agar ball fielder ko lag kar andar zameen chhue bina boundary ke paar gire to SIX. Pehle zameen chhu chuki thi to FOUR.",
+    "hi": "फ़ील्डर से लगकर बाउंड्री पार: अगर गेंद फ़ील्डर को लगकर अंदर ज़मीन छुए बिना बाउंड्री के पार गिरे तो छक्का। पहले ज़मीन छू चुकी थी तो चौका।",
+    "mr": "क्षेत्ररक्षकाला लागून सीमापार: चेंडू क्षेत्ररक्षकाला लागून आत जमिनीला न लागता सीमारेषेपलीकडे पडला तर षटकार. आधी जमिनीला लागला असेल तर चौकार.",
+    "ar": "بعد لمس لاعب ثم خارج الحد: إذا لمست الكرة لاعب ميدان ثم هبطت خلف الحد دون أن تلمس الأرض داخله فهي ست. وإن كانت لمست الأرض أولًا فهي أربع.",
+    "ur": "فیلڈر سے لگ کر باؤنڈری پار: اگر گیند فیلڈر کو لگ کر اندر زمین چھوئے بغیر باؤنڈری کے پار گرے تو چھکا۔ پہلے زمین چھو چکی تھی تو چوکا۔"
+   }
+  },
+  {
+   "id": "illegal_field",
+   "law": "28.2",
+   "sure": true,
+   "words": "(?=.*(\\bcap\\b|topi|टोपी|ٹوپی|قبعة|shirt|kapd|कपड़|کپڑ))(?=.*(catch|rok|pakad|field|कैच|रोक|पकड़|झेल|अडव|کیچ|روک|پکڑ|التقاط))",
+   "text": {
+    "en": "Fielding with a cap or clothing: a fielder may stop or catch the ball only with the body. Using a cap, a thrown glove or clothing on purpose is illegal: the batter is NOT OUT, the batting side gets 5 penalty runs plus the runs made, and that ball is bowled again.",
+    "hx": "Topi ya kapde se fielding: fielder ball ko sirf body se rok ya pakad sakta hai. Jaan-boojh kar topi, phenka hua glove ya kapda lagana galat hai: batsman NOT OUT, batting team ko 5 penalty run aur bane hue run, aur woh ball dobara.",
+    "hi": "टोपी या कपड़े से फ़ील्डिंग: फ़ील्डर गेंद को सिर्फ़ शरीर से रोक या पकड़ सकता है। जान-बूझकर टोपी, फेंका हुआ दस्ताना या कपड़ा लगाना ग़लत है: बल्लेबाज़ नॉट आउट, बल्लेबाज़ी टीम को 5 पेनल्टी रन और बने हुए रन, और वह गेंद दोबारा।",
+    "mr": "टोपीने किंवा कपड्याने क्षेत्ररक्षण: क्षेत्ररक्षक चेंडू फक्त शरीराने अडवू किंवा पकडू शकतो. मुद्दाम टोपी, फेकलेला ग्लोव्ह किंवा कपडा वापरणे चुकीचे: फलंदाज नाबाद, फलंदाजी संघाला 5 दंड धावा आणि झालेल्या धावा, आणि तो चेंडू पुन्हा.",
+    "ar": "الميدان بالقبعة أو الملابس: لا يجوز للاعب إيقاف الكرة أو التقاطها إلا بجسمه. استعمال القبعة أو قفاز مرمي أو الملابس عمدًا مخالف: الضارب ليس خارجًا، وينال فريق الضرب 5 ركضات جزائية مع الركضات المسجلة، وتُعاد الكرة.",
+    "ur": "ٹوپی یا کپڑے سے فیلڈنگ: فیلڈر گیند کو صرف جسم سے روک یا پکڑ سکتا ہے۔ جان بوجھ کر ٹوپی، پھینکا ہوا دستانہ یا کپڑا لگانا غلط ہے: بلے باز ناٹ آؤٹ، بیٹنگ ٹیم کو 5 پنالٹی رنز اور بنے ہوئے رنز، اور وہ گیند دوبارہ۔"
+   }
+  },
+  {
+   "id": "keeper_gear",
+   "law": "28.1",
+   "sure": true,
+   "words": "(?=.*(fielder|फील्डर|फ़ील्डर|क्षेत्ररक्षक|فیلڈر|لاعب الميدان))(?=.*(glove|\\bpads?\\b|दस्तान|ग्लव|पैड|पॅड|پیڈ|دستان|قفاز))",
+   "text": {
+    "en": "Gloves and pads in the field: only the wicket-keeper may wear gloves and outside leg guards. Another fielder may protect a hand or fingers only if the umpires agree.",
+    "hx": "Fielding mein gloves aur pad: gloves aur bahar ke pad sirf wicket-keeper pehen sakta hai. Doosra fielder haath ya ungli ki suraksha sirf umpire ki ijazat se pehen sakta hai.",
+    "hi": "फ़ील्डिंग में दस्ताने और पैड: दस्ताने और बाहर के पैड सिर्फ़ विकेटकीपर पहन सकता है। दूसरा फ़ील्डर हाथ या उँगली की सुरक्षा सिर्फ़ अंपायर की इजाज़त से पहन सकता है।",
+    "mr": "क्षेत्ररक्षणात ग्लोव्ह्ज आणि पॅड: ग्लोव्ह्ज आणि बाहेरचे पॅड फक्त यष्टिरक्षक घालू शकतो. इतर क्षेत्ररक्षक हाताचे किंवा बोटाचे संरक्षण फक्त पंचांच्या परवानगीने घालू शकतो.",
+    "ar": "القفازات والواقيات في الميدان: الحارس وحده يلبس القفازات وواقيات الساق الخارجية. ولاعب آخر يحمي يده أو أصابعه بموافقة الحكام فقط.",
+    "ur": "فیلڈنگ میں دستانے اور پیڈ: دستانے اور باہر کے پیڈ صرف وکٹ کیپر پہن سکتا ہے۔ دوسرا فیلڈر ہاتھ یا انگلی کی حفاظت صرف امپائر کی اجازت سے پہن سکتا ہے۔"
+   }
+  },
+  {
+   "id": "switch_hit",
+   "law": "36.3",
+   "sure": true,
+   "words": "switch ?hit|reverse (sweep|hit)|स्विच हिट|रिवर्स स्वीप|سوئچ ہٹ|ریورس سویپ",
+   "text": {
+    "en": "Switch hit: it is legal. The off side and leg side stay as they were when the bowler started the run-up, so LBW is judged from the batter's first stance.",
+    "hx": "Switch hit: yeh sahi hai. Off side aur leg side wahi rehti hai jo bowler ke run-up shuru karte waqt thi, isliye LBW batsman ke pehle stance se dekha jaata hai.",
+    "hi": "स्विच हिट: यह सही है। ऑफ़ साइड और लेग साइड वही रहती है जो गेंदबाज़ के रन-अप शुरू करते समय थी, इसलिए एलबीडब्ल्यू बल्लेबाज़ के पहले स्टांस से देखा जाता है।",
+    "mr": "स्विच हिट: हे वैध आहे. गोलंदाजाने रन-अप सुरू केला तेव्हाची ऑफ साइड आणि लेग साइड तशीच राहते, म्हणून पायचीत फलंदाजाच्या आधीच्या स्टान्सवरून ठरते.",
+    "ar": "السويتش هيت: مسموح. تبقى جهة الأوف وجهة الساق كما كانتا عند بدء جري الرامي، فيُحكم في LBW حسب وقفة الضارب الأولى.",
+    "ur": "سوئچ ہٹ: یہ جائز ہے۔ آف سائیڈ اور لیگ سائیڈ وہی رہتی ہے جو بولر کے رن اپ شروع کرتے وقت تھی، اس لیے ایل بی ڈبلیو بلے باز کے پہلے اسٹانس سے دیکھا جاتا ہے۔"
+   }
+  },
+  {
+   "id": "lost_ball",
+   "law": "20.4",
+   "sure": true,
+   "words": "lost ball|ball lost|ball (kho|gum|nahi mil)|gend (kho|gum)|गेंद (खो|गुम)|चेंडू हरव|گیند (کھو|گم)|ضاعت الكرة",
+   "text": {
+    "en": "Ball lost or out of reach: the umpire calls dead ball. The batting side keeps the runs completed, plus the run in progress if the batters had crossed.",
+    "hx": "Ball kho gayi ya pahunch ke bahar: umpire dead ball deta hai. Batting team ko poore hue run milte hain, aur chalta hua run bhi agar batsman cross kar chuke the.",
+    "hi": "गेंद खो गई या पहुँच के बाहर: अंपायर डेड बॉल देता है। बल्लेबाज़ी टीम को पूरे हुए रन मिलते हैं, और चलता हुआ रन भी अगर बल्लेबाज़ क्रॉस कर चुके थे।",
+    "mr": "चेंडू हरवला किंवा आवाक्याबाहेर: पंच डेड बॉल देतो. फलंदाजी संघाला पूर्ण झालेल्या धावा मिळतात, आणि फलंदाजांनी क्रॉस केले असेल तर चालू धावही.",
+    "ar": "ضياع الكرة أو تعذر الوصول إليها: يعلن الحكم الكرة ميتة. يحتفظ فريق الضرب بالركضات المكتملة، وبالركضة الجارية إذا كان الضاربان قد تقاطعا.",
+    "ur": "گیند کھو گئی یا پہنچ سے باہر: امپائر ڈیڈ بال دیتا ہے۔ بیٹنگ ٹیم کو مکمل رنز ملتے ہیں، اور جاری رن بھی اگر بلے باز کراس کر چکے تھے۔"
+   }
+  },
+  {
+   "id": "last_man",
+   "law": "13",
+   "sure": true,
+   "words": "last ?man|aakhri (batsman|khiladi)|akela (batsman|khel|bat)|आख़िरी बल्लेबाज़|आखिरी बल्लेबाज|अकेला|शेवटचा फलंदाज|آخری بلے باز|اکیلا|آخر ضارب",
+   "text": {
+    "en": "Last man: under the Laws a batter cannot bat alone. When no partner is left, the innings is over. Many local tournaments let the last man bat alone; this app has that as a local rule you can switch on.",
+    "hx": "Last man: Laws mein batsman akela nahi khel sakta. Partner na bache to innings khatam. Kai local tournament last man ko akele khelne dete hain; is app mein yeh local rule on kiya ja sakta hai.",
+    "hi": "लास्ट मैन: नियमों में बल्लेबाज़ अकेला नहीं खेल सकता। साथी न बचे तो पारी ख़त्म। कई स्थानीय टूर्नामेंट आख़िरी बल्लेबाज़ को अकेले खेलने देते हैं; इस ऐप में यह स्थानीय नियम चालू किया जा सकता है।",
+    "mr": "लास्ट मॅन: नियमांनुसार फलंदाज एकटा खेळू शकत नाही. जोडीदार उरला नाही की डाव संपतो. अनेक स्थानिक स्पर्धा शेवटच्या फलंदाजाला एकट्याने खेळू देतात; या ॲपमध्ये हा स्थानिक नियम सुरू करता येतो.",
+    "ar": "آخر ضارب: وفق القوانين لا يضرب اللاعب وحده. إذا لم يبقَ شريك تنتهي الجولة. بطولات محلية كثيرة تسمح لآخر ضارب باللعب وحده؛ ويمكن تفعيل ذلك في هذا التطبيق كقاعدة محلية.",
+    "ur": "لاسٹ مین: قوانین میں بلے باز اکیلا نہیں کھیل سکتا۔ ساتھی نہ بچے تو اننگز ختم۔ کئی مقامی ٹورنامنٹ آخری بلے باز کو اکیلے کھیلنے دیتے ہیں؛ اس ایپ میں یہ مقامی قاعدہ آن کیا جا سکتا ہے۔"
+   }
+  },
+  {
+   "id": "bowler_overs",
+   "law": "",
+   "sure": true,
+   "words": "(?=.*(bowler|गेंदबाज|गेंदबाज़|गोलंदाज|بولر|الرامي))(?=.*(kitne|how many|max|zyada se zyada|कितने|किती|کتنے|كم))(?=.*(\\bovers?\\b|ओवर|षटक|اوور|أوفر))",
+   "text": {
+    "en": "Overs per bowler: the Laws set no limit, only that nobody bowls two overs in a row. Tournaments usually allow one fifth of the innings: 4 overs in a T20, 10 in a 50-over match.",
+    "hx": "Ek bowler ke over: Laws mein koi limit nahi, bas koi lagatar do over nahi daal sakta. Tournament aksar innings ka paanchwa hissa dete hain: T20 mein 4 over, 50 over ke match mein 10.",
+    "hi": "एक गेंदबाज़ के ओवर: नियमों में कोई सीमा नहीं, बस कोई लगातार दो ओवर नहीं डाल सकता। टूर्नामेंट अक्सर पारी का पाँचवाँ हिस्सा देते हैं: टी20 में 4 ओवर, 50 ओवर के मैच में 10।",
+    "mr": "एका गोलंदाजाची षटके: नियमांत मर्यादा नाही, फक्त कोणी सलग दोन षटके टाकू शकत नाही. स्पर्धा बहुधा डावाचा पाचवा भाग देतात: टी20 मध्ये 4 षटके, 50 षटकांच्या सामन्यात 10.",
+    "ar": "أوفرات الرامي: لا تضع القوانين حدًّا، سوى أنه لا يرمي أحد أوفرين متتاليين. البطولات تسمح غالبًا بخُمس الجولة: 4 أوفرات في T20 و10 في مباراة الخمسين.",
+    "ur": "ایک بولر کے اوور: قوانین میں کوئی حد نہیں، بس کوئی لگاتار دو اوور نہیں ڈال سکتا۔ ٹورنامنٹ اکثر اننگز کا پانچواں حصہ دیتے ہیں: ٹی 20 میں 4 اوور، 50 اوور کے میچ میں 10۔"
+   }
+  },
+  {
+   "id": "powerplay",
+   "law": "",
+   "sure": true,
+   "words": "power ?play|पावरप्ले|पावर प्ले|پاور پلے|\\bdrs\\b|\\breview\\b|रिव्यू|ریویو|third umpire|थर्ड अंपायर|تھرڈ امپائر",
+   "text": {
+    "en": "Powerplay and DRS: neither is in the MCC Laws. Fielding circles, powerplay overs and player reviews are tournament rules, so follow what your tournament has agreed.",
+    "hx": "Powerplay aur DRS: dono MCC Laws mein nahi hain. Fielding circle, powerplay ke over aur review tournament ke rule hain, isliye jo aapke tournament mein tay hua hai wahi chalega.",
+    "hi": "पावरप्ले और डीआरएस: दोनों एमसीसी नियमों में नहीं हैं। फ़ील्डिंग सर्कल, पावरप्ले के ओवर और रिव्यू टूर्नामेंट के नियम हैं, इसलिए जो आपके टूर्नामेंट में तय हुआ है वही चलेगा।",
+    "mr": "पॉवरप्ले आणि डीआरएस: दोन्ही एमसीसी नियमांत नाहीत. क्षेत्ररक्षण वर्तुळ, पॉवरप्लेची षटके आणि रिव्ह्यू हे स्पर्धेचे नियम आहेत, म्हणून तुमच्या स्पर्धेत जे ठरले तेच चालेल.",
+    "ar": "الباوربلاي وDRS: ليسا في قوانين MCC. دوائر الميدان وأوفرات الباوربلاي والمراجعات قواعد بطولات، فاتبع ما اتفقت عليه بطولتك.",
+    "ur": "پاور پلے اور ڈی آر ایس: دونوں ایم سی سی قوانین میں نہیں ہیں۔ فیلڈنگ سرکل، پاور پلے کے اوور اور ریویو ٹورنامنٹ کے قواعد ہیں، اس لیے جو آپ کے ٹورنامنٹ میں طے ہوا ہے وہی چلے گا۔"
+   }
+  },
+  {
+   "id": "bowler_side",
+   "law": "21.1",
+   "sure": true,
+   "words": "(round|over) the wicket|haath badal|arm badal|chang\\w* (his |her |the )?(bowling )?arm|kis haath se|हाथ बदल|ہاتھ بدل",
+   "text": {
+    "en": "Changing arm or side: the bowler must tell the umpire whether he bowls right or left arm, and over or round the wicket, and must say so before changing. A change without telling the umpire is a No ball.",
+    "hx": "Haath ya side badalna: bowler ko umpire ko batana hai ki woh daayen ya baayen haath se, aur over ya round the wicket daalega, aur badalne se pehle bhi batana hai. Bina bataye badla to No ball.",
+    "hi": "हाथ या साइड बदलना: गेंदबाज़ को अंपायर को बताना है कि वह दाएँ या बाएँ हाथ से, और ओवर या राउंड द विकेट डालेगा, और बदलने से पहले भी बताना है। बिना बताए बदला तो नो बॉल।",
+    "mr": "हात किंवा बाजू बदलणे: गोलंदाजाने पंचाला सांगायला हवे की तो उजव्या की डाव्या हाताने, आणि ओव्हर की राउंड द विकेट टाकणार, आणि बदलण्याआधीही सांगायला हवे. न सांगता बदलले तर नो बॉल.",
+    "ar": "تغيير الذراع أو الجهة: على الرامي أن يخبر الحكم بأي ذراع يرمي ومن أي جهة من الويكيت، وأن يخبره قبل أي تغيير. التغيير دون إخبار الحكم نو بول.",
+    "ur": "ہاتھ یا سائیڈ بدلنا: بولر کو امپائر کو بتانا ہے کہ وہ دائیں یا بائیں ہاتھ سے، اور اوور یا راؤنڈ دی وکٹ ڈالے گا، اور بدلنے سے پہلے بھی بتانا ہے۔ بغیر بتائے بدلا تو نو بال۔"
+   }
+  },
+  {
+   "id": "bowler_injured",
+   "law": "17.8",
+   "sure": true,
+   "words": "(?=.*(bowler|गेंदबाज|गेंदबाज़|गोलंदाज|بولر|الرامي))(?=.*(injur|chot|ghayal|hurt|bimar|चोट|घायल|दुखापत|جخمی|زخمی|چوٹ|أصيب))",
+   "text": {
+    "en": "Bowler hurt during an over: another bowler finishes the over. He must not have bowled the over before it and may not bowl the next one.",
+    "hx": "Over ke beech bowler ko chot: doosra bowler over poora karta hai. Usne pichhla over na daala ho, aur woh agla over bhi nahi daal sakta.",
+    "hi": "ओवर के बीच गेंदबाज़ को चोट: दूसरा गेंदबाज़ ओवर पूरा करता है। उसने पिछला ओवर न डाला हो, और वह अगला ओवर भी नहीं डाल सकता।",
+    "mr": "षटकाच्या मध्ये गोलंदाजाला दुखापत: दुसरा गोलंदाज षटक पूर्ण करतो. त्याने आधीचे षटक टाकलेले नसावे, आणि तो पुढचे षटकही टाकू शकत नाही.",
+    "ar": "إصابة الرامي أثناء الأوفر: يكمل رامٍ آخر الأوفر، بشرط ألا يكون قد رمى الأوفر السابق، ولا يرمي الأوفر التالي.",
+    "ur": "اوور کے بیچ بولر کو چوٹ: دوسرا بولر اوور پورا کرتا ہے۔ اس نے پچھلا اوور نہ ڈالا ہو، اور وہ اگلا اوور بھی نہیں ڈال سکتا۔"
+   }
+  },
+  {
+   "id": "time_wasting",
+   "law": "41.9",
+   "sure": true,
+   "words": "time ?wast|waqt (barbad|kharab)|samay (barbad|kharab)|taim pass|समय (बर्बाद|ख़राब|खराब)|वेळ (वाया|घालव)|وقت (برباد|ضائع)|إضاعة الوقت",
+   "text": {
+    "en": "Wasting time: the umpire warns the side once. If the fielding side does it again, the batting side gets 5 penalty runs, or the bowler is taken off if it happens during an over. If a batter does it again, the fielding side gets 5 penalty runs.",
+    "hx": "Time barbad karna: umpire team ko ek baar warning deta hai. Fielding team dobara kare to batting team ko 5 penalty run, ya over ke beech ho to bowler hata diya jaata hai. Batsman dobara kare to fielding team ko 5 penalty run.",
+    "hi": "समय बर्बाद करना: अंपायर टीम को एक बार चेतावनी देता है। फ़ील्डिंग टीम दोबारा करे तो बल्लेबाज़ी टीम को 5 पेनल्टी रन, या ओवर के बीच हो तो गेंदबाज़ हटा दिया जाता है। बल्लेबाज़ दोबारा करे तो फ़ील्डिंग टीम को 5 पेनल्टी रन।",
+    "mr": "वेळ वाया घालवणे: पंच संघाला एकदा इशारा देतो. क्षेत्ररक्षण संघाने पुन्हा केले तर फलंदाजी संघाला 5 दंड धावा, किंवा षटकाच्या मध्ये असेल तर गोलंदाज काढला जातो. फलंदाजाने पुन्हा केले तर क्षेत्ररक्षण संघाला 5 दंड धावा.",
+    "ar": "إضاعة الوقت: ينذر الحكم الفريق مرة. إذا كررها فريق الميدان نال فريق الضرب 5 ركضات جزائية، أو يُوقف الرامي إن حدثت أثناء الأوفر. وإذا كررها الضارب نال فريق الميدان 5 ركضات جزائية.",
+    "ur": "وقت برباد کرنا: امپائر ٹیم کو ایک بار وارننگ دیتا ہے۔ فیلڈنگ ٹیم دوبارہ کرے تو بیٹنگ ٹیم کو 5 پنالٹی رنز، یا اوور کے بیچ ہو تو بولر ہٹا دیا جاتا ہے۔ بلے باز دوبارہ کرے تو فیلڈنگ ٹیم کو 5 پنالٹی رنز۔"
+   }
+  },
+  {
+   "id": "pitch_run",
+   "law": "41.14",
+   "sure": true,
+   "words": "danger area|protected area|pitch (par|pe|on|ke beech).{0,20}(daud|bhaag|run)|running on the pitch|पिच पर दौड़|खेळपट्टीवर धाव|پچ پر دوڑ",
+   "text": {
+    "en": "Running on the pitch: batters must not run down the middle of the pitch. The side is warned once; after that the runs from that ball are cancelled and the fielding side gets 5 penalty runs. A bowler who follows through on the middle is warned twice, then may not bowl again in that innings.",
+    "hx": "Pitch par daudna: batsman pitch ke beech mein nahi daud sakte. Team ko ek baar warning; uske baad us ball ke run radd aur fielding team ko 5 penalty run. Jo bowler follow-through mein beech par aaye use do warning, phir woh us innings mein bowling nahi kar sakta.",
+    "hi": "पिच पर दौड़ना: बल्लेबाज़ पिच के बीच में नहीं दौड़ सकते। टीम को एक बार चेतावनी; उसके बाद उस गेंद के रन रद्द और फ़ील्डिंग टीम को 5 पेनल्टी रन। जो गेंदबाज़ फ़ॉलो-थ्रू में बीच पर आए उसे दो चेतावनी, फिर वह उस पारी में गेंदबाज़ी नहीं कर सकता।",
+    "mr": "खेळपट्टीवर धावणे: फलंदाज खेळपट्टीच्या मध्यावरून धावू शकत नाहीत. संघाला एकदा इशारा; त्यानंतर त्या चेंडूच्या धावा रद्द आणि क्षेत्ररक्षण संघाला 5 दंड धावा. फॉलो-थ्रूमध्ये मध्यावर येणाऱ्या गोलंदाजाला दोन इशारे, मग तो त्या डावात गोलंदाजी करू शकत नाही.",
+    "ar": "الركض على أرضية اللعب: لا يجوز للضاربين الركض في وسطها. يُنذر الفريق مرة؛ بعدها تُلغى ركضات تلك الكرة وينال فريق الميدان 5 ركضات جزائية. والرامي الذي يدوس الوسط بعد الرمي يُنذر مرتين ثم يُمنع من الرمي في تلك الجولة.",
+    "ur": "پچ پر دوڑنا: بلے باز پچ کے بیچ میں نہیں دوڑ سکتے۔ ٹیم کو ایک بار وارننگ؛ اس کے بعد اس گیند کے رنز منسوخ اور فیلڈنگ ٹیم کو 5 پنالٹی رنز۔ جو بولر فالو تھرو میں بیچ پر آئے اسے دو وارننگ، پھر وہ اس اننگز میں بولنگ نہیں کر سکتا۔"
+   }
+  },
+  {
+   "id": "recall",
+   "law": "31.7",
+   "sure": true,
+   "words": "galti se|by mistake|misunderst|wapas bula|call(ed)? (him |her |the batter |the batsman )?back|ग़लती से|गलती से|वापस बुला|चुकून|परत बोलाव|غلطی سے|واپس بلا|بالخطأ",
+   "text": {
+    "en": "Batter walks off by mistake: if a batter leaves thinking he is out when he is not, the umpire calls dead ball and calls him back. This can be done until the next ball comes into play.",
+    "hx": "Batsman galti se chala gaya: agar batsman khud ko out samajh kar nikal jaye jabki out nahi hai, to umpire dead ball dekar use wapas bulata hai. Yeh agli ball shuru hone tak ho sakta hai.",
+    "hi": "बल्लेबाज़ ग़लती से चला गया: अगर बल्लेबाज़ ख़ुद को आउट समझकर निकल जाए जबकि आउट नहीं है, तो अंपायर डेड बॉल देकर उसे वापस बुलाता है। यह अगली गेंद शुरू होने तक हो सकता है।",
+    "mr": "फलंदाज चुकून निघून गेला: फलंदाज बाद नसताना स्वतःला बाद समजून निघाला तर पंच डेड बॉल देऊन त्याला परत बोलावतो. हे पुढचा चेंडू सुरू होईपर्यंत करता येते.",
+    "ar": "خروج الضارب بالخطأ: إذا غادر الضارب ظانًّا أنه خارج وهو ليس كذلك، يعلن الحكم الكرة ميتة ويعيده. يجوز ذلك حتى بدء الكرة التالية.",
+    "ur": "بلے باز غلطی سے چلا گیا: اگر بلے باز خود کو آؤٹ سمجھ کر نکل جائے جبکہ آؤٹ نہیں ہے تو امپائر ڈیڈ بال دے کر اسے واپس بلاتا ہے۔ یہ اگلی گیند شروع ہونے تک ہو سکتا ہے۔"
+   }
+  },
+  {
+   "id": "umpire_decision",
+   "law": "2.12",
+   "sure": true,
+   "words": "(?=.*(umpire|अंपायर|पंच|امپائر|الحكم))(?=.*(decision|faisla|badal|chang|galat|wrong|फ़ैसला|फैसला|बदल|ग़लत|गलत|निर्णय|चुक|فیصلہ|بدل|غلط|قرار))",
+   "text": {
+    "en": "Umpire's decision: it is final. An umpire may change his own decision, but only straight away. Players may not argue; showing dissent can cost penalty runs.",
+    "hx": "Umpire ka faisla: aakhri hota hai. Umpire apna faisla badal sakta hai, par turant hi. Khiladi bahas nahi kar sakte; virodh dikhane par penalty run lag sakte hain.",
+    "hi": "अंपायर का फ़ैसला: आख़िरी होता है। अंपायर अपना फ़ैसला बदल सकता है, पर तुरंत ही। खिलाड़ी बहस नहीं कर सकते; विरोध दिखाने पर पेनल्टी रन लग सकते हैं।",
+    "mr": "पंचाचा निर्णय: अंतिम असतो. पंच स्वतःचा निर्णय बदलू शकतो, पण लगेचच. खेळाडू वाद घालू शकत नाहीत; विरोध दाखवल्यास दंड धावा लागू शकतात.",
+    "ar": "قرار الحكم: نهائي. للحكم أن يغيّر قراره، لكن فورًا فقط. لا يجوز للاعبين الجدال؛ وإظهار الاعتراض قد يكلّف ركضات جزائية.",
+    "ur": "امپائر کا فیصلہ: حتمی ہوتا ہے۔ امپائر اپنا فیصلہ بدل سکتا ہے، مگر فوراً ہی۔ کھلاڑی بحث نہیں کر سکتے؛ احتجاج دکھانے پر پنالٹی رنز لگ سکتے ہیں۔"
+   }
+  },
+  {
+   "id": "follow_on",
+   "law": "14",
+   "sure": true,
+   "words": "follow.?on|फॉलो ऑन|फ़ॉलो ऑन|فالو آن",
+   "text": {
+    "en": "Follow-on: in a two-innings match the side that batted first may make the other side bat again if it leads by 200 runs (match of 5 days or more), 150 (3 or 4 days), 100 (2 days) or 75 (1 day).",
+    "hx": "Follow-on: do innings ke match mein pehle batting karne wali team doosri team ko dobara batting kara sakti hai agar lead 200 run ho (5 din ya zyada ka match), 150 (3 ya 4 din), 100 (2 din) ya 75 (1 din).",
+    "hi": "फ़ॉलो-ऑन: दो पारियों के मैच में पहले बल्लेबाज़ी करने वाली टीम दूसरी टीम को दोबारा बल्लेबाज़ी करा सकती है अगर बढ़त 200 रन हो (5 दिन या ज़्यादा का मैच), 150 (3 या 4 दिन), 100 (2 दिन) या 75 (1 दिन)।",
+    "mr": "फॉलो-ऑन: दोन डावांच्या सामन्यात आधी फलंदाजी करणारा संघ दुसऱ्या संघाला पुन्हा फलंदाजी करायला लावू शकतो, जर आघाडी 200 धावा असेल (5 दिवस किंवा अधिक), 150 (3 किंवा 4 दिवस), 100 (2 दिवस) किंवा 75 (1 दिवस).",
+    "ar": "الفولو أون: في مباراة من جولتين للفريق الذي ضرب أولًا أن يُلزم الآخر بالضرب ثانية إذا تقدم بـ200 ركضة (5 أيام أو أكثر)، 150 (3 أو 4 أيام)، 100 (يومان) أو 75 (يوم واحد).",
+    "ur": "فالو آن: دو اننگز کے میچ میں پہلے بیٹنگ کرنے والی ٹیم دوسری ٹیم کو دوبارہ بیٹنگ کرا سکتی ہے اگر برتری 200 رنز ہو (5 دن یا زیادہ کا میچ)، 150 (3 یا 4 دن)، 100 (2 دن) یا 75 (1 دن)۔"
+   }
+  },
+  {
+   "id": "declaration",
+   "law": "15",
+   "sure": true,
+   "words": "declar|forfeit|डिक्लेयर|घोषित|ڈکلیئر|إعلان إنهاء",
+   "text": {
+    "en": "Declaration: the batting captain may close the innings at any time when the ball is dead. A captain may also give up an innings without batting.",
+    "hx": "Declaration: batting captain ball dead hone par kabhi bhi innings khatam ghoshit kar sakta hai. Captain bina batting kiye innings chhod bhi sakta hai.",
+    "hi": "डिक्लेरेशन: बल्लेबाज़ी कप्तान गेंद डेड होने पर कभी भी पारी समाप्त घोषित कर सकता है। कप्तान बिना बल्लेबाज़ी किए पारी छोड़ भी सकता है।",
+    "mr": "डाव घोषित करणे: फलंदाजी कर्णधार चेंडू डेड असताना केव्हाही डाव घोषित करू शकतो. कर्णधार फलंदाजी न करता डाव सोडूही शकतो.",
+    "ar": "إعلان إنهاء الجولة: لقائد فريق الضرب أن ينهي الجولة في أي وقت تكون فيه الكرة ميتة. وله أيضًا أن يتنازل عن جولة دون ضرب.",
+    "ur": "ڈکلیئریشن: بیٹنگ کپتان گیند ڈیڈ ہونے پر کسی بھی وقت اننگز ختم کرنے کا اعلان کر سکتا ہے۔ کپتان بغیر بیٹنگ کیے اننگز چھوڑ بھی سکتا ہے۔"
+   }
+  },
+  {
+   "id": "bat_size",
+   "law": "5.7",
+   "sure": true,
+   "words": "(?=.*(\\bbat\\b|बल्ल|बॅट|بلے|بلا|المضرب))(?=.*(size|lamba|lambai|chauda|chaudai|width|length|naap|kitna bada|how (long|wide|big)|लंबा|लंबाई|चौड़|नाप|लांबी|रुंदी|لمبا|لمبائی|چوڑ|ناپ|طول|عرض))",
+   "text": {
+    "en": "Bat size: at most 38 inches (96.52 cm) long, 4.25 inches (10.8 cm) wide, 2.64 inches (6.7 cm) deep, with edges of at most 1.56 inches (4 cm). The blade must be made of wood.",
+    "hx": "Bat ka size: zyada se zyada 38 inch (96.52 cm) lamba, 4.25 inch (10.8 cm) chauda, 2.64 inch (6.7 cm) mota, kinare 1.56 inch (4 cm) tak. Blade lakdi ka hona chahiye.",
+    "hi": "बल्ले का नाप: ज़्यादा से ज़्यादा 38 इंच (96.52 सेमी) लंबा, 4.25 इंच (10.8 सेमी) चौड़ा, 2.64 इंच (6.7 सेमी) मोटा, किनारे 1.56 इंच (4 सेमी) तक। ब्लेड लकड़ी का होना चाहिए।",
+    "mr": "बॅटचे माप: जास्तीत जास्त 38 इंच (96.52 सेमी) लांब, 4.25 इंच (10.8 सेमी) रुंद, 2.64 इंच (6.7 सेमी) जाड, कडा 1.56 इंच (4 सेमी) पर्यंत. ब्लेड लाकडाचे हवे.",
+    "ar": "حجم المضرب: الطول 38 بوصة (96.52 سم) على الأكثر، العرض 4.25 بوصة (10.8 سم)، السماكة 2.64 بوصة (6.7 سم)، والحواف 1.56 بوصة (4 سم). ويجب أن يكون النصل من الخشب.",
+    "ur": "بلے کا ناپ: زیادہ سے زیادہ 38 انچ (96.52 سینٹی میٹر) لمبا، 4.25 انچ (10.8 سینٹی میٹر) چوڑا، 2.64 انچ (6.7 سینٹی میٹر) موٹا، کنارے 1.56 انچ (4 سینٹی میٹر) تک۔ بلیڈ لکڑی کا ہونا چاہیے۔"
+   }
+  },
+  {
+   "id": "ball_size",
+   "law": "4.1",
+   "sure": true,
+   "words": "(?=.*(\\bball\\b|gend|गेंद|चेंडू|گیند|الكرة))(?=.*(weight|wazan|vajan|wajan|\\bsize\\b|gram|वज़न|वजन|ग्राम|نाप|وزن|گرام))",
+   "text": {
+    "en": "The ball: a new men's ball weighs 155.9 to 163 grams (5.5 to 5.75 ounces) and measures 22.4 to 22.9 cm around. Women's and junior balls are a little smaller and lighter.",
+    "hx": "Ball: purushon ki nayi ball ka wazan 155.9 se 163 gram (5.5 se 5.75 ounce) aur gherav 22.4 se 22.9 cm hota hai. Mahilaon aur junior ki ball thodi chhoti aur halki hoti hai.",
+    "hi": "गेंद: पुरुषों की नई गेंद का वज़न 155.9 से 163 ग्राम (5.5 से 5.75 औंस) और घेरा 22.4 से 22.9 सेमी होता है। महिलाओं और जूनियर की गेंद थोड़ी छोटी और हल्की होती है।",
+    "mr": "चेंडू: पुरुषांच्या नव्या चेंडूचे वजन 155.9 ते 163 ग्रॅम (5.5 ते 5.75 औंस) आणि परीघ 22.4 ते 22.9 सेमी असतो. महिला आणि ज्युनियर चेंडू थोडा लहान आणि हलका असतो.",
+    "ar": "الكرة: كرة الرجال الجديدة تزن من 155.9 إلى 163 غرامًا (5.5 إلى 5.75 أونصة) ومحيطها من 22.4 إلى 22.9 سم. كرات السيدات والناشئين أصغر وأخف قليلًا.",
+    "ur": "گیند: مردوں کی نئی گیند کا وزن 155.9 سے 163 گرام (5.5 سے 5.75 اونس) اور گھیراؤ 22.4 سے 22.9 سینٹی میٹر ہوتا ہے۔ خواتین اور جونیئر کی گیند تھوڑی چھوٹی اور ہلکی ہوتی ہے۔"
+   }
+  },
+  {
+   "id": "pitch_size",
+   "law": "6.1",
+   "sure": true,
+   "words": "(?=.*(pitch|पिच|खेळपट्टी|پچ|stumps?|स्टंप|यष्टी|اسٹمپ))(?=.*(length|lamba|lambai|\\bsize\\b|kitn|yard|gaj|naap|height|oonch|how (long|high|tall)|लंबा|लंबाई|कितन|गज|नाप|ऊँच|ऊंच|लांबी|किती|उंची|لمبا|لمبائی|کتن|گز|ناپ|اونچ))",
+   "text": {
+    "en": "Pitch and stumps: the pitch is 22 yards (20.12 m) long between the two sets of stumps and 10 feet (3.05 m) wide. The stumps stand 28 inches (71.12 cm) high and the three together are 9 inches (22.86 cm) wide.",
+    "hx": "Pitch aur stump: pitch dono stump ke beech 22 gaj (20.12 m) lambi aur 10 foot (3.05 m) chaudi hoti hai. Stump 28 inch (71.12 cm) oonche hote hain aur teeno milakar 9 inch (22.86 cm) chaude.",
+    "hi": "पिच और स्टंप: पिच दोनों स्टंप के बीच 22 गज (20.12 मी) लंबी और 10 फ़ुट (3.05 मी) चौड़ी होती है। स्टंप 28 इंच (71.12 सेमी) ऊँचे होते हैं और तीनों मिलाकर 9 इंच (22.86 सेमी) चौड़े।",
+    "mr": "खेळपट्टी आणि यष्टी: खेळपट्टी दोन्ही यष्टींमध्ये 22 यार्ड (20.12 मी) लांब आणि 10 फूट (3.05 मी) रुंद असते. यष्टी 28 इंच (71.12 सेमी) उंच असतात आणि तिन्ही मिळून 9 इंच (22.86 सेमी) रुंद.",
+    "ar": "أرضية اللعب والأعمدة: طول البيتش بين مجموعتي الأعمدة 22 ياردة (20.12 م) وعرضه 10 أقدام (3.05 م). ارتفاع الأعمدة 28 بوصة (71.12 سم) وعرض الثلاثة معًا 9 بوصات (22.86 سم).",
+    "ur": "پچ اور اسٹمپس: پچ دونوں وکٹوں کے بیچ 22 گز (20.12 میٹر) لمبی اور 10 فٹ (3.05 میٹر) چوڑی ہوتی ہے۔ اسٹمپس 28 انچ (71.12 سینٹی میٹر) اونچے ہوتے ہیں اور تینوں ملا کر 9 انچ (22.86 سینٹی میٹر) چوڑے۔"
+   }
+  },
+  {
+   "id": "players",
+   "law": "1",
+   "sure": true,
+   "words": "(?=.*(kitne|how many|कितने|किती|کتنے|كم))(?=.*(player|khiladi|खिलाड़ी|खेळाडू|کھلاڑی|لاعب))",
+   "text": {
+    "en": "Players: a side has 11 players, one of them the captain. The two captains may agree on more or fewer before the toss, but never more than 11 may field.",
+    "hx": "Khiladi: ek team mein 11 khiladi hote hain, jinme ek captain. Dono captain toss se pehle zyada ya kam par sehmat ho sakte hain, par fielding mein 11 se zyada kabhi nahi.",
+    "hi": "खिलाड़ी: एक टीम में 11 खिलाड़ी होते हैं, जिनमें एक कप्तान। दोनों कप्तान टॉस से पहले ज़्यादा या कम पर सहमत हो सकते हैं, पर फ़ील्डिंग में 11 से ज़्यादा कभी नहीं।",
+    "mr": "खेळाडू: एका संघात 11 खेळाडू असतात, त्यात एक कर्णधार. दोन्ही कर्णधार नाणेफेकीआधी जास्त किंवा कमी खेळाडूंवर सहमत होऊ शकतात, पण क्षेत्ररक्षणात 11 पेक्षा जास्त कधीच नाही.",
+    "ar": "اللاعبون: في الفريق 11 لاعبًا أحدهم القائد. للقائدين الاتفاق قبل القرعة على أكثر أو أقل، لكن لا يلعب في الميدان أكثر من 11 أبدًا.",
+    "ur": "کھلاڑی: ایک ٹیم میں 11 کھلاڑی ہوتے ہیں، جن میں ایک کپتان۔ دونوں کپتان ٹاس سے پہلے زیادہ یا کم پر متفق ہو سکتے ہیں، مگر فیلڈنگ میں 11 سے زیادہ کبھی نہیں۔"
+   }
+  },
+  {
    "id": "keeper_front",
    "law": "27.3",
    "sure": true,
@@ -1265,6 +1573,34 @@
     "mr": "बरोबरी: दोन्ही संघांची धावसंख्या समान राहिली तर नियमांनुसार (नियम 16) सामना बरोबरीत सुटतो. सुपर ओव्हर किंवा इतर टाय-ब्रेकर स्पर्धेच्या नियमात असेल तरच होतो.",
     "ar": "التعادل: إذا انتهى الفريقان بالنتيجة نفسها فالمباراة تعادل وفق القوانين (القانون 16). السوبر أوفر أو أي فاصل آخر يُستخدم فقط إذا نصّت عليه قواعد البطولة.",
     "ur": "ٹائی: اگر دونوں ٹیموں کا اسکور برابر رہے تو قوانین (قانون 16) کے مطابق میچ ٹائی ہے۔ سپر اوور یا کوئی اور ٹائی بریکر تبھی ہوتا ہے جب ٹورنامنٹ کے قواعد میں لکھا ہو۔"
+   }
+  },
+  {
+   "id": "umpire_hit",
+   "law": "20.1",
+   "sure": true,
+   "words": "(?=.*(umpire|अंपायर|पंच|امپائر|الحكم))(?=.*(laga|lagi|lag |lagke|\\bhit|touch|लग|لگ|أصاب|لمس))",
+   "text": {
+    "en": "Ball hits the umpire: the ball stays in play. Runs count, a run out can follow, and a catch taken after it hit the umpire is OUT. It is dead only if it sticks in the umpire's clothing.",
+    "hx": "Ball umpire ko lagi: ball khel mein rehti hai. Run ginte hain, run out ho sakta hai, aur umpire ko lag kar pakda gaya catch OUT hai. Dead tabhi jab umpire ke kapdon mein phans jaye.",
+    "hi": "गेंद अंपायर को लगी: गेंद खेल में रहती है। रन गिनते हैं, रन आउट हो सकता है, और अंपायर को लगकर पकड़ा गया कैच आउट है। डेड तभी जब अंपायर के कपड़ों में फँस जाए।",
+    "mr": "चेंडू पंचाला लागला: चेंडू खेळात राहतो. धावा मोजतात, धावबाद होऊ शकतो, आणि पंचाला लागून पकडलेला झेल बाद. पंचाच्या कपड्यांत अडकला तरच डेड.",
+    "ar": "الكرة تصيب الحكم: تبقى الكرة في اللعب. تُحتسب الركضات، ويجوز الرن آوت، والالتقاط بعد إصابتها الحكم خروج. تصبح ميتة فقط إذا علقت في ملابسه.",
+    "ur": "گیند امپائر کو لگی: گیند کھیل میں رہتی ہے۔ رنز گنے جاتے ہیں، رن آؤٹ ہو سکتا ہے، اور امپائر کو لگ کر پکڑا گیا کیچ آؤٹ ہے۔ ڈیڈ تبھی جب امپائر کے کپڑوں میں پھنس جائے۔"
+   }
+  },
+  {
+   "id": "toss",
+   "law": "13",
+   "sure": false,
+   "words": "\\btoss\\b|टॉस|नाणेफेक|ٹاس|القرعة",
+   "text": {
+    "en": "The toss: it is made on the field, between 30 and 15 minutes before the start. The captain who wins chooses to bat or to field, and cannot change the choice once the other captain has been told.",
+    "hx": "Toss: maidan par, match shuru hone se 30 se 15 minute pehle hota hai. Jeetne wala captain batting ya fielding chunta hai, aur doosre captain ko batane ke baad faisla nahi badal sakta.",
+    "hi": "टॉस: मैदान पर, मैच शुरू होने से 30 से 15 मिनट पहले होता है। जीतने वाला कप्तान बल्लेबाज़ी या फ़ील्डिंग चुनता है, और दूसरे कप्तान को बताने के बाद फ़ैसला नहीं बदल सकता।",
+    "mr": "नाणेफेक: मैदानावर, सामना सुरू होण्याच्या 30 ते 15 मिनिटे आधी होते. जिंकणारा कर्णधार फलंदाजी किंवा क्षेत्ररक्षण निवडतो, आणि दुसऱ्या कर्णधाराला सांगितल्यावर निर्णय बदलू शकत नाही.",
+    "ar": "القرعة: تُجرى في الملعب قبل البداية بما بين 30 و15 دقيقة. القائد الفائز يختار الضرب أو الميدان، ولا يغيّر اختياره بعد إبلاغ القائد الآخر.",
+    "ur": "ٹاس: میدان پر، میچ شروع ہونے سے 30 سے 15 منٹ پہلے ہوتا ہے۔ جیتنے والا کپتان بیٹنگ یا فیلڈنگ چنتا ہے، اور دوسرے کپتان کو بتانے کے بعد فیصلہ نہیں بدل سکتا۔"
    }
   }
  ],

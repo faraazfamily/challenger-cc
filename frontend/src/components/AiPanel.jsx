@@ -159,7 +159,7 @@ export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) 
 
   const mic = useListen({
     lang,
-    onText: (words, done) => { setText(words); if (done) send(words); },
+    onText: (words) => setText(words), // only written into the box: the send button sends it
     onError: (why) => setError(w({ blocked: 'mic_blocked', net: 'mic_net' }[why] || 'mic_nothing')),
   });
 

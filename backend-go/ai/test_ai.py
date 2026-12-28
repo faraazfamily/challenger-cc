@@ -61,6 +61,11 @@ LAWS = {  # question: the Law it is about
     "appeal nahi ki to out hai": "appeal", "bails pehle se giri thi": "wicket_down", "ek over mein kitne ball": "over", "ball pe thook laga sakte hai": "tamper", "bowled out hai agar gilli nahi giri": "wicket_down",
     "catch out hai agar umpire ko lag ke pakda": "caught", "boundary rope ko ball lagi to four hai ya six rule": "boundary", "match tie hua to kya hota hai rule": "tie",
     "स्टंपिंग का नियम": "stumped", "नो बॉल पर कैच आउट है या नहीं": "noball_out", "यष्टिचीत कधी होतो": "stumped", "اسٹمپنگ کب ہوتی ہے": "stumped", "نو بال پر کیچ آؤٹ ہے یا نہیں": "noball_out", "ما هو الوايد": "wide",
+    "no ball aur wide dono ho to": "noball_wide", "daudte hue bat chhoot gaya crease mein run out": "bat_dropped", "fielder ke haath se lag ke six gaya": "deflect_six", "fielder ne topi se catch pakda": "illegal_field",
+    "fielder gloves pehen sakta hai": "keeper_gear", "switch hit allowed hai": "switch_hit", "ball kho gayi to kitne run": "lost_ball", "last man akela khel sakta hai": "last_man", "ek bowler kitne over daal sakta hai": "bowler_overs",
+    "powerplay ka rule": "powerplay", "bowler ne bina bataye haath badal liya": "bowler_side", "bowler ko chot lagi over ke beech": "bowler_injured", "fielding team time waste kar rahi hai": "time_wasting",
+    "batsman pitch par daud raha hai danger area": "pitch_run", "batsman galti se bahar chala gaya": "recall", "umpire apna faisla badal sakta hai": "umpire_decision", "follow on kab hota hai": "follow_on", "innings declare kab kar sakte": "declaration",
+    "bat kitna lamba ho sakta hai": "bat_size", "ball ka wazan kitna hota hai": "ball_size", "pitch kitni lambi hoti hai": "pitch_size", "ek team mein kitne khiladi": "players", "ball umpire ko lagi to run": "umpire_hit", "toss ka rule": "toss",
     "cricket ke rule batao": "", "क्रिकेट के नियम": "", "کرکٹ کے قوانین": "", "قوانين الكريكيت": "", "क्रिकेटचे नियम": "",
 }
 ASKED = {  # question: what it means
