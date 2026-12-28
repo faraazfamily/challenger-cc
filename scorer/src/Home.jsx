@@ -304,7 +304,7 @@ export default function Home() {
       {send?.kind === 'ai' && <AiDialog onClose={() => setSend(null)} />}
       {send?.kind === 'hand' && <HandoverDialog row={send.row} onClose={() => setSend(null)} />}
       {clashes.length > 0 && <ClashDialog key={clashes[0].incoming.id} clash={clashes[0]} onReplace={() => settleClash(true)} onKeep={() => settleClash(false)} />}
-      <p className="sc-small sc-foot">{t('k_sc_foot')}</p>
+      <p className="sc-small sc-foot">{t('k_sc_foot')} <a href="/cricket-rules/">{t('k_sc_ai_i_rules')}</a></p>
     </div>
   );
 }

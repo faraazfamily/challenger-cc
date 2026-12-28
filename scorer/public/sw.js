@@ -2,7 +2,7 @@
 // have none). Matches themselves live in localStorage, so only the app files are cached here.
 //   - Pages: network first, falling back to the saved app shell when offline.
 //   - /assets (hashed JS/CSS), icons, fonts: served from cache, refreshed in the background.
-const VERSION = 'v1-b12';
+const VERSION = 'v1-b13';
 const SHELL = `scorer-shell-${VERSION}`;
 const STATIC = `scorer-static-${VERSION}`;
 const MAX_STATIC = 60;
@@ -53,13 +53,15 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (request.mode === 'navigate') {
+    const own = url.pathname.startsWith('/cricket-rules') || url.pathname.endsWith('.html');
     event.respondWith((async () => {
       try {
         const res = await fetch(request);
-        if (res.ok) (await caches.open(SHELL)).put('/', res.clone());
+        // the rules pages (scripts/seo.mjs) are pages of their own: they must not replace the app
+        if (res.ok) (await caches.open(SHELL)).put(own ? request : '/', res.clone());
         return res;
       } catch {
-        return (await caches.match('/', { ignoreVary: true })) || Response.error();
+        return (own && await caches.match(request, { ignoreVary: true })) || (await caches.match('/', { ignoreVary: true })) || Response.error();
       }
     })());
     return;

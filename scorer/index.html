@@ -17,21 +17,41 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
     <title>Cricket Scorer | Free Ball by Ball Cricket Scoring App</title>
     <link rel="canonical" href="https://cricketscorer-app.vercel.app/" />
-    <meta name="description" content="Cricket Scorer is a free cricket scoring app: score every ball of T20, ODI, Test or gully cricket, with scoreboard, graphs, player stats and a PDF scorecard. Works offline, no sign-up." />
+    <meta name="description" content="Free cricket scoring app: score every ball of T20, ODI, Test or gully cricket. Scoreboard, graphs, player stats, PDF scorecard, live score link and an AI helper that knows the rules. Works offline, no sign-up." />
     <meta property="og:site_name" content="Cricket Scorer" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://cricketscorer-app.vercel.app/" />
     <meta property="og:title" content="Cricket Scorer: Free Ball by Ball Scoring App" />
-    <meta property="og:description" content="Free ball-by-ball cricket scorer. Works offline, no sign-up." />
+    <meta property="og:description" content="Free ball-by-ball cricket scorer with live link, PDF scorecard and AI helper. Works offline, no sign-up." />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:image" content="https://cricketscorer-app.vercel.app/icon-512.png" />
     <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Cricket Scorer: Free Ball by Ball Scoring App" />
+    <meta name="twitter:description" content="Free ball-by-ball cricket scorer with live link, PDF scorecard and AI helper. Works offline, no sign-up." />
+    <meta name="twitter:image" content="https://cricketscorer-app.vercel.app/icon-512.png" />
     <!-- what the app is, for search engines -->
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"WebApplication","name":"Cricket Scorer","url":"https://cricketscorer-app.vercel.app/","applicationCategory":"SportsApplication","operatingSystem":"Any","description":"Cricket Scorer is a free cricket scoring app: score every ball of T20, ODI, Test or gully cricket, with scoreboard, graphs, player stats and a PDF scorecard. Works offline, no sign-up.","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Cricket Scorer","url":"https://cricketscorer-app.vercel.app/","applicationCategory":"SportsApplication","operatingSystem":"Any","description":"Free cricket scoring app: score every ball of T20, ODI, Test or gully cricket. Scoreboard, graphs, player stats, PDF scorecard, live score link and an AI helper that knows the rules. Works offline, no sign-up.","inLanguage":["en","hi","mr","ar","ur"],"isAccessibleForFree":true,"image":"https://cricketscorer-app.vercel.app/icon-512.png","featureList":["Ball by ball scoring for T20, ODI, Test and gully cricket","Works offline and installs like an app","Scoreboard, run graphs, partnerships and player stats","PDF scorecard to share","Live score link for anyone to follow","AI helper for reports, win estimates and cricket rules","English, Hindi, Marathi, Arabic and Urdu"],"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until the app starts, and what a reader without JavaScript gets. The app replaces it. -->
+    <div id="root">
+      <main style="max-width:640px;margin:0 auto;padding:40px 20px;background:#12141c;color:#e8eef7;font:17px/1.6 Inter,system-ui,sans-serif;min-height:100vh">
+        <img src="/icon-192.png" alt="Cricket Scorer" width="72" height="72" style="border-radius:16px" />
+        <h1 style="font-size:1.8rem;line-height:1.25">Cricket Scorer: free ball by ball cricket scoring app</h1>
+        <p>Score every ball of a T20, ODI, Test or gully cricket match on your phone. It works offline at the ground, needs no sign-up, and installs like an app.</p>
+        <ul>
+          <li>Scoreboard, run graphs, partnerships and player stats</li>
+          <li>PDF scorecard to share on WhatsApp</li>
+          <li>Live score link that anyone can follow</li>
+          <li>AI helper: match reports, win estimates and advice, by voice or text</li>
+          <li>English, Hindi, Marathi, Arabic and Urdu</li>
+        </ul>
+        <p><a href="/cricket-rules/" style="color:#67d4f0">Cricket rules in simple words: out or not out?</a></p>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
