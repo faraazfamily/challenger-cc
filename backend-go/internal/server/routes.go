@@ -35,6 +35,8 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 
 	r.GET("/api/translations/:lang", s.GetTranslations)
 
+	r.GET("/api/sitemap.xml", s.GetSitemap)
+
 	r.GET("/api/team", s.GetTeam)
 	r.PUT("/api/team", auth, s.UpdateTeam)
 

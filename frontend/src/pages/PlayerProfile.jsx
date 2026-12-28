@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { setSeo } from '../seo';
 import { useParams, Link } from 'react-router-dom';
 import { api, cached } from '../api';
 import { UserX, Trophy, ArrowRight, Swords } from 'lucide-react';
@@ -22,6 +23,9 @@ export default function PlayerProfile() {
     api.getPlayer(id).then(setPlayer).catch((e) => setError(e.message));
   }, [id]);
 
+  useEffect(() => {
+    if (player?.name) setSeo(`${player.name} - Player Profile`, `${player.name} of The Challengers Cricket Club: batting and bowling career stats, matches and form.`, `/players/${id}`);
+  }, [id, player?.name]);
   if (error && !player) return <div className="container section"><EmptyState icon={UserX} title={t('k_player_not_found')}>{error}</EmptyState></div>;
   if (!player) return <SkeletonStage />;
 

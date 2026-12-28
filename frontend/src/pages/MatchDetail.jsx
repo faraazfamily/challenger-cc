@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { setSeo } from '../seo';
 import { useParams } from 'react-router-dom';
 import { CalendarDays, MapPin, Trophy, SearchX } from 'lucide-react';
 import { api, cached } from '../api';
@@ -21,6 +22,9 @@ export default function MatchDetail() {
     api.getMatch(id).then(setMatch).catch((e) => setError(e.message || t('k_load_match_fail')));
   }, [id]);
 
+  useEffect(() => {
+    if (match?.opponent) setSeo(`The Challengers vs ${match.opponent}`, `The Challengers vs ${match.opponent}: result and full scorecard of the match.`, `/matches/${id}`);
+  }, [id, match?.opponent]);
   if (!match && error) return <div className="container section"><EmptyState icon={SearchX} title={t('k_match_not_found')}>{error}</EmptyState></div>;
   if (!match) return <SkeletonStage />;
 
