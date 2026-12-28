@@ -191,7 +191,15 @@
 /* ---- Scorer home: History / Teams / Players  ---- */
 .sc-hometabs { border-radius: var(--r-md); overflow: hidden; margin-bottom: 14px; border: 1px solid var(--line); background: var(--surface-1); box-shadow: var(--shadow-1); }
 .sc-hist-bar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-.sc-hist-bar .sc-check { margin-top: 0; font-weight: 500; color: var(--text-2); }
+.sc-toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 2px; border: 0; background: none; color: var(--text-2); font: inherit; font-weight: 500; cursor: pointer; }
+.sc-toggle i { position: relative; flex: none; width: 46px; height: 26px; border-radius: 13px; background: #2a3446; border: 1px solid var(--line-strong, rgba(151, 180, 214, 0.26)); transition: background 0.2s ease, border-color 0.2s ease; }
+.sc-toggle i::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 20px; height: 20px; border-radius: 50%; background: #c6d2e2; transition: transform 0.2s var(--ease-spring, ease), background 0.2s ease; }
+.sc-toggle[aria-checked="true"] { color: var(--text-1); }
+.sc-toggle[aria-checked="true"] i { background: var(--accent-fill, #10789a); border-color: var(--gold-light, #67d4f0); }
+.sc-toggle[aria-checked="true"] i::after { transform: translateX(20px); background: #fff; }
+[dir="rtl"] .sc-toggle[aria-checked="true"] i::after { transform: translateX(-20px); }
+.sc-toggle:focus-visible { outline: 3px solid var(--gold-light, #67d4f0); outline-offset: 2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .sc-toggle i, .sc-toggle i::after { transition: none; } }
 .sc-hist { padding: 0; margin-bottom: 12px; overflow: hidden; animation: rise 0.4s var(--ease-out) backwards; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
 .sc-hist:nth-of-type(2) { animation-delay: 0.04s; }
 .sc-hist:nth-of-type(3) { animation-delay: 0.08s; }

@@ -60,6 +60,36 @@
 .ai-open svg { flex: none; color: var(--a-sky); }
 .ai-del { flex: none; width: 46px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--a-line); background: none; color: #ffb3aa; }
 .ai p.ai-privacy { margin: 16px 0 0; font-size: 0.8rem; line-height: 1.5; color: var(--a3); }
+/* the chat: top bar, the question bubble, what to ask next, history */
+.ai-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.ai-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 14px; border-radius: 22px; border: 1px solid var(--a-line); background: var(--a-box); color: var(--a1); font-weight: 600; }
+.ai-chip.go { border-color: transparent; background: rgba(59, 182, 220, 0.2); color: #d9f4fc; }
+.ai-chip.bad { border-color: rgba(255, 107, 94, 0.5); color: #ffb3aa; }
+.ai-chip em { min-width: 22px; padding: 1px 6px; border-radius: 11px; background: rgba(103, 212, 240, 0.2); color: var(--a-sky); font-style: normal; font-size: 0.8rem; text-align: center; }
+.ai-hello { display: grid; justify-items: center; gap: 8px; padding: 22px 10px 8px; text-align: center; color: var(--a2); }
+.ai-hello svg { color: var(--a-sky); animation: ai-spin 3.2s ease-in-out infinite; }
+.ai-hello p { margin: 0; max-width: 46ch; line-height: 1.5; }
+.ai-turn { scroll-margin-top: 12px; }
+.ai p.ai-q { width: fit-content; max-width: 88%; margin: 16px 0 0; margin-inline-start: auto; padding: 9px 14px; border-radius: 18px; border-end-end-radius: 5px; background: linear-gradient(135deg, #2aa3cb, #1b7fa6); color: #fff; line-height: 1.45; overflow-wrap: anywhere; animation: ai-in 0.3s ease-out backwards; }
+.ai-turn .ai-item { margin-top: 8px; border-start-start-radius: 5px; }
+.ai-next { flex-basis: 100%; font-size: 0.82rem; font-weight: 600; color: var(--a3); }
+.ai-ask { position: sticky; bottom: 0; z-index: 2; margin: 12px -4px 0; padding: 10px 4px 8px; background: linear-gradient(180deg, transparent, var(--sheet, var(--bg-1, #090d16)) 14px); }
+.ai-hist-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.ai .ai-hist-head h4 { margin: 0; font-size: 1.12rem; color: #fff; }
+.ai-switch { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 2px; border: 0; background: none; color: var(--a2); font-weight: 500; }
+.ai-switch i { position: relative; flex: none; width: 46px; height: 26px; border-radius: 13px; background: #2a3446; border: 1px solid var(--a-line); transition: background 0.2s ease; }
+.ai-switch i::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 20px; height: 20px; border-radius: 50%; background: #c6d2e2; transition: transform 0.2s ease, background 0.2s ease; }
+.ai-switch[aria-checked="true"] i { background: #1b87b3; border-color: #67d4f0; }
+.ai-switch[aria-checked="true"] i::after { transform: translateX(20px); background: #fff; }
+[dir="rtl"] .ai-switch[aria-checked="true"] i::after { transform: translateX(-20px); }
+.ai-chat-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.ai-chat-row .ai-open > span { min-width: 0; display: grid; }
+.ai-chat-row small { color: var(--a3); font-size: 0.8rem; }
+.ai-row-acts { display: flex; gap: 8px; }
+.ai-row-acts .ai-del { min-height: 46px; }
+.ai-del.ok { color: var(--a-sky); }
+.ai-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-basis: 100%; justify-content: flex-end; }
+.ai-sure b { color: #ffb3aa; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .ai *, .ai { animation: none !important; } }
 
 /* the scorer app's way in, above the match list */

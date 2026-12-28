@@ -24,7 +24,7 @@ function History({ items, archived, setArchived, onOpen, onArchive, onDelete, on
   return (
     <>
       <div className="sc-hist-bar">
-        <label className="sc-check"><input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {t('k_sc_show_archived')}</label>
+        <button type="button" className="sc-toggle" role="switch" aria-checked={archived} onClick={() => setArchived(!archived)}><span>{t('k_sc_show_archived')}</span><i aria-hidden="true" /></button>
       </div>
       {items.length === 0 ? (
         <div className="empty-state">{t(archived ? 'k_sc_no_archived' : 'k_sc_no_matches')}</div>
