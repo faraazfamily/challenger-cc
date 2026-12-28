@@ -4,7 +4,7 @@ import { Download, ExternalLink } from 'lucide-react';
 import { t } from './i18n';
 import './moved.css';
 
-export const NEW_ADDRESS = 'https://cricketscorerapp.vercel.app/';
+export const NEW_ADDRESS = 'https://cricketscorer-app.vercel.app/';
 const OLD = ['challengers-scorer.vercel.app', 'scoremaidan.vercel.app'];
 export const atOldAddress = (host = window.location.hostname) => OLD.includes(host);
 

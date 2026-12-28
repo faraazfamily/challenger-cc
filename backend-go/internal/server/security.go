@@ -17,7 +17,7 @@ import (
 
 // The site's own Vercel address and its preview deployments, and the scorer app
 // Cricket Scorer at its new and its two old addresses (it reads its translations here).
-var vercelOrigin = regexp.MustCompile(`^https://((challenger-cc|challengers-scorer)(-[a-z0-9-]+)?|scoremaidan|cricketscorerapp)\.vercel\.app$`)
+var vercelOrigin = regexp.MustCompile(`^https://((challenger-cc|challengers-scorer)(-[a-z0-9-]+)?|scoremaidan|cricketscorer-app)\.vercel\.app$`)
 
 // CORSMiddleware lets only the club's own website call this API from a browser. CLIENT_URL
 // (comma separated) adds more origins, such as a custom domain or the local dev server.
