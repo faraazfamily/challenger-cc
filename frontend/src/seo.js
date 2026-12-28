@@ -15,6 +15,7 @@ const PAGES = {
   '/awards': ['Awards and Hall of Fame', 'Yearly awards and hall of fame of The Challengers Cricket Club.'],
   '/tournaments': ['Tournaments and Points Table', 'Tournaments played by The Challengers Cricket Club, with points tables and net run rate.'],
   '/compare': ['Compare Players', 'Compare the career stats of two players of The Challengers Cricket Club.'],
+  '/ask': ['Ask AI', 'Ask about the matches and players of The Challengers Cricket Club and get answers with charts.'],
 };
 
 function tag(selector, make) {

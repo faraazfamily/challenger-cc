@@ -57,6 +57,7 @@ func (s *Server) RegisterRoutes(r *gin.Engine) {
 	r.PUT("/api/live/:id", s.PushLiveMatch)
 	r.POST("/api/live/:id/end", s.EndLiveMatch)
 	r.DELETE("/api/live/:id", auth, s.DeleteLiveMatch)
+	r.POST("/api/ai", s.AskAI)
 	r.GET("/api/live-admin", auth, s.GetLiveAdmin)
 	r.PUT("/api/live-admin/code", auth, s.SetLiveCode)
 

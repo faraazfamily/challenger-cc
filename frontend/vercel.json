@@ -40,7 +40,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "geolocation=(), microphone=(), payment=()"
+          "value": "geolocation=(), microphone=(self), payment=()"
         },
         {
           "key": "Strict-Transport-Security",

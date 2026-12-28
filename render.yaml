@@ -15,3 +15,7 @@ services:
         sync: false
       - key: JWT_SECRET         # generated for you
         generateValue: true
+      - key: ANTHROPIC_API_KEY  # optional: switches the smart AI on (without it the built-in one answers)
+        sync: false
+      - key: AI_DAILY_LIMIT     # most AI questions a day, everyone together
+        value: "100"

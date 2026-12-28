@@ -78,6 +78,19 @@ export const api = {
     }).then(handle),
 
 
+  // AI helper: rejects with an Error whose .why is 'wait' | 'busy' | 'net' | 'off'
+  askAI: async (body) => {
+    const fail = (why) => { throw Object.assign(new Error(why), { why }); };
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 115000); // a sleeping server needs up to a minute to wake
+    try {
+      const res = await fetch(`${BASE}/api/ai`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, app: 'web' }), signal: ctl.signal }).catch(() => fail('net'));
+      if (res.status === 429) fail('wait');
+      if (!res.ok) fail((await res.json().catch(() => ({}))).error === 'busy' ? 'busy' : 'off');
+      return await res.json().catch(() => fail('off'));
+    } finally { clearTimeout(timer); }
+  },
+
   // Languages
   getTranslations: (lang) => getCached(`/api/translations/${lang}`),
 

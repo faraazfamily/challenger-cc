@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Plus, Download, Upload, Send, Smartphone, MonitorDown, ShieldCheck, ShieldAlert, Repeat } from 'lucide-react';
+import { Plus, Download, Upload, Send, Smartphone, MonitorDown, ShieldCheck, ShieldAlert, Repeat, Sparkles } from 'lucide-react';
 import { useQuery } from './useQuery';
 import { useDialog } from './Dialog';
 import { historyItem, teamRecords, playerStats } from './stats';
@@ -14,6 +14,8 @@ import { MAX_BACKUP_FILE } from './handover';
 import { rematchSeed } from './squad';
 import { liveRecord, dropLiveRecord, sendJob } from './live';
 import { StoryButton } from './ScoreTabs';
+import AiDialog from './AiDialog';
+import './ai.css';
 import './home.css';
 
 const num = (v, d = 2) => (v === null || v === undefined ? '-' : v.toFixed(d));
@@ -271,6 +273,7 @@ export default function Home() {
         <h3>{t(showArchived && tab === 'history' ? 'k_sc_archived_matches' : 'k_sc_my_matches')}</h3>
         <button className="btn btn-primary btn-icon hm-new" onClick={() => go({ new: 1 })}><Plus size={17} aria-hidden="true" /> {t('k_sc_new_match')}</button>
       </div>
+      <button type="button" className="ai-enter" onClick={() => setSend({ kind: 'ai' })}><Sparkles size={24} aria-hidden="true" /><span><strong>{t('k_sc_ai_title')}</strong><span>{t('k_sc_ai_enter')}</span></span></button>
       <div className="sc-atabs sc-hometabs">
         {HOME_TABS.map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>)}
       </div>
@@ -298,6 +301,7 @@ export default function Home() {
       {install.iosHint && !install.canPrompt && !atOldAddress() && <p className="sx-ios">{t('k_sc_install_ios')}</p>}
       </div>
       {send?.kind === 'pdf' && <SendPdfDialog match={send.row.state} onClose={() => setSend(null)} />}
+      {send?.kind === 'ai' && <AiDialog onClose={() => setSend(null)} />}
       {send?.kind === 'hand' && <HandoverDialog row={send.row} onClose={() => setSend(null)} />}
       {clashes.length > 0 && <ClashDialog key={clashes[0].incoming.id} clash={clashes[0]} onReplace={() => settleClash(true)} onKeep={() => settleClash(false)} />}
       <p className="sc-small sc-foot">{t('k_sc_foot')}</p>

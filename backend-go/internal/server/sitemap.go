@@ -11,7 +11,7 @@ import (
 // The website's address: the sitemap is served to search engines through it (vercel.json).
 const siteURL = "https://challenger-cc.vercel.app"
 
-var sitemapPages = []string{"/", "/players", "/matches", "/leaderboard", "/records", "/awards", "/tournaments", "/compare"}
+var sitemapPages = []string{"/", "/players", "/matches", "/leaderboard", "/records", "/awards", "/tournaments", "/compare", "/ask"}
 
 func buildSitemap(playerIDs, matchIDs []int) string {
 	var b strings.Builder

@@ -944,7 +944,8 @@ BEGIN
     -- A new code (or none) also ends every match and throws its token away: whoever started a
     -- match with the old code cannot push to it again.
     UPDATE live_feeds SET rev = rev + CASE WHEN ended THEN 0 ELSE 1 END,
-        ended_at = COALESCE(ended_at, NOW()), ended = TRUE, token_hash = '';
+        ended_at = COALESCE(ended_at, NOW()), ended = TRUE, token_hash = ''
+    WHERE NOT open_link; -- open links never needed the code
 END $$;
 
 CREATE OR REPLACE FUNCTION fn_live_feed(p_id INT)
@@ -961,8 +962,8 @@ RETURNS TABLE(id INT, token_hash TEXT, title TEXT, team_a TEXT, team_b TEXT, sna
               created_at TIMESTAMPTZ, pushed_at TIMESTAMPTZ, ended_at TIMESTAMPTZ) LANGUAGE sql STABLE AS $$
     SELECT f.id, ''::text, f.title, f.team_a, f.team_b, f.snapshot::text, f.ended, f.rev, f.created_at, f.pushed_at, f.ended_at
     FROM live_feeds f
-    WHERE p_live_after IS NULL OR (NOT f.ended AND f.pushed_at >= p_live_after)
-    ORDER BY f.pushed_at DESC, f.id DESC LIMIT 50
+    WHERE p_live_after IS NULL OR (NOT f.ended AND NOT f.open_link AND f.pushed_at >= p_live_after)
+    ORDER BY f.open_link, f.pushed_at DESC, f.id DESC LIMIT 50
 $$;
 
 -- Starts a live match. Matches older than p_delete_before are cleared out here (no background
@@ -973,11 +974,26 @@ LANGUAGE plpgsql AS $$
 BEGIN
     LOCK TABLE live_feeds IN SHARE ROW EXCLUSIVE MODE;
     DELETE FROM live_feeds WHERE pushed_at < p_delete_before;
-    IF (SELECT COUNT(*) FROM live_feeds WHERE NOT ended AND pushed_at >= p_live_after) >= p_max THEN
+    IF (SELECT COUNT(*) FROM live_feeds WHERE NOT ended AND NOT open_link AND pushed_at >= p_live_after) >= p_max THEN
         p_id := 0;
         RETURN;
     END IF;
     INSERT INTO live_feeds (token_hash, title, team_a, team_b) VALUES (p_token_hash, p_title, p_team_a, p_team_b)
+    RETURNING id INTO p_id;
+END $$;
+
+-- The same for anyone, without the club's code: an open link, with a cap (p_max) of its own.
+CREATE OR REPLACE PROCEDURE sp_live_create_open(p_token_hash TEXT, p_title TEXT, p_team_a TEXT, p_team_b TEXT, p_max INT,
+                                                p_live_after TIMESTAMPTZ, p_delete_before TIMESTAMPTZ, INOUT p_id INT DEFAULT 0)
+LANGUAGE plpgsql AS $$
+BEGIN
+    LOCK TABLE live_feeds IN SHARE ROW EXCLUSIVE MODE;
+    DELETE FROM live_feeds WHERE pushed_at < p_delete_before;
+    IF (SELECT COUNT(*) FROM live_feeds WHERE NOT ended AND open_link AND pushed_at >= p_live_after) >= p_max THEN
+        p_id := 0;
+        RETURN;
+    END IF;
+    INSERT INTO live_feeds (token_hash, title, team_a, team_b, open_link) VALUES (p_token_hash, p_title, p_team_a, p_team_b, TRUE)
     RETURNING id INTO p_id;
 END $$;
 
@@ -987,19 +1003,21 @@ END $$;
 CREATE OR REPLACE PROCEDURE sp_live_push(p_id INT, p_token_hash TEXT, p_snapshot TEXT, p_title TEXT, p_team_a TEXT, p_team_b TEXT,
                                          p_max INT, p_live_after TIMESTAMPTZ, INOUT p_result INT DEFAULT 0)
 LANGUAGE plpgsql AS $$
-DECLARE v_ended BOOLEAN; v_pushed TIMESTAMPTZ;
+DECLARE v_ended BOOLEAN; v_pushed TIMESTAMPTZ; v_open BOOLEAN;
 BEGIN
-    SELECT f.ended, f.pushed_at INTO v_ended, v_pushed FROM live_feeds f
+    SELECT f.ended, f.pushed_at, f.open_link INTO v_ended, v_pushed, v_open FROM live_feeds f
     WHERE f.id = p_id AND f.token_hash = p_token_hash FOR UPDATE;
     IF NOT FOUND THEN
         p_result := 0;
         RETURN;
     END IF;
-    IF v_pushed < p_live_after OR (SELECT s.code_hash FROM live_settings s WHERE s.id = 1) IS NULL THEN
+    IF v_pushed < p_live_after OR (NOT v_open AND (SELECT s.code_hash FROM live_settings s WHERE s.id = 1) IS NULL) THEN
         p_result := 2;
         RETURN;
     END IF;
-    IF v_ended AND (SELECT COUNT(*) FROM live_feeds f WHERE NOT f.ended AND f.pushed_at >= p_live_after) >= p_max THEN
+    -- an open link that ended may come back while fewer than 40 of its kind are live (maxOpenLive in live.go)
+    IF v_ended AND (SELECT COUNT(*) FROM live_feeds f WHERE NOT f.ended AND f.open_link = v_open AND f.pushed_at >= p_live_after)
+                   >= (CASE WHEN v_open THEN 40 ELSE p_max END) THEN
         p_result := 3;
         RETURN;
     END IF;

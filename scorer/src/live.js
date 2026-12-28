@@ -75,7 +75,9 @@ async function call(method, path, { token, body, keepalive } = {}) {
 }
 
 // Puts the match live. Resolves to { id, token }; rejects with an Error whose .why is
-// 'code' | 'wait' | 'full' | 'net' | 'other'. The code is kept only when the server took it.
+// 'code' | 'wait' | 'full' | 'net' | 'other'. Without a code it is an open link: anyone who has
+// the link can follow. With the club's code it also shows on the club's home page; the code is
+// kept only when the server took it.
 export async function startLive(code, match, matchId) {
   const fail = (why) => Object.assign(new Error(why), { why });
   let res;
@@ -94,7 +96,7 @@ export async function startLive(code, match, matchId) {
   if (!res.ok) throw fail('other');
   const data = await res.json().catch(() => null);
   if (!data || !Number.isInteger(data.id) || !/^[0-9a-f]{64}$/.test(data.token || '')) throw fail('other');
-  write(CODE, String(code).trim());
+  if (String(code).trim()) write(CODE, String(code).trim());
   tidy();
   const rec = { id: data.id, token: data.token };
   if (!saveLiveRecord(matchId, rec)) throw fail('other'); // the phone is full: without the token nothing could be sent

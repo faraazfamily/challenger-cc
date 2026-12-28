@@ -14,6 +14,7 @@ import Login from './pages/Login';
 import Compare from './pages/Compare';
 import Admin from './pages/Admin';
 import Live from './pages/Live';
+import Ask from './pages/Ask';
 import NotFound from './pages/NotFound';
 import { DialogProvider } from './components/Dialog';
 import InstallPrompt from './components/InstallPrompt';
@@ -43,6 +44,7 @@ export default function App() {
         {/* old links */}
         <Route path="/member-login" element={<Navigate to="/compare" replace />} />
         <Route path="/me" element={<Navigate to="/compare" replace />} />
+        <Route path="/ask" element={<Ask />} />
         <Route path="/live/:id" element={<Live />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<NotFound />} />

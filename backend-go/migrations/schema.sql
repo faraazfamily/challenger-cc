@@ -217,6 +217,9 @@ CREATE TABLE IF NOT EXISTS live_feeds (
     pushed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     ended_at TIMESTAMPTZ
 );
+-- TRUE: started by anyone without the club's code. Only people with the link see it. It is not
+-- listed on the club's home page and does not use up the club's own places.
+ALTER TABLE live_feeds ADD COLUMN IF NOT EXISTS open_link BOOLEAN NOT NULL DEFAULT FALSE;
 
 -- ===== Tournament points table (internal/server/pointstable.go, tournament_table.go) =====
 -- The club's own games come from the matches table. These hold what a real table needs on top:

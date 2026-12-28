@@ -392,3 +392,26 @@ func TestLiveSummary(t *testing.T) {
 		t.Error("the token hash must never be sent")
 	}
 }
+
+// Without a code anyone may start an open link, but only a few per address, and those tries never
+// touch the counters that guard the club's code.
+func TestOpenLiveLimit(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	old, oldAll := liveOpenStarts, liveOpenAll
+	liveOpenStarts, liveOpenAll = newLiveLimiter(2, time.Hour), newLiveLimiter(100, time.Hour)
+	defer func() { liveOpenStarts, liveOpenAll = old, oldAll }()
+	r := gin.New()
+	r.POST("/api/live", (&Server{}).StartLiveMatch)
+	for i, want := range []int{http.StatusBadRequest, http.StatusBadRequest, http.StatusTooManyRequests} { // one team only: refused before the database
+		req := httptest.NewRequest(http.MethodPost, "/api/live", strings.NewReader(`{"code":" ","teams":["A"]}`))
+		req.RemoteAddr = "8.8.4.4:1"
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+		if w.Code != want {
+			t.Errorf("try %d: got %d, want %d", i, w.Code, want)
+		}
+	}
+	if liveCodeFails.has("8.8.4.4") {
+		t.Error("an open start must not count as a wrong code")
+	}
+}

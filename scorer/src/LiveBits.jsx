@@ -109,7 +109,7 @@ const ERRORS = { code: 'k_sc_live_err_code', wait: 'k_sc_live_err_wait', full: '
 export function LiveDialog({ live, match, onClose }) {
   const { confirm, toast } = useDialog();
   const [code, setCode] = useState('');
-  const [askCode, setAskCode] = useState(() => !savedCode());
+  const [askCode, setAskCode] = useState(false); // the club's code is optional: without it, an open link
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const done = nextStep(match).kind === 'done';
@@ -119,7 +119,6 @@ export function LiveDialog({ live, match, onClose }) {
     e?.preventDefault();
     if (busy) return;
     const use = askCode ? code.trim() : savedCode();
-    if (!use) { setAskCode(true); return; }
     setBusy(true);
     setError('');
     try {
@@ -181,12 +180,12 @@ export function LiveDialog({ live, match, onClose }) {
             </div>
           ) : (
             <p className="sc-small lv-gap">
-              {t('k_sc_live_code_saved')}{' '}
-              <button type="button" className="sc-linkbtn lv-change" onClick={() => { forgetCode(); setAskCode(true); }}>{t('k_sc_live_code_change')}</button>
+              {savedCode() && <>{t('k_sc_live_code_saved')}{' '}</>}
+              <button type="button" className="sc-linkbtn lv-change" onClick={() => { forgetCode(); setAskCode(true); }}>{t(savedCode() ? 'k_sc_live_code_change' : 'k_sc_live_code_have')}</button>
             </p>
           )}
           {error && <div className="error-text lv-gap" role="alert">{error}</div>}
-          <button type="submit" className="btn btn-primary btn-icon sx-tap" disabled={busy || (askCode && code.trim().length < 6)}>
+          <button type="submit" className="btn btn-primary btn-icon sx-tap" disabled={busy || (askCode && code.trim().length > 0 && code.trim().length < 6)}>
             <Radio size={17} aria-hidden="true" /> {t(busy ? 'k_sc_live_starting' : 'k_sc_live_start')}
           </button>
         </form>

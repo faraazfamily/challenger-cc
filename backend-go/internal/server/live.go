@@ -25,9 +25,11 @@ import (
 // follow it on the club website at /live/<id>.
 //
 // How it is kept tight:
+//   - Without a code anyone gets an "open link": seen only by people who have the link, never
+//     listed on the club's site, with limits and a cap of its own.
 //   - The admin sets a "live scoring code" (Admin > Club). Only its bcrypt hash is stored.
-//     No code = live scoring is off: nothing can be started or pushed.
-//   - Starting a live match needs the code (5 wrong tries per 10 minutes per address, and a cap
+//     With the code a match is a club match and shows on the home page.
+//   - The code is guarded (5 wrong tries per 10 minutes per address, and a cap
 //     for liveEveryone together). The answer carries a random token that only that phone keeps;
 //     the database stores its SHA-256. Every later push must carry the token.
 //   - A push is one small JSON document (at most 64 KB) of a fixed shape. It is decoded into
@@ -42,6 +44,7 @@ const (
 	maxLiveBody     = 64 << 10 // one snapshot
 	maxLiveStart    = 4 << 10  // the "start" request: code, title, two team names
 	maxLiveMatches  = 5
+	maxOpenLive     = 40                 // open links, all teams together (also in sp_live_push)
 	liveQuietAfter  = 12 * time.Hour     // no push for this long: treated as ended
 	liveDeleteAfter = 7 * 24 * time.Hour // deleted when the next live match starts
 	minLiveCode     = 6
@@ -150,6 +153,8 @@ var (
 	liveCodeFails    = newLiveLimiter(5, 10*time.Minute)  // wrong codes per address
 	liveCodeFailsAll = newLiveLimiter(60, 10*time.Minute) // wrong codes from everywhere: an attacker changing address still stops here
 	liveStarts       = newLiveLimiter(10, time.Hour)      // live matches started per address
+	liveOpenStarts   = newLiveLimiter(5, time.Hour)       // open links started per address
+	liveOpenAll      = newLiveLimiter(100, time.Hour)     // open links started by everyone together
 	livePushes       = newLiveLimiter(120, time.Minute)   // pushes per live match
 	liveTokenFails   = newLiveLimiter(20, 10*time.Minute) // wrong tokens per address
 )
@@ -796,6 +801,14 @@ func (s *Server) StartLiveMatch(c *gin.Context) {
 		return
 	}
 	ip := c.ClientIP()
+	if strings.TrimSpace(req.Code) == "" {
+		if !liveOpenStarts.take(ip) || !liveOpenAll.take(liveEveryone) {
+			c.JSON(http.StatusTooManyRequests, gin.H{"error": errLiveTooMany})
+			return
+		}
+		s.createLive(c, req.Title, req.Teams, `CALL sp_live_create_open($1, $2, $3, $4, $5, $6, $7, 0)`, maxOpenLive)
+		return
+	}
 	// The cap for everyone together only stops addresses that already guessed wrong: a scorer
 	// with the right code on a clean address always gets a try, whoever else is hammering.
 	// Each try is counted BEFORE the slow compare (a burst cannot slip past) and given back when right.
@@ -815,17 +828,22 @@ func (s *Server) StartLiveMatch(c *gin.Context) {
 		return
 	}
 	liveCodeFails.giveBack(ip)
-	teams, ok := cleanLiveTeams(req.Teams)
-	if !ok || !liveText(&req.Title, maxLiveTitle, false) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": errLiveBad})
-		return
-	}
-	if req.Title == "" {
-		req.Title = teams[0] + " v/s " + teams[1]
-	}
 	if !liveStarts.take(ip) {
 		c.JSON(http.StatusTooManyRequests, gin.H{"error": errLiveTooMany})
 		return
+	}
+	s.createLive(c, req.Title, req.Teams, `CALL sp_live_create($1, $2, $3, $4, $5, $6, $7, 0)`, maxLiveMatches)
+}
+
+// createLive checks the names, makes the token and stores the match with one of the two routines.
+func (s *Server) createLive(c *gin.Context, title string, names []string, call string, max int) {
+	teams, ok := cleanLiveTeams(names)
+	if !ok || !liveText(&title, maxLiveTitle, false) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": errLiveBad})
+		return
+	}
+	if title == "" {
+		title = teams[0] + " v/s " + teams[1]
 	}
 	token, tokenHash, err := newLiveToken()
 	if err != nil {
@@ -834,8 +852,8 @@ func (s *Server) StartLiveMatch(c *gin.Context) {
 	}
 	now := time.Now()
 	var id int
-	if err := s.DB.QueryRow(`CALL sp_live_create($1, $2, $3, $4, $5, $6, $7, 0)`, tokenHash, req.Title, teams[0], teams[1],
-		maxLiveMatches, now.Add(-liveQuietAfter), now.Add(-liveDeleteAfter)).Scan(&id); err != nil {
+	if err := s.DB.QueryRow(call, tokenHash, title, teams[0], teams[1],
+		max, now.Add(-liveQuietAfter), now.Add(-liveDeleteAfter)).Scan(&id); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": errLiveSave})
 		return
 	}

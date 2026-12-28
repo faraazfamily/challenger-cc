@@ -73,6 +73,7 @@ func main() {
 	if port == "" {
 		port = "5000"
 	}
+	go server.RunAI(port) // the Python AI helper next door
 	log.Printf("🏏 The Challengers API (Go) running on port %s", port)
 	if err := r.Run(":" + port); err != nil {
 		log.Fatal(err)
