@@ -4,7 +4,7 @@ import { api } from '../api';
 import { copyLink } from '../share';
 import { t, useLanguage } from '../i18n';
 
-const IDEAS = ['i_club', 'i_runs', 'i_wickets', 'i_sixes', 'i_results'];
+const IDEAS = ['i_club', 'i_runs', 'i_wickets', 'i_sixes', 'i_report', 'i_results', 'i_rules'];
 
 // The AI helper of the website: questions about the club's public records.
 export default function Ask() {

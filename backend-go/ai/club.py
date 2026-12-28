@@ -69,3 +69,19 @@ def tables():
                 continue
         _kept, _at = build(players, matches, cards), time.time()
         return _kept
+
+
+def last_match(tables):
+    """The newest match as tables of its own, for "write a match report" on the website."""
+    m = tables.get("matches")
+    if not m:
+        return None
+    row = dict(zip(m["columns"], m["rows"][0]))
+    only = {}
+    for name in ("batting", "bowling"):
+        t = tables.get(name)
+        if t:
+            rows = [r for r in t["rows"] if r[0] == row["date"] and r[1] == row["opponent"]]
+            if rows:
+                only[name] = {"columns": t["columns"], "rows": rows}
+    return {"row": row, "tables": only, "where": [{"col": "date", "op": "eq", "value": str(row["date"])}, {"col": "opponent", "op": "eq", "value": row["opponent"]}]}

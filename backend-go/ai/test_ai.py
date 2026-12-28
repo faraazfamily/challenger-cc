@@ -1,16 +1,20 @@
-"""python -m unittest (in backend-go/ai). No network, no key and no anthropic package needed."""
+"""python -m unittest (in backend-go/ai). No network needed.
+
+The scorer app has the same AI in JavaScript. CASES are asked on both sides: the answers are kept in
+scorer/test/ai-cases.json, which scorer/test/ai.test.js reads. After a change on purpose, run this
+with UPDATE=1: it writes the answers again and copies brain.json to the scorer app."""
 import json
 import os
 import pathlib
-import types
+import re
 import unittest
 from unittest import mock
 
 import app
-import basic
-import brain
 import club
-from spec import clean_tables, clean_widget, clean_widgets
+import mind
+import nlu
+from spec import clean_info, clean_tables, clean_widget, clean_widgets
 
 MATCH = {
     "batting": {"columns": ["innings", "team", "player", "runs", "balls", "fours", "sixes", "strike_rate"],
@@ -33,8 +37,57 @@ WEB = club.build(
       "bowling": [{"player_name": "Gufran", "overs": 8.5, "maidens": 0, "runs_conceded": 53, "wickets": 4}]}])
 
 
+LIVE = {"teams": ["Asad XI", "Hamid XI"], "date": "2026-12-20", "venue": "", "overs": 4, "bpo": 6, "toss": {"winner": 0, "bat": True},
+        "innings": [{"label": "Asad XI", "team": 0, "runs": 52, "wkts": 2, "overs": "4.0", "balls": 24}, {"label": "Hamid XI", "team": 1, "runs": 25, "wkts": 1, "overs": "2.3", "balls": 15}],
+        "need": 28, "balls_left": 9, "result": None, "win": {"chasing": 16, "defending": 84}}
+FIRST = {**LIVE, "overs": 20, "toss": {"winner": 1, "bat": False}, "innings": [{**LIVE["innings"][0], "wkts": 4}], "need": None, "balls_left": None, "win": None}
+DONE = {**LIVE, "need": None, "balls_left": None, "win": None, "result": {"type": "win", "winner": 0, "by": "runs", "n": 26, "note": ""}}
+NEW = {**FIRST, "toss": None, "innings": []}
+INFOS = {"live": LIVE, "first": FIRST, "done": DONE, "tie": {**DONE, "result": {"type": "tie", "winner": None, "by": "", "n": 0, "note": ""}},
+         "rain": {**DONE, "result": {"type": "noresult", "winner": None, "by": "", "n": 0, "note": "Rain stopped play"}}, "new": NEW, "none": None}
+TABLES = {"all": {**MATCH, **CAREER}, "match": MATCH, "career": CAREER, "empty": {}}
+ROOT = pathlib.Path(__file__).parent.parent.parent
+KEPT = ROOT / "scorer/test/ai-cases.json"
+UPDATE = os.environ.get("UPDATE") == "1"
+
+LAWS = {  # question: the Law it is about
+    "wicket keeper ne stumping ke liye haath pehle la diya toh out hai ya nahi": "keeper_front", "keeper ke gloves stump ke aage the": "keeper_front", "stumping kab hoti hai": "stumped", "wide ball pe stumping out hai kya": "stumped",
+    "lbw ka rule kya hai": "lbw", "non striker pehle crease se bahar nikal gaya": "mankad", "mankad allowed hai": "mankad", "dono batsman ek hi end pe hai kaun out": "same_end",
+    "bowler ke haath se lag ke ball non striker ke stump pe lagi": "straight_drive", "run out mein bat line par tha": "runout", "boundary pe catch pakad ke rassi chhu li": "boundary_catch", "glove se lag ke catch out hai": "glove_catch",
+    "free hit pe run out": "free_hit", "kamar ke upar full toss": "noball_height", "no ball mein pair line par tha": "noball_foot", "no ball pe catch out hai ya nahi": "noball_out", "no ball kab hoti hai": "noball_other",
+    "wide kab hoti hai": "wide", "hit wicket kya hai": "hit_wicket", "batsman ne ball ko do baar mara": "hit_twice", "batsman ne haath se ball rok li": "obstruct", "naya batsman 5 minute late aaya": "timed_out",
+    "retired hurt wapas aa sakta hai": "retired", "dead ball kab hoti hai": "dead_ball", "overthrow ke kitne run": "overthrow", "leg bye kab milta hai": "leg_bye", "short run kya hota hai": "short_run",
+    "ball keeper ke peeche rakhe helmet ko lagi": "helmet_penalty", "fake fielding": "fake_field", "substitute bowling kar sakta hai": "substitute", "catch out pe batsman cross ho gaye strike kiski": "crossing",
+    "appeal nahi ki to out hai": "appeal", "bails pehle se giri thi": "wicket_down", "ek over mein kitne ball": "over", "ball pe thook laga sakte hai": "tamper", "bowled out hai agar gilli nahi giri": "wicket_down",
+    "catch out hai agar umpire ko lag ke pakda": "caught", "boundary rope ko ball lagi to four hai ya six rule": "boundary", "match tie hua to kya hota hai rule": "tie",
+    "स्टंपिंग का नियम": "stumped", "नो बॉल पर कैच आउट है या नहीं": "noball_out", "यष्टिचीत कधी होतो": "stumped", "اسٹمپنگ کب ہوتی ہے": "stumped", "نو بال پر کیچ آؤٹ ہے یا نہیں": "noball_out", "ما هو الوايد": "wide",
+    "cricket ke rule batao": "", "क्रिकेट के नियम": "", "کرکٹ کے قوانین": "", "قوانين الكريكيت": "", "क्रिकेटचे नियम": "",
+}
+ASKED = {  # question: what it means
+    "match report likho": "report", "मैच की रिपोर्ट लिखो": "report", "is match ki kahani sunao": "report", "سامنے والا میچ کیسا رہا": None,
+    "caption for whatsapp": "caption", "insta post bana do": "caption",
+    "kon jitega": "predict", "who will win this": "predict", "من سيفوز": "predict", "कोण जिंकेल": "predict", "کون جیتے گا": "predict", "kitna score banega": "predict",
+    "ab kya karu": "tips", "salah do": "tips", "what should we do now": "tips", "best player": "best", "aaj ka hero kaun": "best", "man of the match kaun hai": "best",
+    "score kya hai": "score", "kitne run chahiye": "score", "mera dasbord bnao": "dashboard", "meri career dashboard": "dashboard",
+    "sabse zyada chhakke": "sixes", "who hit most sixes": "sixes", "छक्के किसने मारे": "sixes", "sabse tej kaun khela": "strike", "kanjoos bowler kaun": None, "top 3 wickets": "wickets", "kitne wicket gire": "wickets",
+    "har over ke run": "overs", "best partnership": "partner", "konsi team sabse zyada jeeti": "teams", "purane match dikhao": "results", "top 3 run": "runs", "sabse zyada catch": "catches", "fours": "fours", "best economy": "economy",
+    "asad ki performance": "player", "gufraan ka record": "player", "गुफरान ने कितने रन बनाए": "player", "گفران کی رپورٹ": "player", "أداء غفران": "player", "Hamid": "player", "hamid ka career": "player",
+    "Asad aur Hamid compare": "compare", "asad vs hamid": "compare", "असद और हामिद की तुलना": "compare", "hello": "hello", "tum kya kar sakte ho": "hello",
+    **{q: "rule" for q in LAWS}, "xyz qwerty": None, "biryani recipe": None,
+}
+
+
 def keys(question, tables):
-    return [w["title_key"] for w in basic.answer(question, tables)["widgets"]]
+    return [w["title_key"] for w in mind.answer(question, tables)["widgets"]]
+
+
+def ideas():
+    """Every idea button of both apps, in every language."""
+    for line in (ROOT / "backend-go/migrations/translations.txt").read_text(encoding="utf-8").splitlines():
+        key, *texts = [p.strip() for p in line.split(" | ")]
+        if "ai_i_" in key:
+            for text in texts:
+                yield key.startswith("k_ai_"), key.split("_ai_i_")[1], text
 
 
 class Spec(unittest.TestCase):
@@ -55,40 +108,101 @@ class Spec(unittest.TestCase):
         self.assertEqual(clean_widgets("x", MATCH), [])
 
 
-class Basic(unittest.TestCase):
-    def test_words(self):
-        self.assertEqual(keys("sabse zyada chakke kisne mare", MATCH), ["sixes"])
-        self.assertEqual(keys("top 3 wickets", MATCH), ["top_wickets", "bowling_card"])
-        self.assertEqual(basic.answer("top 3 run", MATCH)["widgets"][0]["limit"], 3)
-        self.assertEqual(keys("mera dasbord banao", MATCH), ["best_score", "total_sixes", "total_wickets", "run_flow", "over_runs", "top_runs", "top_wickets", "partnerships"])
-        self.assertFalse(basic.answer("hello", MATCH)["understood"])
+class Understanding(unittest.TestCase):
+    def test_questions(self):
+        for q, want in ASKED.items():
+            got = nlu.understand(q, TABLES["all"])
+            with self.subTest(q):
+                if want in nlu.TOPICS:
+                    self.assertEqual((got["intent"], got["topics"][0]), ("topic", want))
+                elif want:
+                    self.assertEqual(got["intent"], want)
 
-    def test_player_names(self):
-        w = basic.answer("Asad aur Hamid ko compare karo", MATCH)["widgets"]
-        self.assertEqual(w[0]["where"], [{"col": "player", "op": "in", "value": "Asad Khan|Hamid"}])
+    def test_laws(self):
+        for q, want in LAWS.items():
+            self.assertEqual(nlu.understand(q, TABLES["all"]).get("law"), want, q)
+        for q in [q for q in ASKED if q not in LAWS] + [text for _, name, text in ideas() if name != "rules"]:
+            self.assertIsNone(nlu.law_of(q.casefold()), q)
+        for law in nlu.BRAIN["laws"]:
+            self.assertEqual(set(law["text"]), set(nlu.BRAIN["phrases"]), law["id"])
+            self.assertTrue(all(len(x) > 40 for x in law["text"].values()), law["id"])
+        out = mind.answer("no ball pe catch out hai ya nahi", MATCH, LIVE)
+        self.assertIn("Law 21.18. No ball par out", out["answer"])
+        self.assertEqual(out["widgets"], [])
 
-    def test_no_data(self):
-        self.assertEqual(basic.answer("dashboard", {})["widgets"], [])
+    def test_nonsense_is_not_understood(self):
+        for q in ("xyz qwerty", "biryani recipe", "???", "12345"):
+            self.assertFalse(mind.answer(q, MATCH, LIVE)["understood"], q)
+
+    def test_names(self):
+        for q, want in {"asad": ["Asad Khan"], "gufraan": ["Gufran"], "hamed ne kya kiya": ["Hamid"], "असद": ["Asad Khan"], "حامد": ["Hamid"], "run": [], "asad khan aur zaid": ["Asad Khan", "Zaid"]}.items():
+            self.assertEqual(nlu.names_in(q, MATCH), want, q)
+
+    def test_follow_up(self):
+        self.assertEqual(nlu.understand("uska strike rate", MATCH, "Asad ki performance")["names"], ["Asad Khan"])
+        self.assertEqual(nlu.understand("top 10 dikhao", MATCH, "sabse zyada chhakke")["topics"], ["sixes"])
+
+    def test_language(self):
+        for q, want in {"match report likho": "hx", "write a report": "en", "रिपोर्ट लिखो": "hi", "अहवाल लिहा": "mr", "اكتب تقرير المباراة": "ar", "میچ رپورٹ لکھو": "ur"}.items():
+            self.assertEqual(nlu.language(q, "en"), want, q)
 
     def test_every_idea_button_works_in_every_language(self):
-        lines = (pathlib.Path(__file__).parent.parent / "migrations/translations.txt").read_text(encoding="utf-8").splitlines()
+        want = {"runs": "top_runs", "wickets": "top_wickets", "overs": "run_flow", "partner": "partnerships", "teams": "team_wins", "sixes": "sixes", "results": "results"}
+        intents = {"report": "report", "predict": "predict", "tips": "tips", "caption": "caption", "match": "dashboard", "career": "dashboard", "club": "dashboard", "rules": "rule"}
         seen = 0
-        for line in lines:
-            key, *texts = [p.strip() for p in line.split(" | ")]
-            if not (key.startswith("k_sc_ai_i_") or key.startswith("k_ai_i_")):
-                continue
-            tables = WEB if key.startswith("k_ai_") else {**MATCH, **CAREER}
-            want = {"i_runs": "top_runs", "i_wickets": "top_wickets", "i_overs": "run_flow", "i_partner": "partnerships", "i_teams": "team_wins", "i_sixes": "sixes", "i_results": "results"}
-            for text in texts:
-                seen += 1
-                got = basic.answer(text, tables)
-                self.assertTrue(got["understood"], text)
-                name = "i_" + key.rsplit("_i_", 1)[1]
+        for web, name, text in ideas():
+            seen += 1
+            tables = WEB if web else TABLES["all"]
+            with self.subTest(text):
                 if name in want:
-                    self.assertEqual(got["widgets"][0]["title_key"], want[name], text)
+                    self.assertEqual(keys(text, tables)[0], want[name])
                 else:
-                    self.assertGreater(len(got["widgets"]), 3, text)
-        self.assertGreater(seen, 50)
+                    self.assertEqual(nlu.understand(text, tables)["intent"], intents[name])
+        self.assertGreater(seen, 70)
+
+
+class Writing(unittest.TestCase):
+    def test_every_language_has_every_sentence(self):
+        first = nlu.BRAIN["phrases"]["en"]
+        for lang, p in nlu.BRAIN["phrases"].items():
+            self.assertEqual(set(p), set(first), lang)
+            for k in p:
+                self.assertEqual(sorted(re.findall(r"{\w+}", p[k])), sorted(re.findall(r"{\w+}", first[k])), (lang, k))
+
+    def test_result_and_need(self):
+        self.assertIn("Asad XI won by 26 runs.", mind.answer("write a match report", MATCH, DONE)["answer"])
+        self.assertIn("Hamid XI need 28 runs from 9 balls.", mind.answer("who will win", MATCH, LIVE)["answer"])
+        self.assertIn("16%", mind.answer("who will win", MATCH, LIVE)["answer"])
+        # 52 off 24 with four down: 96 balls more at nine tenths of the rate
+        self.assertIn("about 239.", mind.answer("who will win", MATCH, FIRST)["answer"])
+
+    def test_no_data(self):
+        self.assertEqual(mind.answer("dashboard", {})["widgets"], [])
+        self.assertTrue(mind.answer("dashboard", {})["answer"])
+
+    def test_nothing_left_unfilled(self):
+        for case in asked():
+            self.assertNotRegex(case["out"]["answer"], r"[{}]|None|nan", case["q"])
+            self.assertTrue(case["out"]["answer"], case["q"])
+
+    def test_same_answers_as_the_scorer_app(self):
+        mine = {"tables": TABLES, "infos": INFOS, "cases": asked()}
+        copy = ROOT / "scorer/src/ai/brain.json"
+        brain = (ROOT / "backend-go/ai/brain.json").read_text(encoding="utf-8")
+        if UPDATE:
+            KEPT.write_text(json.dumps(mine, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+            copy.write_text(brain, encoding="utf-8", newline="\n")
+        self.assertEqual(copy.read_text(encoding="utf-8"), brain)
+        self.assertEqual(json.loads(KEPT.read_text(encoding="utf-8")), json.loads(json.dumps(mine)))
+
+
+def asked():
+    texts = list(ASKED) + [text for web, _, text in ideas() if not web]
+    todo = [(q, "all", "live", "en", "") for q in texts]
+    todo += [(q, tables, info, lang, "") for q in ("match report", "caption likho", "kaun jeetega", "salah do", "best player", "score batao", "dashboard", "मैच रिपोर्ट", "अहवाल लिहा", "تقرير المباراة", "میچ رپورٹ", "teams", "asad vs hamid", "career dashboard")
+             for tables, info in (("all", "first"), ("all", "done"), ("match", "tie"), ("match", "rain"), ("all", "new"), ("career", "none"), ("empty", "none")) for lang in ("en",)]
+    todo += [("uska strike rate", "all", "live", "hi", "Asad ki performance"), ("top 10 dikhao", "all", "live", "ur", "sabse zyada chhakke"), ("Hamid", "all", "live", "ar", ""), ("Hamid", "all", "live", "mr", "")]
+    return [{"q": q, "tables": tables, "info": info, "lang": lang, "before": before, "out": mind.answer(q, TABLES[tables], clean_info(INFOS[info]), lang, before)} for q, tables, info, lang, before in todo]
 
 
 class Club(unittest.TestCase):
@@ -97,44 +211,25 @@ class Club(unittest.TestCase):
         self.assertEqual(WEB["bowling"]["rows"][0][-1], 6.0)
 
     def test_web_answers_carry_their_tables(self):
-        with mock.patch.object(club, "tables", return_value=WEB), mock.patch.object(brain, "ask", return_value=None):
+        with mock.patch.object(club, "tables", return_value=WEB):
             out = app.handle({"app": "web", "question": "top runs", "tables": {"evil": 1}})
         self.assertEqual(set(out["tables"]), {w["table"] for w in out["widgets"]})
 
 
-class Brain(unittest.TestCase):
-    def setUp(self):
-        brain._day, brain._used = "", 0
+    def test_last_match_report(self):
+        out = mind.answer("write the last match report", WEB, None, "en", "", club.last_match(WEB))
+        self.assertIn("2026-09-27", out["answer"])
+        self.assertIn("4 wickets for 53 runs", out["answer"])
+        self.assertEqual({f["value"] for f in out["widgets"][0]["where"]}, {"2026-09-27", "U"})
 
-    def reply(self, stop, data):
-        text = types.SimpleNamespace(type="text", text=json.dumps(data))
-        return types.SimpleNamespace(stop_reason=stop, content=[types.SimpleNamespace(type="thinking"), text])
 
-    def run_with(self, reply):
-        fake = mock.Mock()
-        fake.beta.messages.create.side_effect = reply if isinstance(reply, Exception) else None
-        fake.beta.messages.create.return_value = reply
-        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test"}), mock.patch.object(brain, "client", return_value=fake), mock.patch.object(brain, "MODEL", "claude-opus-5-6"):
-            return brain.ask("q", MATCH, ["Toss: x"], "en", None), fake
-
-    def test_good_answer_and_bad_widget(self):
-        w = {"kind": "bar", "title": "Runs", "table": "batting", "x": "player", "y": ["runs"], "split": "", "where": [], "sort": "runs", "desc": True, "limit": 5, "agg": "none"}
-        out, fake = self.run_with(self.reply("end_turn", {"answer": "Hamid top scored.\n\nWell played.", "title": "T", "widgets": [w, {**w, "table": "x"}]}))
-        self.assertEqual((out["mode"], out["answer"], len(out["widgets"])), ("ai", "Hamid top scored.\nWell played.", 1))
-        self.assertIn("Asad Khan | 40", fake.beta.messages.create.call_args.kwargs["messages"][0]["content"])
-
-    def test_falls_back(self):
-        good = {"answer": "x", "title": "", "widgets": []}
-        for reply in (self.reply("refusal", good), self.reply("schema_enforcement_failed", good), self.reply("max_tokens", good), RuntimeError("down")):
-            self.assertIsNone(self.run_with(reply)[0])
-
-    def test_no_key_and_daily_limit(self):
-        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": ""}):
-            self.assertIsNone(brain.ask("q", MATCH, [], "en", None))
-        with mock.patch.object(brain, "DAILY", 1):
-            good = self.reply("end_turn", {"answer": "x", "title": "", "widgets": []})
-            self.assertIsNotNone(self.run_with(good)[0])
-            self.assertIsNone(self.run_with(good)[0])
+class Info(unittest.TestCase):
+    def test_bad_state_is_ignored(self):
+        self.assertEqual(clean_info(LIVE)["need"], 28)
+        for change in ({"teams": ["A"]}, {"need": "x"}, {"need": -1}, {"innings": [{}]}, {"toss": {"winner": 7}}, {"bpo": 99}, {"win": {"chasing": 500, "defending": 1}}):
+            self.assertIsNone(clean_info({**LIVE, **change}), change)
+        for raw in (None, [], "x", {}):
+            self.assertIsNone(clean_info(raw))
 
 
 if __name__ == "__main__":

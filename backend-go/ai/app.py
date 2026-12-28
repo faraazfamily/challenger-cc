@@ -1,8 +1,9 @@
 """The AI helper of The Challengers: a small server that only the Go API next door can reach
 (127.0.0.1). The Go side (internal/server/ai.go) starts it, limits how often people may ask, and
-passes their questions on.
+passes their questions on. The AI is our own (nlu.py, write.py, boards.py): no key, no cost, and
+nothing is sent to any other company.
 
-POST /ask {app, lang, question, tables, facts, previous} -> {answer, title, widgets, mode, understood}
+POST /ask {app, lang, question, tables, info, previous} -> {answer, title, widgets, mode, understood}
 """
 import json
 import logging
@@ -11,10 +12,9 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import basic
-import brain
 import club
-from spec import LANGS, MAX_ANSWER, MAX_FACT, MAX_FACTS, MAX_QUESTION, clean_tables, clean_widgets, clip
+import mind
+from spec import LANGS, MAX_QUESTION, clean_info, clean_tables, clip
 
 MAX_BODY = 400_000
 
@@ -24,22 +24,14 @@ def handle(body):
     if not question:
         raise ValueError("question")
     lang = body.get("lang") if body.get("lang") in LANGS else "en"
-    web = body.get("app") == "web"
-    if web:
-        tables, facts = club.tables(), ["These are the records of The Challengers cricket club."]
-    else:
-        tables = clean_tables(body.get("tables") or {})
-        raw = body.get("facts")
-        facts = [clip(f, MAX_FACT) for f in raw[:MAX_FACTS]] if isinstance(raw, list) else []
-    previous = None
     before = body.get("previous")
-    if isinstance(before, dict) and before.get("question"):
-        previous = {"question": clip(before["question"], MAX_QUESTION), "answer": clip(before.get("answer"), MAX_ANSWER // 4),
-                    "widgets": clean_widgets(before.get("widgets"), tables)}
-    out = brain.ask(question, tables, facts, lang, previous) or basic.answer(question, tables)
-    if web:  # the website has no tables of its own: send the ones the widgets use
-        used = {w["table"] for w in out["widgets"]}
-        out["tables"] = {k: v for k, v in tables.items() if k in used}
+    before = clip(before.get("question"), MAX_QUESTION) if isinstance(before, dict) else ""
+    if body.get("app") != "web":
+        return mind.answer(question, clean_tables(body.get("tables") or {}), clean_info(body.get("info")), lang, before)
+    tables = club.tables()
+    out = mind.answer(question, tables, None, lang, before, club.last_match(tables))
+    used = {w["table"] for w in out["widgets"]}  # the website has no tables of its own: send the ones the widgets use
+    out["tables"] = {k: v for k, v in tables.items() if k in used}
     return out
 
 
@@ -53,7 +45,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self):
-        self.reply(200, {"smart": brain.ready()})
+        self.reply(200, {"status": "ok"})
 
     def do_POST(self):
         try:
@@ -84,8 +76,6 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if os.environ.get("AI_CHILD"):
         threading.Thread(target=stop_with_parent, daemon=True).start()
-    if brain.ready():
-        threading.Thread(target=brain.client, daemon=True).start()
     port = int(os.environ.get("AI_PORT") or 5055)
-    logging.info("ai: listening on %d (%s)", port, brain.MODEL if brain.ready() else "built-in engine only, no key set")
+    logging.info("ai: listening on %d", port)
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

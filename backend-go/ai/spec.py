@@ -1,8 +1,8 @@
-"""What an AI answer may contain, and the checks on everything that comes in or goes out.
+"""What an answer may contain, and the checks on everything that comes in or goes out.
 
 A dashboard is a list of widgets. A widget never carries numbers: it names a table, columns,
 filters and a sort order, and the app works the numbers out from its own data (aiboard.js). So a
-chart cannot show a score the AI made up, and a saved dashboard follows the match ball by ball.
+chart always shows the scorecard's own numbers, and a saved dashboard follows the match ball by ball.
 """
 
 KINDS = ("stat", "bar", "line", "table")
@@ -11,7 +11,7 @@ OPS = ("eq", "ne", "gt", "ge", "lt", "le", "contains", "in")
 LANGS = ("en", "hi", "mr", "ar", "ur")
 
 MAX_TABLES, MAX_COLUMNS, MAX_ROWS, MAX_CELL = 12, 24, 200, 80
-MAX_FACTS, MAX_FACT, MAX_QUESTION, MAX_ANSWER, MAX_TITLE = 40, 240, 500, 4000, 90
+MAX_QUESTION, MAX_TITLE = 500, 90
 MAX_WIDGETS = 8
 
 
@@ -92,3 +92,39 @@ def clean_widget(w, tables):
 def clean_widgets(raw, tables):
     good = [clean_widget(w, tables) for w in (raw if isinstance(raw, list) else [])]
     return [w for w in good if w][:MAX_WIDGETS]
+
+
+def clean_info(raw):
+    """The state of one match (aidata.js matchInfo), or None when it is missing or not well formed."""
+    def number(v, top=99999):
+        if v is None:
+            return None
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= top:
+            raise ValueError("number")
+        return v
+
+    def side(v):
+        if v not in (0, 1) or isinstance(v, bool):
+            raise ValueError("side")
+        return v
+
+    if not isinstance(raw, dict):
+        return None
+    try:
+        teams = [clip(t, 60) for t in raw["teams"]]
+        if len(teams) != 2 or not all(teams):
+            return None
+        toss, result, win = raw.get("toss"), raw.get("result"), raw.get("win")
+        return {
+            "teams": teams, "date": clip(raw.get("date"), 20), "venue": clip(raw.get("venue"), 60),
+            "overs": number(raw.get("overs")), "bpo": max(1, number(raw.get("bpo") or 6, 10)),
+            "toss": toss and {"winner": side(toss["winner"]), "bat": bool(toss.get("bat"))},
+            "innings": [{"label": clip(i["label"], MAX_CELL), "team": side(i["team"]), "runs": number(i["runs"]) or 0, "wkts": number(i["wkts"]) or 0, "overs": clip(i["overs"], 8), "balls": number(i["balls"]) or 0}
+                        for i in raw["innings"][:4]],
+            "need": number(raw.get("need")), "balls_left": number(raw.get("balls_left")),
+            "result": result and {"type": clip(result["type"], 10), "winner": None if result.get("winner") is None else side(result["winner"]), "by": clip(result.get("by"), 10), "n": number(result.get("n")) or 0,
+                                  "note": clip(result.get("note"), 200)},
+            "win": win and {"chasing": number(win["chasing"], 100) or 0, "defending": number(win["defending"], 100) or 0},
+        }
+    except (KeyError, TypeError, ValueError):
+        return None

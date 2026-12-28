@@ -25,7 +25,7 @@ const (
 
 var (
 	aiURL    = "http://127.0.0.1:" + aiPort
-	aiClient = &http.Client{Timeout: 100 * time.Second}
+	aiClient = &http.Client{Timeout: 30 * time.Second}
 	aiAsks   = newLiveLimiter(15, 10*time.Minute) // questions per address
 	aiSlots  = make(chan struct{}, 6)             // questions being answered at the same time
 )
@@ -34,7 +34,6 @@ var (
 func aiEnv(all []string, port string) []string {
 	keep := map[string]bool{
 		"PATH": true, "HOME": true, "LANG": true, "SYSTEMROOT": true, "TEMP": true, "TMP": true, "USERPROFILE": true, "APPDATA": true,
-		"ANTHROPIC_API_KEY": true, "AI_MODEL": true, "AI_DAILY_LIMIT": true,
 	}
 	out := []string{"AI_CHILD=1", "AI_PORT=" + aiPort, "AI_CLUB_API=http://127.0.0.1:" + port, "PYTHONUNBUFFERED=1", "PYTHONDONTWRITEBYTECODE=1", "PYTHONUTF8=1"}
 	for _, kv := range all {
@@ -78,7 +77,7 @@ func RunAI(port string) {
 	}
 }
 
-// AskAI: POST /api/ai { app, lang, question, tables, facts, previous }. Public, so: a size limit,
+// AskAI: POST /api/ai { app, lang, question, tables, info, previous }. Public, so: a size limit,
 // a limit per address, and only a few at the same time. The Python side checks the contents.
 func (s *Server) AskAI(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")

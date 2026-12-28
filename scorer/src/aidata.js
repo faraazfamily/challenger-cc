@@ -1,6 +1,8 @@
 // The tables the AI helper may use: this match, and the career numbers of the matches on this
 // phone. Plain data from the engine and stats.js. Tested in test/aiboard.test.js.
-import { summarize, matchTitle, nextStep, scoreString, situation, tossText, inEnglish } from './engine.js';
+import { summarize, nextStep, scoreString, inEnglish } from './engine.js';
+import { liveSnapshot } from './livesnap.js';
+import { chaseInputs, winSplit } from './winprob.js';
 import { inningsChart } from './charts.js';
 import { playerStats, teamRecords } from './stats.js';
 
@@ -50,19 +52,27 @@ export function careerTables(rows) {
   };
 }
 
-export function matchFacts(match) {
-  return inEnglish(() => {
-    const step = nextStep(match);
-    return [
-      `Match: ${matchTitle(match)}, ${match.config.format}${match.config.overs ? `, ${match.config.overs} overs a side` : ''}`,
-      match.meta?.date && `Date: ${match.meta.date}`,
-      match.meta?.venue && `Ground: ${match.meta.venue}`,
-      `Toss: ${tossText(match)}`,
-      ...match.teams.map((tm, k) => `${tm.name}: ${scoreString(match, k) || 'yet to bat'}`),
-      step.kind === 'done' ? `Result: ${step.result?.text || 'match over'}` : `In progress. ${situation(match) || ''}`.trim(),
-    ].filter(Boolean);
+// The state of the match, for reports, estimates and advice.
+export function matchInfo(match) {
+  const snap = liveSnapshot(match);
+  const chase = chaseInputs(match, summarize);
+  const split = chase && !chase.over ? winSplit(chase) : null;
+  const nth = [0, 0];
+  const innings = snap.innings.flatMap((n, i) => {
+    nth[n.team] += 1;
+    if (!summarize(match, i).opened) return [];
+    const team = match.teams[n.team].name;
+    return [{ label: nth[n.team] > 1 ? `${team} ${nth[n.team]}` : team, team: n.team, runs: n.runs, wkts: n.wkts, overs: n.overs, balls: n.balls }];
   });
+  const r = snap.result;
+  return {
+    teams: match.teams.map((tm) => tm.name), date: match.meta?.date || '', venue: match.meta?.venue || '', overs: snap.overs, bpo: snap.bpo,
+    toss: snap.toss && { winner: snap.toss.winner, bat: snap.toss.elected === 'bat' }, innings,
+    need: r ? null : snap.now?.need ?? null, balls_left: r ? null : snap.now?.balls_left ?? null,
+    result: r && { type: r.type, winner: r.winner, by: r.by, n: r.n, note: r.note },
+    win: split && { chasing: split.chasing, defending: split.defending },
+  };
 }
 
-// Empty tables are left out: the AI should not be offered a chart with nothing in it.
+// Empty tables are left out: a chart needs something in it.
 export const filled = (tables) => Object.fromEntries(Object.entries(tables).filter(([, tb]) => tb.rows.length));

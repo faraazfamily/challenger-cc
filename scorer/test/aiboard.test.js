@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { game } from './_game.js';
 import { computeWidget, boardText, canShow } from '../src/aiboard.js';
-import { matchTables, careerTables, matchFacts, filled } from '../src/aidata.js';
+import { matchTables, careerTables, matchInfo, filled } from '../src/aidata.js';
 
 const w = (more) => ({ kind: 'bar', title: '', table: 'batting', x: 'player', y: ['runs'], split: '', where: [], sort: '', desc: true, limit: 10, agg: 'none', ...more });
 function played() {
@@ -23,7 +23,7 @@ test('match tables agree with the scorecard', () => {
   assert.equal(sum('batting', 'sixes'), 2);
   assert.equal(sum('bowling', 'wickets'), 1);
   Object.values(tb).forEach((x) => x.rows.forEach((r) => assert.equal(r.length, x.columns.length)));
-  assert.ok(matchFacts(m).some((f) => f.includes('19/1')));
+  assert.equal(matchInfo(m).innings.map((n) => `${n.runs}/${n.wkts}`)[0], '19/1');
 });
 
 test('career tables have as many cells as columns, and empty tables are dropped', () => {

@@ -124,7 +124,7 @@ function read(key) {
   try { const list = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(list) ? list.filter((b) => b && Array.isArray(b.widgets)) : []; } catch { return []; }
 }
 
-// ask(body) resolves to the server's answer or rejects with an Error whose .why is
+// ask(body) resolves to the answer or rejects with an Error whose .why is
 // 'wait' | 'busy' | 'net' | 'off'. tables: this app's own numbers (the website gets its tables
 // with each answer instead). onShare(text) opens the share sheet. saveKey: where kept boards live.
 export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) {
@@ -145,9 +145,9 @@ export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) 
     const timer = setTimeout(() => setSlow(true), 7000);
     const last = items.find((x) => !x.saved);
     try {
-      const got = await ask({ question, lang, previous: last ? { question: last.question, answer: last.answer.slice(0, 900), widgets: last.widgets } : undefined });
+      const got = await ask({ question, lang, previous: last ? { question: last.question } : undefined });
       count.current += 1;
-      setItems((list) => [{ id: count.current, question, answer: got.answer || '', title: got.title || '', widgets: got.widgets || [], mode: got.mode, understood: got.understood, tables: got.tables }, ...list].slice(0, MAX_SHOWN));
+      setItems((list) => [{ id: count.current, question, answer: got.answer || '', title: got.title || '', widgets: got.widgets || [], tables: got.tables }, ...list].slice(0, MAX_SHOWN));
       setText('');
     } catch (err) {
       setError(w(`err_${['wait', 'busy', 'net'].includes(err?.why) ? err.why : 'off'}`));
@@ -160,7 +160,7 @@ export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) 
   const mic = useListen({
     lang,
     onText: (words, done) => { setText(words); if (done) send(words); },
-    onError: (why) => setError(w(why === 'blocked' ? 'mic_blocked' : 'mic_nothing')),
+    onError: (why) => setError(w({ blocked: 'mic_blocked', net: 'mic_net' }[why] || 'mic_nothing')),
   });
 
   function store(list) {
@@ -173,7 +173,7 @@ export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) 
     if (!store([board, ...saved].slice(0, MAX_SAVED))) { setError(w('save_failed')); return; }
     setItems((list) => list.map((x) => (x.id === item.id ? { ...x, kept: true } : x)));
   }
-  const open = (b) => { count.current += 1; setItems((list) => [{ id: count.current, question: b.title, answer: '', title: b.title, widgets: b.widgets, tables: b.tables, saved: true, kept: true, understood: true }, ...list].slice(0, MAX_SHOWN)); };
+  const open = (b) => { count.current += 1; setItems((list) => [{ id: count.current, question: b.title, answer: '', title: b.title, widgets: b.widgets, tables: b.tables, saved: true, kept: true }, ...list].slice(0, MAX_SHOWN)); };
 
   const shown = items.map((x) => ({ ...x, cards: cardsOf(x.widgets, x.tables || tables || {}) })); // not kept: titles follow the language
   const boards = saved.filter((b) => canShow(b.widgets, b.tables || tables || {}));
@@ -200,7 +200,7 @@ export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) 
         <section className="ai-item" key={x.id}>
           <h4><bdi>{x.title || x.question}</bdi></h4>
           {x.answer && <div className="ai-answer" dir="auto">{x.answer}</div>}
-          {!x.answer && !x.saved && <p className="ai-note">{w(x.cards.length === 0 ? 'no_data' : x.understood ? 'basic_done' : 'basic_unsure')}</p>}
+          {!x.answer && x.cards.length === 0 && <p className="ai-note">{w('no_data')}</p>}
           {x.cards.length > 0 && <Board cards={x.cards} />}
           {(x.answer || x.cards.length > 0) && (
             <div className="ai-actions">

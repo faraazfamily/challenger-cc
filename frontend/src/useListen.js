@@ -7,7 +7,7 @@ const Recognition = typeof window !== 'undefined' ? window.SpeechRecognition || 
 const SPOKEN = { en: 'en-IN', hi: 'hi-IN', mr: 'mr-IN', ar: 'ar-SA', ur: 'ur-PK' };
 
 // onText(words, done): the words so far, and once more with done = true when the person stopped.
-// onError('blocked' | 'nothing' | 'other')
+// onError('blocked' | 'net' | 'nothing' | 'other'); most phones need the internet for this
 export function useListen({ lang, onText, onError }) {
   const [on, setOn] = useState(false);
   const rec = useRef(null);
@@ -36,7 +36,7 @@ export function useListen({ lang, onText, onError }) {
       rec.current = null;
       setOn(false);
       if (words) calls.current.onText(words, true);
-      else if (failed !== 'aborted') calls.current.onError(/not-allowed|service-not-allowed|audio-capture/.test(failed) ? 'blocked' : failed && failed !== 'no-speech' ? 'other' : 'nothing');
+      else if (failed !== 'aborted') calls.current.onError(/not-allowed|service-not-allowed|audio-capture/.test(failed) ? 'blocked' : failed === 'network' ? 'net' : failed && failed !== 'no-speech' ? 'other' : 'nothing');
     };
     try { r.start(); setOn(true); } catch { rec.current = null; calls.current.onError('other'); }
   }, [lang]);
