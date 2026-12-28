@@ -21,7 +21,7 @@ function loadCrest() {
     const img = new Image();
     img.onload = () => done(img);
     img.onerror = () => done(null);
-    img.src = '/crest-sm.webp';
+    img.src = '/logo.webp';
     setTimeout(() => done(null), 3000);
   });
 }

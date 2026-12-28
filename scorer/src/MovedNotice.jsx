@@ -1,11 +1,12 @@
-// The app used to live at challengers-scorer.vercel.app. Matches are kept by the browser for one
-// address only, so on the old one this card tells the scorer how to take them along.
+// The app used to live at the addresses in OLD. Matches are kept by the browser for one
+// address only, so on an old one this card tells the scorer how to take them along.
 import { Download, ExternalLink } from 'lucide-react';
 import { t } from './i18n';
 import './moved.css';
 
-export const NEW_ADDRESS = 'https://scoremaidan.vercel.app/';
-export const atOldAddress = (host = window.location.hostname) => host === 'challengers-scorer.vercel.app';
+export const NEW_ADDRESS = 'https://cricketscorerapp.vercel.app/';
+const OLD = ['challengers-scorer.vercel.app', 'scoremaidan.vercel.app'];
+export const atOldAddress = (host = window.location.hostname) => OLD.includes(host);
 
 export default function MovedNotice({ hasMatches, onBackup }) {
   return (

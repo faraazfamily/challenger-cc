@@ -9,8 +9,8 @@ export default function App() {
     <DialogProvider>
       <header className="appbar">
         <a href="/" className="appbar-brand">
-          <img src="/crest-sm.webp" width="34" height="34" alt="" />
-          <span>Score<em>Maidan</em></span>
+          <img src="/logo.webp" width="34" height="34" alt="" />
+          <span>Cricket <em>Scorer</em></span>
         </a>
         <LanguagePicker />
       </header>

@@ -1,8 +1,8 @@
-// ScoreMaidan service worker: the app opens and scores with no network (grounds often
+// Cricket Scorer service worker: the app opens and scores with no network (grounds often
 // have none). Matches themselves live in localStorage, so only the app files are cached here.
 //   - Pages: network first, falling back to the saved app shell when offline.
 //   - /assets (hashed JS/CSS), icons, fonts: served from cache, refreshed in the background.
-const VERSION = 'v1-b6';
+const VERSION = 'v1-b7';
 const SHELL = `scorer-shell-${VERSION}`;
 const STATIC = `scorer-static-${VERSION}`;
 const MAX_STATIC = 60;
@@ -10,7 +10,7 @@ const MAX_STATIC = 60;
 // Save the app itself while installing. On the very first visit the page has already loaded its
 // JS and CSS before this worker takes over, so the names of those files are read from index.html.
 async function saveApp() {
-  await (await caches.open(SHELL)).addAll(['/icon-192.png', '/crest-sm.webp', '/manifest.json']);
+  await (await caches.open(SHELL)).addAll(['/icon-192.png', '/logo.webp', '/crest-sm.webp', '/manifest.json']);
   const res = await fetch('/', { cache: 'no-cache' });
   const html = await res.clone().text();
   const assets = [...new Set(html.match(/\/assets\/[^"'\s]+/g) || [])];

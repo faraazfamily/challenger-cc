@@ -1,6 +1,6 @@
 {
-  "name": "ScoreMaidan",
-  "short_name": "ScoreMaidan",
+  "name": "Cricket Scorer",
+  "short_name": "Cricket Scorer",
   "description": "Free ball-by-ball cricket scorer. Works offline, no sign-up.",
   "id": "/",
   "start_url": "/",

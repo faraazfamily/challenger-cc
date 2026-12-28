@@ -7,6 +7,7 @@ func TestVercelOrigins(t *testing.T) {
 		"https://challenger-cc.vercel.app":        true,
 		"https://challengers-scorer.vercel.app":   true, // old address, still in use
 		"https://scoremaidan.vercel.app":          true,
+		"https://cricketscorerapp.vercel.app":     true,
 		"https://scoremaidan-x.vercel.app":        false,
 		"https://scoremaidan.vercel.app.evil.com": false,
 		"http://scoremaidan.vercel.app":           false,

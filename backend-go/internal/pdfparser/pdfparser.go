@@ -299,7 +299,7 @@ func OurSide(fix Fixture, squad []string) (ours, opponent string, ok bool) {
 // then how they were dismissed, then "R B 4s 6s SR" — and each bowler on
 // a single line ("Name O M R W ER"). Reading that layout directly is far
 // more reliable for this app's PDFs than guessing at glued/spaced text.
-// The scorer's page footer ("ScoreMaidan - page 1 of 2") lands between two rows when a
+// The scorer's page footer ("Cricket Scorer - page 1 of 2") lands between two rows when a
 // table runs over the page; it is not a batsman.
 var pageFooterRe = regexp.MustCompile(`(?i)-\s*page \d+ of \d+$`)
 
