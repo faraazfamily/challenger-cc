@@ -1,4 +1,4 @@
-// Cricket scoring engine for Challengers Scorer.
+// Cricket scoring engine for ScoreMaidan.
 //
 // A match is plain JSON. Every innings keeps an ordered list of events and ALL numbers
 // (score, overs, batters, bowlers, fall of wickets, result) are re-calculated from those

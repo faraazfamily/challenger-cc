@@ -1,8 +1,8 @@
-// Challengers Scorer service worker: the app opens and scores with no network (grounds often
+// ScoreMaidan service worker: the app opens and scores with no network (grounds often
 // have none). Matches themselves live in localStorage, so only the app files are cached here.
 //   - Pages: network first, falling back to the saved app shell when offline.
 //   - /assets (hashed JS/CSS), icons, fonts: served from cache, refreshed in the background.
-const VERSION = 'v1-b5';
+const VERSION = 'v1-b6';
 const SHELL = `scorer-shell-${VERSION}`;
 const STATIC = `scorer-static-${VERSION}`;
 const MAX_STATIC = 60;

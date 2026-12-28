@@ -8,6 +8,7 @@ import ScorerSetup from './ScorerSetup';
 import ScorerLive from './ScorerLive';
 import { t, useWords, formatName } from './i18n';
 import { SendPdfDialog, HandoverDialog, ClashDialog } from './SendDialogs';
+import MovedNotice, { atOldAddress } from './MovedNotice';
 import { useInstall, installApp, keepStorage } from './safety';
 import { MAX_BACKUP_FILE } from './handover';
 import { rematchSeed } from './squad';
@@ -265,6 +266,7 @@ export default function Home() {
 
   return (
     <div className="sc-home">
+      {atOldAddress() && <MovedNotice hasMatches={bk.total > 0} onBackup={backup} />}
       <div className="squad-toolbar">
         <h3>{t(showArchived && tab === 'history' ? 'k_sc_archived_matches' : 'k_sc_my_matches')}</h3>
         <button className="btn btn-primary btn-icon hm-new" onClick={() => go({ new: 1 })}><Plus size={17} aria-hidden="true" /> {t('k_sc_new_match')}</button>
@@ -283,7 +285,7 @@ export default function Home() {
         <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={backup} disabled={!rows.length && !showArchived}><Download size={15} aria-hidden="true" /> {t('k_sc_backup')}</button>
         <button type="button" className="btn btn-secondary btn-sm btn-icon" onClick={() => fileRef.current?.click()}><Upload size={15} aria-hidden="true" /> {t('k_sc_restore')}</button>
         <input ref={fileRef} type="file" accept="application/json,.json,text/plain,.txt" hidden onChange={restore} />
-        {install.canPrompt && (
+        {install.canPrompt && !atOldAddress() && (
           <button type="button" className="btn btn-primary btn-sm btn-icon" onClick={installApp}><MonitorDown size={15} aria-hidden="true" /> {t('k_sc_install')}</button>
         )}
       </div>
@@ -293,7 +295,7 @@ export default function Home() {
           <span>{bkLast} · {bkNew}{bkDue && <><br />{t('k_sc_bk_remind')}</>}</span>
         </div>
       )}
-      {install.iosHint && !install.canPrompt && <p className="sx-ios">{t('k_sc_install_ios')}</p>}
+      {install.iosHint && !install.canPrompt && !atOldAddress() && <p className="sx-ios">{t('k_sc_install_ios')}</p>}
       </div>
       {send?.kind === 'pdf' && <SendPdfDialog match={send.row.state} onClose={() => setSend(null)} />}
       {send?.kind === 'hand' && <HandoverDialog row={send.row} onClose={() => setSend(null)} />}

@@ -1,0 +1,5 @@
+/* "the app has a new address" card, shown at the old address only */
+.mv-card { margin-block-end: 16px; padding: 14px 16px; border-radius: 14px; background: var(--warning-soft); border: 1px solid rgba(245, 184, 61, 0.55); color: var(--text-1); animation: rise 0.45s var(--ease-out) backwards; }
+.mv-card strong { display: block; font-size: 1.02rem; line-height: 1.4; overflow-wrap: anywhere; }
+.mv-card p { margin: 6px 0 0; color: var(--text-2); font-size: 0.9rem; line-height: 1.5; }
+.mv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }

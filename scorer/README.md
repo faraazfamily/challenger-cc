@@ -1,4 +1,4 @@
-# Challengers Scorer
+# ScoreMaidan
 
 A free, public ball-by-ball cricket scorer. No sign-up, no server: every match is saved on the
 phone that scores it, and the app opens and scores with no network once visited.

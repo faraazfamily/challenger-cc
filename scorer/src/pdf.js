@@ -27,7 +27,7 @@ export function buildPdf(match) {
 function build(match) {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const title = matchTitle(match);
-  doc.setProperties({ title: `Scorecard of ${title}`, subject: `${title} scorecard`, creator: 'Challengers Scorer' });
+  doc.setProperties({ title: `Scorecard of ${title}`, subject: `${title} scorecard`, creator: 'ScoreMaidan' });
   const W = 210;
   const M = 12;
   let y = 0;
@@ -163,7 +163,7 @@ function build(match) {
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p);
     font('normal', 8, MUTED);
-    doc.text(`Challengers Scorer  -  page ${p} of ${pages}`, W / 2, 291, { align: 'center' });
+    doc.text(`ScoreMaidan  -  page ${p} of ${pages}`, W / 2, 291, { align: 'center' });
   }
   return doc;
 }

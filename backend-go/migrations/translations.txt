@@ -1321,7 +1321,7 @@ k_sc_card_title | Match result | मैच का नतीजा | सामन
 k_sc_card_top_bat | Top batter | सर्वश्रेष्ठ बल्लेबाज़ | सर्वोत्तम फलंदाज | أفضل ضارب | بہترین بلے باز
 k_sc_card_top_bowl | Top bowler | सर्वश्रेष्ठ गेंदबाज़ | सर्वोत्तम गोलंदाज | أفضل رامٍ | بہترین گیند باز
 k_sc_card_vs | vs | बनाम | विरुद्ध | ضد | بمقابلہ
-k_sc_card_footer | Scored with Challengers Scorer | Challengers Scorer से स्कोर किया गया | Challengers Scorer वर स्कोअर केले | سُجّلت عبر Challengers Scorer | Challengers Scorer سے اسکور کیا گیا
+k_sc_card_footer | Scored with ScoreMaidan | ScoreMaidan से स्कोर किया गया | ScoreMaidan वर स्कोअर केले | سُجّلت عبر ScoreMaidan | ScoreMaidan سے اسکور کیا گیا
 k_sc_card_alt | Result card: {title} | नतीजे का कार्ड: {title} | निकालाचे कार्ड: {title} | بطاقة النتيجة: {title} | نتیجے کا کارڈ: {title}
 k_sc_ms_bat50 | Fifty for {name}! {runs} off {balls} balls | {name} का अर्धशतक! {balls} गेंदों में {runs} | {name} चे अर्धशतक! {balls} चेंडूंत {runs} | خمسون لـ {name}! {runs} من {balls} كرة | {name} کی نصف سنچری! {balls} گیندوں میں {runs}
 k_sc_ms_bat100 | Hundred for {name}! {runs} off {balls} balls | {name} का शतक! {balls} गेंदों में {runs} | {name} चे शतक! {balls} चेंडूंत {runs} | مئة لـ {name}! {runs} من {balls} كرة | {name} کی سنچری! {balls} گیندوں میں {runs}
@@ -1539,3 +1539,6 @@ k_sc_fx_undo_changed | This fix can no longer be undone: the match was changed a
 k_sc_fx_undo_moved | First undo the balls scored after this fix. | पहले इस सुधार के बाद दर्ज गेंदें वापस लें। | आधी या दुरुस्तीनंतर नोंदलेले चेंडू मागे घ्या. | تراجع أولًا عن الكرات المسجّلة بعد هذا التصحيح. | پہلے اس درستی کے بعد درج گیندیں واپس لیں۔
 k_sc_fx_undo_old | Only the last 10 fixes can be undone. | सिर्फ़ आख़िरी 10 सुधार वापस लिए जा सकते हैं। | फक्त शेवटच्या 10 दुरुस्त्या मागे घेता येतात. | يمكن التراجع عن آخر 10 تصحيحات فقط. | صرف آخری 10 درستیاں واپس لی جا سکتی ہیں۔
 k_sc_fx_more | Fix an earlier ball | पहले की कोई गेंद ठीक करें | आधीचा चेंडू दुरुस्त करा | تصحيح كرة سابقة | پہلے کی کوئی گیند درست کریں
+k_sc_moved_title | This app is now ScoreMaidan, at a new address | यह ऐप अब ScoreMaidan है, नए पते पर | हे अ‍ॅप आता ScoreMaidan आहे, नवीन पत्त्यावर | هذا التطبيق صار ScoreMaidan وله عنوان جديد | یہ ایپ اب ScoreMaidan ہے، نئے پتے پر
+k_sc_moved_steps | Your matches do not move by themselves. Tap Backup here, open the new app, then tap Restore there. | आपके मैच अपने आप नहीं जाएंगे। यहाँ बैकअप दबाएं, नया ऐप खोलें, फिर वहाँ वापस लाएं दबाएं। | तुमचे सामने आपोआप जाणार नाहीत. येथे बॅकअप दाबा, नवीन अ‍ॅप उघडा, मग तिथे पुनर्संचयित करा दाबा. | مبارياتك لا تنتقل وحدها. اضغط نسخ احتياطي هنا، وافتح التطبيق الجديد، ثم اضغط استعادة هناك. | آپ کے میچ خود منتقل نہیں ہوں گے۔ یہاں بیک اپ دبائیں، نئی ایپ کھولیں، پھر وہاں بحال کریں دبائیں۔
+k_sc_moved_open | Open ScoreMaidan | ScoreMaidan खोलें | ScoreMaidan उघडा | افتح ScoreMaidan | ScoreMaidan کھولیں
