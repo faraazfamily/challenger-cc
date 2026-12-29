@@ -20,7 +20,7 @@ from nlu import BRAIN, ENGLISH, people, plain
 KEY = (os.environ.get("AI_KEY") or "").strip()
 URL = (os.environ.get("AI_URL") or "").strip() or "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 MODELS = [m.strip() for m in (os.environ.get("AI_MODEL") or "gemini-helium,gemini-3.5-flash-lite").split(",") if m.strip()][:3]
-TIMEOUT, ONE = 20, 12  # seconds for all tries and for one: the Go side gives up at 30
+TIMEOUT, ONE = 20, 7  # seconds for all tries and for one: the Go side gives up at 30
 MAX_REPLY = 400_000
 MAX_ANSWER, MAX_SHEET, MAX_TURNS, MAX_LAWS = 1800, 14000, 6, 8
 
