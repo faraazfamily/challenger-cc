@@ -38,4 +38,4 @@ def chat(question, tables, info=None, lang="en", history=(), before="", last=Non
     meant = got["meant"]
     one_match = last["where"] if last and not info else []
     widgets = clean_widgets([w for w in make(meant, tables, one_match) if w], tables) if meant else []
-    return {"answer": got["answer"], "title": "", "widgets": widgets, "mode": "chat", "understood": True}
+    return {"answer": got["answer"], "title": "", "widgets": widgets, "mode": "chat", "understood": True, "model": got["model"], "seconds": got["seconds"]}

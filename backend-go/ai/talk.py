@@ -177,7 +177,7 @@ def call(msgs, check):
         req = urllib.request.Request(URL, json.dumps(body).encode(), {"Content-Type": "application/json", "Authorization": "Bearer " + KEY})
         try:
             choice = fetch(req, end)["choices"][0]
-            return check(choice["message"]["content"])
+            return {**check(choice["message"]["content"]), "model": model, "seconds": round(time.monotonic() - (end - TIMEOUT), 1)}
         except urllib.error.HTTPError as err:  # the question and the key are never logged
             logging.warning("ai: %s answered %s %s", model, err.code, why(err))
         except Unavailable:
