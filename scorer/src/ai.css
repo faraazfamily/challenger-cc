@@ -97,4 +97,6 @@
 .ai-enter svg { flex: none; color: #67d4f0; }
 .ai-enter strong { display: block; }
 .ai-enter span span { display: block; font-size: 0.84rem; color: #c6d2e2; }
+.ai-enter:disabled { opacity: 0.55; cursor: default; background: rgba(255, 255, 255, 0.04); border-color: rgba(151, 180, 214, 0.26); }
+.ai-enter:disabled svg { color: #a3b2c7; }
 .ai-enter:focus-visible { outline: 3px solid #8fe3fa; outline-offset: 2px; }

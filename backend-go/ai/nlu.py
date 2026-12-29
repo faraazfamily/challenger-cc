@@ -1,6 +1,6 @@
 """Understanding a question: its language, what it is about, and which players it names.
 
-Our own small AI, nothing outside is asked. Two parts work together: word patterns for the common
+Our own small engine: it answers when no language model is set up or the model cannot be reached (talk.py). Two parts work together: word patterns for the common
 cricket words in English, Hinglish, Hindi, Marathi, Arabic and Urdu, and a little model learned
 from the example questions below (it compares groups of three letters, so it copes with typing
 mistakes and with speech that was written down a little wrong). All it

@@ -126,6 +126,7 @@ function read(key) {
 // Chats: [{ id, title, at, archived, msgs: [{ q, answer, title, widgets, tables? }] }], newest first.
 const MAX_CHATS = 40;
 const MAX_MSGS = 60;
+const MAX_TOLD = 6; // earlier questions and answers sent along with a new one
 const MAX_TABLES = 60000; // characters of the tables kept with one answer (the website's)
 function readChats(key) {
   try {
@@ -155,10 +156,10 @@ function Toggle({ on, onChange, label }) {
 // is text plus a dashboard drawn from `tables` (see aiboard.js). Chats are kept on this device:
 // History opens, archives and deletes them.
 // ask(body) resolves to the answer or rejects with an Error whose .why is
-// 'wait' | 'busy' | 'net' | 'off'. tables: this app's own numbers (the website gets its tables
+// 'wait' | 'busy' | 'net' | 'off'. online: false switches asking off. tables: this app's own numbers (the website gets its tables
 // with each answer instead). onShare(text) opens the share sheet. saveKey: where kept boards
 // live; the chats live under saveKey + '_chats'.
-export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) {
+export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey, online = true }) {
   const chatKey = `${saveKey}_chats`;
   const [text, setText] = useState('');
   const [chats, setChats] = useState(() => readChats(chatKey));
@@ -192,13 +193,13 @@ export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) 
 
   async function send(raw) {
     const question = String(raw).trim().slice(0, 500);
-    if (!question || running.current) return;
+    if (!question || running.current || !online) return;
     running.current = true;
     setAsking(question); setError(''); setText('');
     const timer = setTimeout(() => setSlow(true), 7000);
-    const last = msgs.filter((m) => !m.saved).at(-1);
+    const said = msgs.filter((m) => !m.saved).slice(-MAX_TOLD); // the chat so far, so a follow-up is understood
     try {
-      const got = await ask({ question, lang, previous: last ? { question: last.q } : undefined });
+      const got = await ask({ question, lang, previous: said.length ? { question: said.at(-1).q } : undefined, history: said.map((m) => ({ q: m.q, a: (m.answer || '').slice(0, 1200), shown: m.widgets.length > 0 })) });
       const small = got.tables && JSON.stringify(got.tables).length <= MAX_TABLES;
       add({ q: question, answer: got.answer || '', title: got.title || '', widgets: got.widgets || [], ...(small ? { tables: got.tables } : {}) });
     } catch (err) {
@@ -288,7 +289,7 @@ export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) 
   return (
     <div className="ai">
       <div className="ai-top">
-        <button type="button" className="ai-chip" onClick={() => { setView('history'); setError(''); }}><History size={17} aria-hidden="true" /> {w('history')}{chats.length > 0 && <em>{chats.filter((c) => !c.archived).length}</em>}</button>
+        <button type="button" className="ai-chip" disabled={busy} onClick={() => { setView('history'); setError(''); }}><History size={17} aria-hidden="true" /> {w('history')}{chats.length > 0 && <em>{chats.filter((c) => !c.archived).length}</em>}</button>
         <button type="button" className="ai-chip go" onClick={newChat} disabled={busy || (!chat && !text)}><Plus size={17} aria-hidden="true" /> {w('new_chat')}</button>
       </div>
 
@@ -322,11 +323,12 @@ export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) 
         </div>
       )}
       {error && <p className="ai-error" role="alert">{error}</p>}
+      {!online && <p className="ai-error" role="status">{w('offline')}</p>}
 
       {next.length > 0 && (
         <div className="ai-ideas" aria-label={w(msgs.length ? 'ask_next' : 'ask')}>
           {msgs.length > 0 && <span className="ai-next">{w('ask_next')}</span>}
-          {next.map((q) => <button type="button" key={q} disabled={busy} onClick={() => send(q)}>{q}</button>)}
+          {next.map((q) => <button type="button" key={q} disabled={busy || !online} onClick={() => send(q)}>{q}</button>)}
         </div>
       )}
       <form className="ai-ask" onSubmit={(e) => { e.preventDefault(); send(text); }}>
@@ -336,7 +338,7 @@ export default function AiPanel({ lang, tables, ideas, ask, onShare, saveKey }) 
           {mic.supported && (
             <button type="button" className={`ai-round ${mic.on ? 'on' : ''}`} onClick={() => { setError(''); if (mic.on) mic.stop(); else mic.start(); }} disabled={busy} aria-pressed={mic.on} aria-label={w(mic.on ? 'mic_stop' : 'mic')} title={w(mic.on ? 'mic_stop' : 'mic')}><Mic size={20} aria-hidden="true" /></button>
           )}
-          <button type="submit" className="ai-round go" disabled={busy || !text.trim()} aria-label={w('send')} title={w('send')}><Send size={19} aria-hidden="true" /></button>
+          <button type="submit" className="ai-round go" disabled={busy || !online || !text.trim()} aria-label={w('send')} title={w('send')}><Send size={19} aria-hidden="true" /></button>
         </div>
       </form>
       <p className="ai-privacy">{w('privacy')}</p>

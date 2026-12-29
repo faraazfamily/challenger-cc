@@ -12,11 +12,11 @@ import (
 )
 
 func TestAIEnvKeepsSecretsOut(t *testing.T) {
-	got := strings.Join(aiEnv([]string{"DATABASE_URL=postgres://x", "JWT_SECRET=s", "Path=/bin"}, "8080"), "\n")
+	got := strings.Join(aiEnv([]string{"DATABASE_URL=postgres://x", "JWT_SECRET=s", "Path=/bin", "AI_KEY=k1"}, "8080"), "\n")
 	if strings.Contains(got, "postgres") || strings.Contains(got, "JWT") {
 		t.Fatal("the helper must not see the database address or the login secret")
 	}
-	for _, want := range []string{"Path=/bin", "AI_CLUB_API=http://127.0.0.1:8080"} {
+	for _, want := range []string{"Path=/bin", "AI_CLUB_API=http://127.0.0.1:8080", "AI_KEY=k1"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %s", want)
 		}

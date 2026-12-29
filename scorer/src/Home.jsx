@@ -15,6 +15,7 @@ import { rematchSeed } from './squad';
 import { liveRecord, dropLiveRecord, sendJob } from './live';
 import { StoryButton } from './ScoreTabs';
 import AiDialog from './AiDialog';
+import { useOnline } from './online';
 import './ai.css';
 import './home.css';
 
@@ -161,6 +162,7 @@ export default function Home() {
   const home = !isNew && !matchId;
   const [version, setVersion] = useState(0); // bump to re-read storage
   const [showArchived, setShowArchived] = useState(false);
+  const online = useOnline(); // the AI helper is offered only with a connection
   const [teamFilter, setTeamFilter] = useState('');
 
   useEffect(() => { if (home) setVersion((v) => v + 1); }, [home]);
@@ -273,7 +275,7 @@ export default function Home() {
         <h3>{t(showArchived && tab === 'history' ? 'k_sc_archived_matches' : 'k_sc_my_matches')}</h3>
         <button className="btn btn-primary btn-icon hm-new" onClick={() => go({ new: 1 })}><Plus size={17} aria-hidden="true" /> {t('k_sc_new_match')}</button>
       </div>
-      <button type="button" className="ai-enter" onClick={() => setSend({ kind: 'ai' })}><Sparkles size={24} aria-hidden="true" /><span><strong>{t('k_sc_ai_title')}</strong><span>{t('k_sc_ai_enter')}</span></span></button>
+      <button type="button" className="ai-enter" disabled={!online} onClick={() => setSend({ kind: 'ai' })}><Sparkles size={24} aria-hidden="true" /><span><strong>{t('k_sc_ai_title')}</strong><span>{t(online ? 'k_sc_ai_enter' : 'k_sc_ai_offline')}</span></span></button>
       <div className="sc-atabs sc-hometabs">
         {HOME_TABS.map(([k, l]) => <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{t(l)}</button>)}
       </div>

@@ -13,10 +13,11 @@ LANGS = ("en", "hi", "mr", "ar", "ur")
 MAX_TABLES, MAX_COLUMNS, MAX_ROWS, MAX_CELL = 12, 24, 200, 80
 MAX_QUESTION, MAX_TITLE = 500, 90
 MAX_WIDGETS = 8
+MAX_HISTORY, MAX_SAID = 6, 1200
 
 
 def clip(value, size):
-    text = "".join(c if c.isprintable() else " " for c in str(value if value is not None else ""))
+    text = "".join(c if c.isprintable() or c in "\u200c\u200d" else " " for c in str(value if value is not None else ""))
     return " ".join(text.split())[:size]
 
 
@@ -92,6 +93,15 @@ def clean_widget(w, tables):
 def clean_widgets(raw, tables):
     good = [clean_widget(w, tables) for w in (raw if isinstance(raw, list) else [])]
     return [w for w in good if w][:MAX_WIDGETS]
+
+
+def clean_history(raw):
+    """The chat so far, newest last: [{q, a, shown}] (shown: charts were drawn under the answer). Anything not well formed is left out."""
+    out = []
+    for turn in (raw if isinstance(raw, list) else [])[-MAX_HISTORY:]:
+        if isinstance(turn, dict) and clip(turn.get("q"), MAX_QUESTION):
+            out.append({"q": clip(turn.get("q"), MAX_QUESTION), "a": clip(turn.get("a"), MAX_SAID), "shown": turn.get("shown") is True})
+    return out
 
 
 def clean_info(raw):

@@ -28,6 +28,7 @@ import { wantsShot, withShot } from './wagon';
 import { useLive, LiveDot, LiveDialog } from './LiveBits';
 import { RulesChip, RulesList } from './RulesBits';
 import AiDialog from './AiDialog';
+import { useOnline } from './online';
 import { cleanRules } from './localrules';
 import { FixSheet } from './FixBall';
 import { inningsBalls, undoFix, fixStamp } from './editball';
@@ -109,6 +110,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
   const [more, setMore] = useState({ view: 'menu', pen: 5, rt: '', ro: '', note: '' });
   const first = useRef(true);
   const [send, setSend] = useState(null); // 'pdf' | 'hand': the Send PDF / other-phone sheets
+  const online = useOnline(); // the AI helper is offered only with a connection
   const [strip, setStrip] = useState(null); // the over that has just ended, for the thin strip
   const [stripOn, setStripOn] = useState(stripWanted);
   const [alertsOn, setAlertsOn] = useState(alertsWanted);
@@ -465,7 +467,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
             <button className="btn btn-secondary btn-icon" onClick={() => setSend('pdf')}><Send size={16} aria-hidden="true" /> {t('k_sc_send_pdf')}</button>
             <button className="btn btn-secondary btn-icon" onClick={async () => setShareNote(await shareScorecard(match))}><Share2 size={16} aria-hidden="true" /> {t('k_sc_share')}</button>
             <button className="btn btn-secondary btn-icon md-wide" onClick={() => setSend('card')}><ImageIcon size={16} aria-hidden="true" /> {t('k_sc_card_share')}</button>
-            <button className="btn btn-secondary btn-icon md-wide" onClick={() => setSend('ai')}><Sparkles size={16} aria-hidden="true" /> {t('k_sc_ai_title')}</button>
+            <button className="btn btn-secondary btn-icon md-wide" disabled={!online} onClick={() => setSend('ai')}><Sparkles size={16} aria-hidden="true" /> {t(online ? 'k_sc_ai_title' : 'k_sc_ai_offline')}</button>
             <StoryButton match={match} className="btn btn-secondary md-wide" />
             <button className="btn btn-secondary" onClick={() => setView('card')}>{t('k_sc_scoreboard')}</button>
             {onAgain && <button className="btn btn-secondary btn-icon md-again" onClick={onAgain}><Repeat size={16} aria-hidden="true" /> {t('k_sc_same_teams')}</button>}
@@ -586,7 +588,7 @@ export default function ScorerLive({ initial, matchId, onExit, onAgain }) {
               <button className="sc-pick sk-row sk-warn" onClick={() => setMore({ ...more, view: 'endmatch' })}>{row(Trophy, t('k_sc_end_match'), true)}</button>
               <button className="sc-pick sk-row" onClick={() => { closeModal(); setCardPane('balls'); setView('card'); }}>{row(Wrench, t('k_sc_fx_more'), true)}</button>
               <div className="sx-more-sep" />
-              <button className="sc-pick sk-row" onClick={() => { closeModal(); setSend('ai'); }}>{row(Sparkles, t('k_sc_ai_title'), true)}</button>
+              <button className="sc-pick sk-row" disabled={!online} title={online ? undefined : t('k_sc_ai_offline')} onClick={() => { closeModal(); setSend('ai'); }}>{row(Sparkles, t(online ? 'k_sc_ai_title' : 'k_sc_ai_offline'), true)}</button>
               <button className="sc-pick sk-row" onClick={() => { shareScore(); closeModal(); }}>{row(Share2, t('k_sc_share_score'))}</button>
               <button className="sc-pick sk-row" onClick={() => { closeModal(); setSend('pdf'); }}>{row(Send, t('k_sc_send_pdf'), true)}</button>
               <button className="sc-pick sk-row" onClick={() => { closeModal(); setSend('hand'); }}>{row(Smartphone, t('k_sc_handover'), true)}</button>

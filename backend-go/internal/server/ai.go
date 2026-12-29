@@ -27,13 +27,16 @@ var (
 	aiURL    = "http://127.0.0.1:" + aiPort
 	aiClient = &http.Client{Timeout: 30 * time.Second}
 	aiAsks   = newLiveLimiter(15, 10*time.Minute) // questions per address
-	aiSlots  = make(chan struct{}, 6)             // questions being answered at the same time
+	aiMinute = newLiveLimiter(12, time.Minute)    // questions from everyone together: the model's free plan is small
+	aiDay    = newLiveLimiter(1000, 24*time.Hour)
+	aiSlots  = make(chan struct{}, 6) // questions being answered at the same time
 )
 
 // aiEnv is all the Python side gets to see: never the database address or the login secret.
 func aiEnv(all []string, port string) []string {
 	keep := map[string]bool{
 		"PATH": true, "HOME": true, "LANG": true, "SYSTEMROOT": true, "TEMP": true, "TMP": true, "USERPROFILE": true, "APPDATA": true,
+		"AI_KEY": true, "AI_URL": true, "AI_MODEL": true, // the language model that does the talking (ai/talk.py)
 	}
 	out := []string{"AI_CHILD=1", "AI_PORT=" + aiPort, "AI_CLUB_API=http://127.0.0.1:" + port, "PYTHONUNBUFFERED=1", "PYTHONDONTWRITEBYTECODE=1", "PYTHONUTF8=1"}
 	for _, kv := range all {
@@ -77,7 +80,7 @@ func RunAI(port string) {
 	}
 }
 
-// AskAI: POST /api/ai { app, lang, question, tables, info, previous }. Public, so: a size limit,
+// AskAI: POST /api/ai { app, lang, question, tables, info, history, previous }. Public, so: a size limit,
 // a limit per address, and only a few at the same time. The Python side checks the contents.
 func (s *Server) AskAI(c *gin.Context) {
 	c.Header("Cache-Control", "no-store")
@@ -86,7 +89,7 @@ func (s *Server) AskAI(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "bad"})
 		return
 	}
-	if !aiAsks.take(c.ClientIP()) {
+	if !aiAsks.take(c.ClientIP()) || !aiMinute.take(liveEveryone) || !aiDay.take(liveEveryone) {
 		c.JSON(http.StatusTooManyRequests, gin.H{"error": "wait"})
 		return
 	}

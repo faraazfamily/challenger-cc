@@ -1,20 +1,25 @@
 """python -m unittest (in backend-go/ai). No network needed.
 
-The scorer app has the same AI in JavaScript. CASES are asked on both sides: the answers are kept in
-scorer/test/ai-cases.json, which scorer/test/ai.test.js reads. After a change on purpose, run this
-with UPDATE=1: it writes the answers again and copies brain.json to the scorer app."""
+The language model (talk.py) is never called here: its answers are made up by the tests. The scorer
+app keeps a copy of brain.json for its rules pages (scorer/scripts/seo.mjs): after a change to
+brain.json run this with UPDATE=1, which copies it."""
+import io
 import json
 import os
 import pathlib
 import re
+import threading
 import unittest
+import urllib.error
+import urllib.request
 from unittest import mock
 
 import app
 import club
 import mind
 import nlu
-from spec import clean_info, clean_tables, clean_widget, clean_widgets
+import talk
+from spec import clean_history, clean_info, clean_tables, clean_widget, clean_widgets
 
 MATCH = {
     "batting": {"columns": ["innings", "team", "player", "runs", "balls", "fours", "sixes", "strike_rate"],
@@ -47,7 +52,6 @@ INFOS = {"live": LIVE, "first": FIRST, "done": DONE, "tie": {**DONE, "result": {
          "rain": {**DONE, "result": {"type": "noresult", "winner": None, "by": "", "n": 0, "note": "Rain stopped play"}}, "new": NEW, "none": None}
 TABLES = {"all": {**MATCH, **CAREER}, "match": MATCH, "career": CAREER, "empty": {}}
 ROOT = pathlib.Path(__file__).parent.parent.parent
-KEPT = ROOT / "scorer/test/ai-cases.json"
 UPDATE = os.environ.get("UPDATE") == "1"
 
 LAWS = {  # question: the Law it is about
@@ -190,15 +194,136 @@ class Writing(unittest.TestCase):
             self.assertNotRegex(case["out"]["answer"], r"[{}]|None|nan", case["q"])
             self.assertTrue(case["out"]["answer"], case["q"])
 
-    def test_same_answers_as_the_scorer_app(self):
-        mine = {"tables": TABLES, "infos": INFOS, "cases": asked()}
+    def test_the_scorer_app_has_the_same_rules(self):
         copy = ROOT / "scorer/src/ai/brain.json"
         brain = (ROOT / "backend-go/ai/brain.json").read_text(encoding="utf-8")
         if UPDATE:
-            KEPT.write_text(json.dumps(mine, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
             copy.write_text(brain, encoding="utf-8", newline="\n")
         self.assertEqual(copy.read_text(encoding="utf-8"), brain)
-        self.assertEqual(json.loads(KEPT.read_text(encoding="utf-8")), json.loads(json.dumps(mine)))
+
+    def test_not_understood_draws_nothing(self):
+        out = mind.answer("xyz qwerty", TABLES["all"])
+        self.assertFalse(out["understood"])
+        self.assertEqual(out["widgets"], [])
+
+
+def said(**parts):
+    """What the model would send back."""
+    return json.dumps({"answer": "Not out.", "show": [], "players": [], "limit": 5, "career": False, **parts})
+
+
+class Talking(unittest.TestCase):
+    def chat(self, *replies, question="lbw hai kya", tables=None, history=(), key="k", **more):
+        """replies: what each model sends in turn: its text, or an exception when it cannot be reached."""
+        got = [r if isinstance(r, Exception) else {"choices": [{"message": {"content": r}}]} for r in replies]
+        with mock.patch.object(talk, "KEY", key), mock.patch.object(talk, "fetch", side_effect=got) as fetch:
+            out = mind.chat(question, TABLES["all"] if tables is None else tables, clean_info(LIVE), "en", list(history), **more)
+        return out, [json.loads(c[0][0].data) for c in fetch.call_args_list], fetch
+
+    def test_the_model_talks_and_our_boards_draw(self):
+        out, _, _ = self.chat(said(answer="**Not out.** Ball leg stump ke bahar pitch hui.\n\n\nLaw 36."))
+        self.assertEqual(out["answer"], "Not out. Ball leg stump ke bahar pitch hui.\nLaw 36.")
+        self.assertEqual((out["widgets"], out["mode"]), ([], "chat"))
+        out, _, _ = self.chat(said(show=["sixes", "nonsense"], limit=3))
+        self.assertEqual([(w["title_key"], w["limit"]) for w in out["widgets"]], [("sixes", 3)])
+        out, _, _ = self.chat(said(show="runs", limit="10"))
+        self.assertEqual(out["widgets"][0]["limit"], 10)
+        out, _, _ = self.chat(said(show=["player"], players=["asad khan", "Nobody"]))
+        self.assertEqual({f["value"] for w in out["widgets"] for f in w["where"]}, {"Asad Khan"})
+        self.assertEqual(out["widgets"][0]["kind"], "stat")
+        out, _, _ = self.chat(said(show=["player"], players=["Asad Khan", "Gufran"]))  # never one tile that adds two people
+        self.assertEqual({w["kind"] for w in out["widgets"]}, {"bar"})
+        out, _, _ = self.chat(said(show=["compare"], players=["Hamid"]))
+        self.assertEqual(out["widgets"][0]["kind"], "stat")
+        out, _, _ = self.chat(said(show=["dashboard"], limit=999, players="x"))
+        self.assertGreater(len(out["widgets"]), 3)
+        out, _, _ = self.chat("```json\n" + said(show=["report"]) + "\n```")
+        self.assertTrue(out["widgets"])
+        self.assertEqual(talk.tidy("दुसर्\u200dया\x00x"), "दुसर्\u200dया x")
+
+    def test_the_model_reads_the_chat_the_numbers_and_the_law(self):
+        _, sent, fetch = self.chat(said(), question="haan ya na", history=[{"q": "ball leg stump ke bahar pitch ho to lbw out hai", "a": "Law 36...", "shown": True}])
+        msgs = sent[0]["messages"]
+        self.assertEqual([m["role"] for m in msgs], ["system", "user", "assistant", "user"])
+        self.assertEqual((msgs[2]["content"], msgs[-1]["content"]), ("Law 36... [charts were shown under this answer]", "haan ya na"))
+        self.assertIn("Law 36", msgs[0]["content"])  # our note on the Law of the question before
+        self.assertIn("Asad Khan,40,20", msgs[0]["content"])
+        self.assertIn('"need":28', msgs[0]["content"])
+        self.assertIn("Our guess for the latest message: Hinglish", msgs[0]["content"])
+        self.assertNotIn("{style}", msgs[0]["content"])
+        self.assertEqual(sorted(sent[0]), ["max_tokens", "messages", "model", "reasoning_effort", "response_format"])
+        self.assertEqual(fetch.call_args[0][0].get_header("Authorization"), "Bearer k")
+
+    def test_the_language_is_guessed_only_with_something_to_go_by(self):
+        for q, lang, want in (("is that out", "hi", "guess for the latest message: English"), ("top 10", "ur", "too short for us to tell"), ("Gufran", "en", "too short for us to tell"),
+                              ("नो बॉल", "en", "latest message: Hindi"), ("yes or no", "mr", "reply in Marathi")):
+            self.assertIn(want, talk.guess(q, nlu.language(q, lang), lang), q)
+
+    def test_the_next_model_is_asked(self):
+        for first in (urllib.error.HTTPError("u", 429, "Too Many", {}, io.BytesIO(b'[{"error":{"message":"quota, key k"}}]')), TimeoutError(), None, '{"answer": "Not out. Ball', "not json", json.dumps({"answer": ""}), json.dumps([1])):
+            out, sent, _ = self.chat(first, said(answer="Na."), question="haan ya na")
+            self.assertEqual((out["answer"], [b["model"] for b in sent]), ("Na.", talk.MODELS[:2]), first)
+        self.assertEqual(talk.why(urllib.error.HTTPError("u", 400, "Bad", {}, io.BytesIO(b'{"error":{"message":"bad key k1"}}'))), "bad key k1")
+        with mock.patch.object(talk, "KEY", "k1"):
+            self.assertEqual(talk.why(urllib.error.HTTPError("u", 400, "Bad", {}, io.BytesIO(b'{"error":{"message":"bad key k1"}}'))), "bad key ***")
+
+    def test_a_silent_model(self):
+        down = [TimeoutError()] * len(talk.MODELS)
+        out, _, _ = self.chat(*down, question="top 3 run")  # numbers this question itself asks for: our engine has them
+        self.assertEqual(out["mode"], "own")
+        self.assertTrue(out["widgets"])
+        for q in ("haan ya na", "lbw ka rule kya hai", "hello"):  # no guessing at a follow-up, no pasted Law
+            with self.assertRaises(talk.Unavailable):
+                self.chat(*down, question=q)
+        with self.assertRaises(talk.Unavailable):  # "top 10" alone leans on the chat: not ours to guess
+            self.chat(*down, question="top 10", history=[{"q": "sabse zyada chhakke", "a": "x"}])
+        with mock.patch.object(talk, "KEY", "k"), mock.patch.object(talk, "fetch", side_effect=down):
+            server = app.ThreadingHTTPServer(("127.0.0.1", 0), app.Handler)
+            threading.Thread(target=server.handle_request, daemon=True).start()
+            req = urllib.request.Request(f"http://127.0.0.1:{server.server_port}/ask", json.dumps({"question": "haan ya na"}).encode())
+            with self.assertRaises(urllib.error.HTTPError) as err:
+                urllib.request.urlopen(req, timeout=10)
+            server.server_close()
+        self.assertEqual((err.exception.code, json.loads(err.exception.read())), (503, {"error": "busy"}))
+
+    def test_no_key_no_model(self):
+        out, _, fetch = self.chat(said(), question="haan ya na", key="")
+        self.assertEqual((out["mode"], out["understood"], fetch.called), ("own", False, False))
+
+    def test_a_trickle_does_not_outlast_the_clock(self):
+        class Slow:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read1(self, n): return b" "
+        clock = iter(range(0, 1000, 5))
+        with mock.patch.object(talk.urllib.request, "urlopen", return_value=Slow()), mock.patch.object(talk.time, "monotonic", side_effect=lambda: next(clock)):
+            with self.assertRaises(TimeoutError):
+                talk.fetch(None, 100)
+
+    def test_history_is_checked(self):
+        self.assertEqual(clean_history([{"q": " a\nb ", "a": "x" * 5000, "shown": 1}, {"a": "no question"}, "x", {"q": 5}])[0], {"q": "a b", "a": "x" * 1200, "shown": False})
+        self.assertEqual(len(clean_history([{"q": str(i)} for i in range(20)])), 6)
+        self.assertEqual(clean_history("x"), [])
+        reply = {"choices": [{"message": {"content": said()}}]}
+        with mock.patch.object(talk, "KEY", "k"), mock.patch.object(talk, "fetch", return_value=reply) as fetch:
+            out = app.handle({"question": "haan ya na", "lang": "hi", "tables": MATCH, "info": LIVE, "history": [{"q": "lbw?", "a": "Not out"}]})
+        self.assertEqual(out["answer"], "Not out.")
+        self.assertEqual(len(json.loads(fetch.call_args[0][0].data)["messages"]), 4)
+
+    def test_the_sheet_keeps_whole_rows(self):
+        long = "Mohammed Abdul Rahman Khan"
+        big = {"batting": {"columns": ["player", "runs"], "rows": [[f"P{i}, Jr", i] for i in range(200)]},
+               "overs": {"columns": ["bowler", "runs"], "rows": [[long * 3, i] for i in range(200)]}, "partnerships": {"columns": ["pair", "runs"], "rows": [[long * 20, i] for i in range(200)]},
+               "players": {"columns": ["player", "runs", "wickets"], "rows": [[f"{long} {i}", i, 0] for i in range(120)] + [["Bowler", 0, 50]]}}
+        text = talk.sheet(big, None, None)
+        self.assertIn("TABLE batting (first 44 of 200 rows)", text)
+        self.assertIn("P0  Jr,0", text)
+        self.assertLessEqual(len(text), talk.MAX_SHEET)
+        self.assertLess(text.index("TABLE players"), text.index("TABLE partnerships"))  # careers before the bulky tables
+        self.assertIn("player,runs,wickets\nBowler,0,50\n" + long + " 119,119,0", text)  # best first
+        for line in text.split("TABLE partnerships")[1].split("\n\n")[0].split("\n")[1:]:
+            self.assertRegex(line, r"^(pair,runs|(%s){20},\d+|)$" % long)  # no row cut in the middle
+        self.assertEqual(talk.sheet({}, None, None), "(no matches scored yet)")
 
 
 def asked():

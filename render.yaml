@@ -15,3 +15,5 @@ services:
         sync: false
       - key: JWT_SECRET         # generated for you
         generateValue: true
+      - key: AI_KEY             # the AI helper's key (Google AI Studio, free plan). Without it the helper gives simple answers.
+        sync: false

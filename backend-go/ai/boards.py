@@ -103,7 +103,7 @@ def make(meant, tables, one_match):
         return [ranked(tables, "economy")]
     if intent == "best":
         return [ranked(tables, "runs", career, 3), ranked(tables, "wickets", career, 3)]
-    if intent in ("dashboard", None):
+    if intent == "dashboard":
         bat, bowl = order(tables, "runs", career), order(tables, "wickets", career)
         out = [stat(tables, "best_score", ["players"], "highest", "max") if career or "batting" not in tables else stat(tables, "best_score", ["batting"], "runs", "max"), stat(tables, "total_sixes", bat, "sixes", "sum"), stat(tables, "total_wickets", bowl, "wickets", "sum")]
         if not career:
@@ -112,4 +112,4 @@ def make(meant, tables, one_match):
         if career or not has(tables, "overs"):
             return out + wins(tables) + results(tables)
         return out + partners(tables)
-    return []  # caption, hello
+    return []  # caption, hello, rule, and a question that was not understood
