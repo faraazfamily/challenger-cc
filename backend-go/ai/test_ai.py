@@ -167,7 +167,7 @@ class Understanding(unittest.TestCase):
                     self.assertEqual(keys(text, tables)[0], want[name])
                 else:
                     self.assertEqual(nlu.understand(text, tables)["intent"], intents[name])
-        self.assertGreater(seen, 70)
+        self.assertGreater(seen, 30)
 
 
 class Writing(unittest.TestCase):

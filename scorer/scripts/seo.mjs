@@ -1,5 +1,5 @@
 // Pages that search engines can read, written into dist/ after the build: the cricket rules of
-// the AI helper (src/ai/brain.json) as plain pages, one for each language, and the sitemap.
+// the rule notes (src/ai/brain.json) as plain pages, one for each language, and the sitemap.
 // Run by "npm run build". The app itself is one page that needs JavaScript; these do not.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
