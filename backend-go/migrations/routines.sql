@@ -687,7 +687,8 @@ BEGIN
     WHERE NOT EXISTS (SELECT 1 FROM jsonb_to_recordset(p_rows::jsonb) AS r(key TEXT, lang TEXT, value TEXT) WHERE r.key = t.key);
     INSERT INTO translations (key, lang, value)
     SELECT r.key, r.lang, r.value FROM jsonb_to_recordset(p_rows::jsonb) AS r(key TEXT, lang TEXT, value TEXT)
-    ON CONFLICT (key, lang) DO NOTHING;
+    ON CONFLICT (key, lang) DO UPDATE SET value = EXCLUDED.value
+    WHERE translations.value IS DISTINCT FROM EXCLUDED.value; -- the file is the only source: a reworded text must replace the old one
 END $$;
 
 -- ===================================================================== club desk
